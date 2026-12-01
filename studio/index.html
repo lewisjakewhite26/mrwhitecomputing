@@ -211,6 +211,38 @@ body.locked .gate{display:flex;}
 .dg-wv:hover{border-color:#0B93E3}
 .dg-wv[aria-pressed="true"]{border-color:#015481;box-shadow:0 0 0 2px #015481}
 .dg-wv:focus-visible{outline:3px solid #0B93E3;outline-offset:2px}
+
+/* ---------- song booklet ---------- */
+.bk-songhead{display:flex;gap:8px;margin-top:4px;}
+.bk-songhead .frame-btn{flex:1;text-align:center;padding:8px 6px;font-size:13px;}
+.bk-songhead .del{border-color:var(--red);color:var(--red);}
+#bkAdd{position:static;margin-bottom:16px;}
+#bkSize{width:100%;font-family:var(--sans);font-size:16px;padding:11px 12px;border:1px solid #9fb0bd;border-radius:7px;background:#fff;color:var(--ink);}
+#bkSize:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue);}
+.bk-spread{display:flex;justify-content:center;gap:0;margin:0 auto 26px;}
+.bk-spread:last-child{margin-bottom:0;}
+.bk-slot{position:relative;overflow:hidden;background:#fff;box-shadow:0 3px 18px rgba(0,0,0,.25);}
+.bk-label{text-align:center;color:#fff;font-size:12.5px;font-weight:700;margin:0 0 8px;}
+.bk-page{position:relative;width:561px;height:793px;overflow:hidden;background:#fff;color:#0C2D45;font-family:'OpenSans',system-ui,sans-serif;transform-origin:0 0;}
+.bk-page *{box-sizing:border-box;}
+.bk-flow{position:absolute;left:44px;right:44px;top:74px;}
+.bk-st{margin:0 0 1em;break-inside:avoid;}
+.bk-st.ch{border-left:3px solid #0B93E3;padding-left:12px;font-style:italic;color:#015481;}
+.bk-lab{font:700 10.5px/14px 'OpenSans',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0A6FB0;margin-bottom:4px;font-style:normal;}
+.bk-ln{overflow-wrap:anywhere;}
+.bk-ph{border:2px dashed #8FCBF5;border-radius:12px;padding:26px 18px;text-align:center;color:#0A6FB0;font:600 14px/20px 'OpenSans',system-ui,sans-serif;}
+#bkMeasure{position:absolute;left:-9999px;top:0;visibility:hidden;}
+#bkPrint{display:none;}
+@media print{
+  .bk-shell{display:block !important;}
+  .bk-shell>.panel,.bk-shell>.lw-area{display:none !important;}
+  #bkPrint{display:block !important;}
+  .bk-sheet{width:297mm;height:210mm;display:flex;overflow:hidden;break-after:page;page-break-after:always;}
+  .bk-sheet:last-child{break-after:auto;page-break-after:auto;}
+  .bk-sheet .bk-page{width:148.5mm;height:210mm;flex:none;}
+  .bk-page,.bk-page *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .bk-ph{display:none !important;}
+}
 </style>
 </head>
 <body class="locked">
@@ -242,6 +274,7 @@ try{ if(localStorage.getItem("hartburn-studio-open")==="yes") document.body.clas
     <button class="tab" id="tabBelong" role="tab" aria-selected="false">Belonging photos</button>
     <button class="tab" id="tabLw" role="tab" aria-selected="false">Learning walk</button>
     <button class="tab" id="tabDesign" role="tab" aria-selected="false">Design your own</button>
+    <button class="tab" id="tabBook" role="tab" aria-selected="false">Song booklet</button>
   </div>
 </div>
 
@@ -439,6 +472,27 @@ Stockton-on-Tees TS18 [  ]
     <div class="privacy">In the print window choose <strong>Save as PDF</strong> and set margins to <strong>None</strong>. Nothing you type or add here is saved or sent anywhere, so save the PDF before you close this page.</div>
   </div>
   <div class="lw-area" id="lwArea"><div id="lwPages"></div></div>
+</section>
+
+<section id="viewBook" class="lw-shell bk-shell hidden">
+  <div class="panel doc-controls">
+    <h2>Song booklet</h2>
+    <p class="sub">An A5 booklet that prints on A4 and folds in half. Type or paste each song into its own box and the pages build as you go.</p>
+    <details class="lwd" open><summary>Cover and back</summary><div class="lwin">
+      <div class="field"><label for="bkTitle">Title</label><input type="text" id="bkTitle" maxlength="40"></div>
+      <div class="field"><label for="bkSub">Line under the title (optional)</label><input type="text" id="bkSub" maxlength="70" placeholder="e.g. Christmas Concert, December 2026"></div>
+      <div class="field"><label for="bkBack">Message on the back (optional)</label><input type="text" id="bkBack" maxlength="70"></div>
+      <div class="field"><label for="bkSize">Lyric text size</label><select id="bkSize"><option value="large">Large</option><option value="medium">Medium</option><option value="small">Small</option></select><div class="hint">Smaller text fits more on a page, so the booklet comes out shorter.</div></div>
+    </div></details>
+    <div id="bkSongs"></div>
+    <button class="btn ghost" id="bkAdd" type="button">Add a song</button>
+    <div class="hint" id="bkStatus" role="status"></div>
+    <button class="btn" id="bkPrintBtn" type="button">Print the booklet</button>
+    <button class="btn ghost" id="bkClear" type="button" style="margin-top:9px;">Start again</button>
+    <div class="privacy">In the print window choose <strong>A4</strong>, <strong>Landscape</strong>, <strong>Two-sided</strong> and <strong>Flip on short edge</strong>, and set margins to <strong>None</strong>. Then fold the stack in half. Your booklet is kept in this browser only, on this device.</div>
+  </div>
+  <div class="lw-area" id="bkArea"><div id="bkPages"></div></div>
+  <div id="bkPrint"></div>
 </section>
 
 <section id="viewDesign" class="layout hidden">
@@ -1649,7 +1703,7 @@ const doDownload=()=>{
 $("download").onclick=doDownload; $("download2").onclick=doDownload;
 
 function showTab(which){
-  [["posts","viewPosts","tabPosts"],["docs","viewDocs","tabDocs"],["belong","viewBelong","tabBelong"],["lw","viewLw","tabLw"],["design","viewDesign","tabDesign"]].forEach(([k,v,t])=>{
+  [["posts","viewPosts","tabPosts"],["docs","viewDocs","tabDocs"],["belong","viewBelong","tabBelong"],["lw","viewLw","tabLw"],["design","viewDesign","tabDesign"],["book","viewBook","tabBook"]].forEach(([k,v,t])=>{
     $(v).classList.toggle("hidden",which!==k);
     $(t).setAttribute("aria-selected",String(which===k));
   });
@@ -1659,6 +1713,7 @@ $("tabDocs").onclick=()=>showTab("docs");
 $("tabBelong").onclick=()=>showTab("belong");
 $("tabLw").onclick=()=>showTab("lw");
 $("tabDesign").onclick=()=>showTab("design");
+$("tabBook").onclick=()=>showTab("book");
 
 /* =====================================================================
    DOCUMENTS
@@ -2809,6 +2864,233 @@ $("clearDoc").onclick=()=>{ $("docTitle").value=""; $("docMeta").value=""; $("do
   }
   start();
   $("tabDesign").addEventListener("click",()=>{ sizeCanvas(); draw(); });
+})();
+</script>
+<script>
+/* =====================================================================
+   SONG BOOKLET
+   A5 pages in reading order, imposed two to an A4 landscape sheet for
+   printing double-sided and folding. Kept in this browser only.
+===================================================================== */
+(function(){
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const PF="'Playfair',Georgia,serif", OS="'OpenSans',system-ui,sans-serif";
+  const W=561, H=793, FLOW_TOP=74, FLOW_LIMIT=H-62-FLOW_TOP;
+  const KEY="hartburn-studio-booklet";
+  const SIZES={large:[17,26],medium:[15,23],small:[13,20]};
+  const LABEL=/^\s*\[?\s*(chorus|verse(\s*\d+)?|bridge|pre-chorus|intro|outro|ending|all|boys|girls|solo)\s*\d*\s*\]?\s*:?\s*$/i;
+
+  const christmas=()=>({title:"Christmas Songs",sub:"",back:"Merry Christmas from everyone at Hartburn",size:"medium",songs:[
+    {t:"Sparkle and Shine",c:"",l:""},
+    {t:"It’s Beginning to Look a Lot Like Christmas",c:"Meredith Willson",l:""},
+    {t:"Last Christmas",c:"George Michael",l:""},
+    {t:"Rockin’ Around the Christmas Tree",c:"Johnny Marks",l:""}]});
+  const empty=()=>({title:"Song Booklet",sub:"",back:"",size:"medium",songs:[{t:"",c:"",l:""}]});
+  function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.songs)) return s; }catch(e){} return christmas(); }
+  let S=load(), timer=0, gid=0;
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+
+  /* ---------- form ---------- */
+  function buildSongs(){
+    $("bkSongs").innerHTML=S.songs.map((s,i)=>
+      '<details class="lwd"'+(s.l.trim()?'':' open')+'><summary id="bkSum'+i+'">'+esc("Song "+(i+1)+": "+(s.t||"Untitled"))+'</summary><div class="lwin">'+
+        '<div class="field"><label for="bkT'+i+'">Song title</label><input type="text" id="bkT'+i+'" maxlength="70"></div>'+
+        '<div class="field"><label for="bkC'+i+'">Written by (optional)</label><input type="text" id="bkC'+i+'" maxlength="70"></div>'+
+        '<div class="field"><label for="bkL'+i+'">Lyrics</label><textarea id="bkL'+i+'" rows="12" placeholder="Paste the lyrics here"></textarea>'+
+          '<div class="hint">Leave a blank line between verses. Put Chorus on a line of its own above a chorus and it will be marked out.</div></div>'+
+        '<div class="bk-songhead">'+
+          '<button type="button" class="frame-btn" data-act="up" data-i="'+i+'"'+(i===0?' disabled':'')+'>Move up</button>'+
+          '<button type="button" class="frame-btn" data-act="down" data-i="'+i+'"'+(i===S.songs.length-1?' disabled':'')+'>Move down</button>'+
+          '<button type="button" class="frame-btn del" data-act="del" data-i="'+i+'">Remove</button>'+
+        '</div>'+
+      '</div></details>').join("");
+    S.songs.forEach((s,i)=>{
+      const t=$("bkT"+i), c=$("bkC"+i), l=$("bkL"+i);
+      t.value=s.t; c.value=s.c; l.value=s.l;
+      t.addEventListener("input",()=>{ s.t=t.value; $("bkSum"+i).textContent="Song "+(i+1)+": "+(t.value||"Untitled"); changed(); });
+      c.addEventListener("input",()=>{ s.c=c.value; changed(); });
+      l.addEventListener("input",()=>{ s.l=l.value; changed(); });
+    });
+    $("bkSongs").querySelectorAll("button[data-act]").forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i, a=b.dataset.act;
+      if(a==="del"){ if(!confirm("Remove "+(S.songs[i].t||"this song")+"?")) return; S.songs.splice(i,1); if(!S.songs.length) S.songs.push({t:"",c:"",l:""}); }
+      if(a==="up"&&i>0){ const x=S.songs[i]; S.songs[i]=S.songs[i-1]; S.songs[i-1]=x; }
+      if(a==="down"&&i<S.songs.length-1){ const x=S.songs[i]; S.songs[i]=S.songs[i+1]; S.songs[i+1]=x; }
+      buildSongs(); changed();
+    });
+  }
+  function syncCover(){ $("bkTitle").value=S.title; $("bkSub").value=S.sub; $("bkBack").value=S.back; $("bkSize").value=S.size; }
+  [["bkTitle","title"],["bkSub","sub"],["bkBack","back"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{ S[k]=e.target.value; changed(); }));
+  $("bkSize").addEventListener("change",e=>{ S.size=e.target.value; changed(); });
+  function changed(){ save(); clearTimeout(timer); timer=setTimeout(render,150); }
+
+  /* ---------- lyrics into stanzas ---------- */
+  function stanzas(text){
+    return String(text||"").replace(/\r/g,"").split(/\n[ \t]*\n/).map(b=>{
+      let lines=b.split("\n").map(x=>x.replace(/\s+$/,"")).filter(x=>x.trim());
+      let label="";
+      if(lines.length&&LABEL.test(lines[0])){ label=lines[0].replace(/[\[\]:]/g,"").trim(); lines=lines.slice(1); }
+      return {label, ch:/^chorus/i.test(label), lines};
+    }).filter(s=>s.lines.length||s.label);
+  }
+  const stHTML=(st,withLabel)=>'<div class="bk-st'+(st.ch?' ch':'')+'">'+(withLabel&&st.label?'<div class="bk-lab">'+esc(st.label)+'</div>':'')+st.lines.map(l=>'<div class="bk-ln">'+esc(l)+'</div>').join("")+'</div>';
+  const headHTML=(s,n,cont)=>cont
+    ? '<div style="font:600 15px/20px '+PF+';color:#0A6FB0;margin:0 0 16px">'+esc(s.t||"Untitled")+' (continued)</div>'
+    : '<div style="display:flex;gap:14px;align-items:flex-start;margin:0 0 '+(s.c?'6':'18')+'px">'+
+        '<div style="flex:none;width:34px;height:34px;border-radius:50%;background:#015481;color:#fff;display:flex;align-items:center;justify-content:center;font:700 15px/1 '+OS+';margin-top:3px">'+n+'</div>'+
+        '<div style="font:600 25px/31px '+PF+';color:#015481;min-width:0">'+esc(s.t||"Untitled")+'</div></div>'+
+      (s.c?'<div style="font:italic 400 13px/18px '+PF+';color:#0A6FB0;margin:0 0 16px 48px">Written by '+esc(s.c)+'</div>':'');
+
+  /* ---------- pagination ---------- */
+  function paginate(){
+    const [fs,lh]=SIZES[S.size]||SIZES.medium;
+    let m=$("bkMeasure"); if(!m){ m=document.createElement("div"); m.id="bkMeasure"; document.body.appendChild(m); }
+    m.innerHTML='<div class="bk-page"><div class="bk-flow" style="font-size:'+fs+'px;line-height:'+lh+'px"></div></div>';
+    const flow=m.querySelector(".bk-flow");
+    const fits=html=>{ flow.innerHTML=html; return flow.offsetHeight<=FLOW_LIMIT; };
+    const pages=[], starts=[];
+    S.songs.forEach((s,i)=>{
+      starts.push(pages.length+2);
+      let cur=headHTML(s,i+1,false), has=false;
+      const push=()=>{ pages.push({kind:"song",html:cur}); };
+      const list=stanzas(s.l);
+      if(!list.length){ cur+='<div class="bk-ph">Lyrics go here. This box does not print.</div>'; push(); return; }
+      list.forEach(st=>{
+        const full=stHTML(st,true);
+        if(fits(cur+full)){ cur+=full; has=true; return; }
+        if(has){ push(); cur=headHTML(s,i+1,true); has=false; if(fits(cur+full)){ cur+=full; has=true; return; } }
+        let part={label:st.label,ch:st.ch,lines:[]}, first=true;
+        st.lines.forEach(ln=>{
+          const tryPart={label:part.label,ch:part.ch,lines:part.lines.concat([ln])};
+          if(fits(cur+stHTML(tryPart,first))){ part=tryPart; return; }
+          if(part.lines.length){ cur+=stHTML(part,first); first=false; }
+          push(); cur=headHTML(s,i+1,true);
+          part={label:st.label,ch:st.ch,lines:[ln]};
+        });
+        if(part.lines.length){ cur+=stHTML(part,first); has=true; }
+      });
+      push();
+    });
+    m.innerHTML="";
+    let total=pages.length+2;
+    const pad=(4-total%4)%4;
+    for(let k=0;k<pad;k++) pages.push({kind:"blank"});
+    return {pages, starts, total:pages.length+2, pad, fs, lh};
+  }
+
+  /* ---------- page artwork ---------- */
+  const GRAD=id=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#015481"/><stop offset="0.58" stop-color="#0A6FB0"/><stop offset="1" stop-color="#0B93E3"/></linearGradient>';
+  const STAR=(x,y,r,o)=>'<path transform="translate('+x+' '+y+') scale('+r/10+')" d="M0 -10 C1 -2 2 -1 10 0 C2 1 1 2 0 10 C-1 2 -2 1 -10 0 C-2 -1 -1 -2 0 -10Z" fill="#FFFFFF" fill-opacity="'+o+'"/>';
+  const topStrip=()=>{ const id="bkg"+(++gid);
+    return '<svg width="'+W+'" height="60" viewBox="0 0 561 60" aria-hidden="true" style="position:absolute;left:0;top:0"><defs>'+GRAD(id)+'</defs><path d="M0 0 H561 V40 C450 62 340 30 230 46 C140 58 60 46 0 54 Z" fill="#8FCBF5"/><path d="M0 0 H561 V30 C450 52 340 20 230 36 C140 48 60 36 0 44 Z" fill="url(#'+id+')"/></svg>'; };
+  const footer=n=>'<svg width="'+W+'" height="52" viewBox="0 0 561 52" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:0;bottom:0"><path d="M0 18 C140 2 300 30 420 14 S520 6 561 16 V52 H0 Z" fill="#8FCBF5"/><path d="M0 30 C180 18 360 42 561 26 V52 H0 Z" fill="#015481"/></svg>'+
+    (n?'<div style="position:absolute;left:0;right:0;bottom:9px;text-align:center;font:700 11px/14px '+OS+';color:#FFFFFF">'+n+'</div>':'');
+
+  function coverPage(P){
+    const id="bkg"+(++gid);
+    const list=S.songs.map((s,i)=>'<div style="display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid #CFE6F7"><div style="flex:none;width:22px;font:700 13px/18px '+OS+';color:#0A6FB0">'+(i+1)+'</div><div style="flex:1;min-width:0;font:600 14px/19px '+OS+';color:#0C2D45">'+esc(s.t||"Untitled")+'</div><div style="flex:none;font:700 13px/18px '+OS+';color:#015481">'+P.starts[i]+'</div></div>').join("");
+    return '<div class="bk-page">'+
+      '<svg width="'+W+'" height="360" viewBox="0 0 561 360" aria-hidden="true" style="position:absolute;left:0;top:0"><defs>'+GRAD(id)+'</defs>'+
+        '<path d="M0 0 H561 V318 C460 352 360 292 260 320 C160 348 70 314 0 338 Z" fill="#8FCBF5"/>'+
+        '<path d="M0 0 H561 V296 C460 330 360 270 260 298 C160 326 70 292 0 316 Z" fill="url(#'+id+')"/>'+
+        STAR(470,72,14,.55)+STAR(508,128,7,.4)+STAR(432,140,5,.35)+STAR(520,212,10,.3)+STAR(380,66,5,.3)+STAR(470,250,6,.25)+
+      '</svg>'+
+      '<img class="bk-logo-w" alt="Hartburn Primary School" style="position:absolute;left:40px;top:30px;width:150px;height:auto">'+
+      '<h1 style="position:absolute;left:40px;top:118px;width:400px;margin:0;font:600 46px/52px '+PF+';color:#FFFFFF">'+esc(S.title||"Song Booklet")+'</h1>'+
+      (S.sub?'<div style="position:absolute;left:40px;top:'+(S.title.length>16?'232':'182')+'px;width:420px;font:italic 400 17px/24px '+PF+';color:#CFE6F7">'+esc(S.sub)+'</div>':'')+
+      '<div class="bk-cov" style="position:absolute;left:44px;right:44px;top:370px">'+
+        '<div style="font:700 11px/14px '+OS+';letter-spacing:.14em;text-transform:uppercase;color:#0A6FB0;margin-bottom:6px">Songs in this booklet</div>'+list+
+      '</div>'+
+      '<div style="position:absolute;left:44px;bottom:66px;font:italic 400 20px/26px '+PF+';color:#015481">Learning for Life</div>'+
+      footer(0)+
+    '</div>';
+  }
+  function songPage(p,n,P){
+    return '<div class="bk-page">'+topStrip()+'<div class="bk-flow" style="font-size:'+P.fs+'px;line-height:'+P.lh+'px">'+p.html+'</div>'+footer(n)+'</div>';
+  }
+  const blankPage=n=>'<div class="bk-page">'+footer(n)+'</div>';
+  function backPage(){
+    const id="bkg"+(++gid);
+    return '<div class="bk-page">'+
+      '<svg width="'+W+'" height="140" viewBox="0 0 561 140" aria-hidden="true" style="position:absolute;left:0;top:0"><defs>'+GRAD(id)+'</defs><path d="M0 0 H561 V96 C450 128 340 80 230 104 C140 122 60 104 0 116 Z" fill="#8FCBF5"/><path d="M0 0 H561 V80 C450 112 340 64 230 88 C140 106 60 88 0 100 Z" fill="url(#'+id+')"/>'+STAR(480,44,10,.45)+STAR(520,70,5,.35)+'</svg>'+
+      (S.back?'<div style="position:absolute;left:56px;right:56px;top:300px;text-align:center;font:600 26px/34px '+PF+';color:#015481">'+esc(S.back)+'</div>':'')+
+      '<img class="bk-logo-d" alt="Hartburn Primary School" style="position:absolute;left:50%;top:'+(S.back?'440':'360')+'px;width:200px;height:auto;transform:translateX(-50%)">'+
+      '<div style="position:absolute;left:0;right:0;bottom:120px;text-align:center;font:italic 400 18px/24px '+PF+';color:#015481">Learning for Life</div>'+
+      '<svg width="'+W+'" height="100" viewBox="0 0 561 100" aria-hidden="true" style="position:absolute;left:0;bottom:0"><path d="M0 36 C130 12 270 56 400 34 S520 22 561 40 V100 H0 Z" fill="#8FCBF5"/><path d="M0 58 C180 40 360 74 561 48 V100 H0 Z" fill="#015481"/></svg>'+
+    '</div>';
+  }
+  function allPages(P){
+    const out=[coverPage(P)];
+    P.pages.forEach((p,k)=>out.push(p.kind==="song"?songPage(p,k+2,P):blankPage(k+2)));
+    out.push(backPage());
+    return out;
+  }
+  function logos(root){
+    root.querySelectorAll(".bk-logo-w").forEach(i=>i.src=LOGO_WHITE_SRC);
+    root.querySelectorAll(".bk-logo-d").forEach(i=>i.src=LOGO_LIGHT_SRC);
+  }
+
+  /* ---------- preview ---------- */
+  let last=null;
+  function render(){
+    const P=paginate(); last=P;
+    const pg=allPages(P), n=pg.length;
+    const spreads=[[0]]; for(let k=1;k<n-1;k+=2) spreads.push([k,k+1]); spreads.push([n-1]);
+    $("bkPages").innerHTML=spreads.map(sp=>
+      '<div class="bk-label">'+(sp.length===1?(sp[0]===0?"Front cover":"Back cover"):("Pages "+(sp[0]+1)+" and "+(sp[1]+1)))+'</div>'+
+      '<div class="bk-spread">'+sp.map(k=>'<div class="bk-slot">'+pg[k]+'</div>').join("")+'</div>').join("");
+    logos($("bkPages"));
+    fit(); status(P);
+  }
+  function fit(){
+    const w=$("bkArea").clientWidth-48; if(w<=0) return;
+    const s=Math.min(.8,w/(2*W));
+    document.querySelectorAll("#bkPages .bk-slot").forEach(sl=>{
+      sl.style.width=(W*s)+"px"; sl.style.height=(H*s)+"px";
+      sl.firstChild.style.transform="scale("+s+")";
+    });
+  }
+  function status(P){
+    const sheets=P.total/4, msg=[];
+    msg.push(P.total+" pages, printed on "+sheets+" sheet"+(sheets>1?"s":"")+" of A4.");
+    if(P.pad) msg.push(P.pad===1?"There is 1 blank page near the back, because a folded booklet needs a multiple of 4 pages.":"There are "+P.pad+" blank pages near the back, because a folded booklet needs a multiple of 4 pages.");
+    const empty=S.songs.filter(s=>!stanzas(s.l).length).length;
+    if(empty) msg.push(empty===1?"1 song has no lyrics yet.":empty+" songs have no lyrics yet.");
+    const cov=document.querySelector("#bkPages .bk-cov");
+    let warn=false;
+    if(cov&&cov.offsetTop+cov.offsetHeight>H-100){ msg.push("The song list on the cover is too long to fit. Remove a song or shorten a title."); warn=true; }
+    const st=$("bkStatus"); st.textContent=msg.join(" "); st.className="hint"+(warn?" lw-warn":"");
+  }
+
+  /* ---------- print: two A5 pages per A4 sheet, in fold order ---------- */
+  $("bkPrintBtn").onclick=()=>{
+    const P=last||paginate(), pg=allPages(P), n=pg.length, sh=[];
+    for(let s=0;s<n/4;s++){
+      sh.push([n-1-2*s,2*s]);
+      sh.push([2*s+1,n-2-2*s]);
+    }
+    const box=$("bkPrint");
+    box.innerHTML=sh.map(([a,b])=>'<div class="bk-sheet">'+pg[a]+pg[b]+'</div>').join("");
+    logos(box);
+    const st=document.createElement("style"); st.textContent="@page{size:A4 landscape;margin:0}"; document.head.appendChild(st);
+    window.addEventListener("afterprint",()=>{ st.remove(); box.innerHTML=""; },{once:true});
+    const imgs=[...box.querySelectorAll("img")];
+    Promise.all(imgs.map(i=>i.complete?0:new Promise(r=>{ i.onload=i.onerror=r; }))).then(()=>window.print());
+  };
+  $("bkAdd").onclick=()=>{ S.songs.push({t:"",c:"",l:""}); buildSongs(); changed();
+    const d=$("bkSongs").lastElementChild; if(d){ d.open=true; d.scrollIntoView({block:"nearest"}); $("bkT"+(S.songs.length-1)).focus(); } };
+  $("bkClear").onclick=()=>{
+    if(!confirm("Clear the booklet and start again? This removes every song you have added.")) return;
+    S=empty(); save(); syncCover(); buildSongs(); render();
+  };
+
+  syncCover(); buildSongs();
+  window.addEventListener("resize",fit);
+  if(window.ResizeObserver) new ResizeObserver(fit).observe($("bkArea"));
+  $("tabBook").addEventListener("click",()=>{ render(); });
+  render();
 })();
 </script>
 </body>
