@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap">
 <style>
+  html,body{touch-action:manipulation}
   :root{
     --paper:#F6F1E7; --card:#FFFDF8; --edge:#E2D8C6; --ink:#1B2540; --muted:#4C5568;
     --blue:#2F5FD0; --blue-soft:#D9E5FF; --sun:#F2B53A; --sun-soft:#FCEBC4;
@@ -407,7 +408,7 @@
     });
   }
   function dbDel(id){ delete memory[id]; if(!DB) return; try{ DB.transaction('a', 'readwrite').objectStore('a').delete(id); }catch(e){} }
-  function recId(){ return S.pair + '|' + S.kind; }
+  function recId(){ return S.rid || (S.pair + '|' + S.kind); }
   var saveT = null;
   function markDirty(){ S.dirty = true; $('st').textContent = ''; clearTimeout(saveT); saveT = setTimeout(save, 700); }
   function commit(){ var f = S.frames[S.cur]; if(!f) return; var cx = f.c.getContext('2d'); cx.clearRect(0, 0, W, H); cx.drawImage($('ink'), 0, 0); }
@@ -449,7 +450,7 @@
       var box = $('saved');
       if(!rows.length){ box.innerHTML = '<div class="none">Nothing saved yet.</div>'; return; }
       var names = { ball:'Bouncing ball', ufo:'UFO visit', ball24:'Bouncing ball, 24', ufo24:'UFO visit, 24', free:'Your own idea' };
-      box.innerHTML = rows.map(function(r, i){ return '<div class="sv"><canvas width="224" height="140"></canvas><div><b>' + names[r.kind] + '</b><span>' + r.frames.length + ' frames</span><div class="r"><button class="bt" data-o="' + i + '" type="button">Open</button><button class="bt" data-g="' + i + '" type="button"><span data-ph="download"></span>GIF</button></div></div></div>'; }).join('');
+      box.innerHTML = rows.map(function(r, i){ return '<div class="sv"><canvas width="224" height="140"></canvas><div><b>' + names[r.kind] + '</b><span>' + r.frames.length + ' frames' + (r.ts ? ' &middot; ' + new Date(r.ts).toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '') + '</span><div class="r"><button class="bt" data-o="' + i + '" type="button">Open</button><button class="bt" data-g="' + i + '" type="button"><span data-ph="download"></span>GIF</button></div></div></div>'; }).join('');
       inject(box);
       [].forEach.call(box.querySelectorAll('.sv'), function(el, i){
         var r = rows[i], im = new Image();
@@ -465,7 +466,19 @@
   [].forEach.call(document.querySelectorAll('.act'), function(a){
     a.addEventListener('click', function(){
       var k = a.getAttribute('data-k'); if(NF === 24 && (k === 'ball' || k === 'ufo')) k += '24';
-      dbAll().then(function(rows){ var r = rows.filter(function(x){ return x.id === S.pair + '|' + k; })[0]; openAnim(k, r || null); });
+      dbAll().then(function(rows){
+        var mine = rows.filter(function(x){ return x.pair === S.pair && x.kind === k && x.frames && x.frames.length; }).sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); })[0];
+        if(!mine){ openAnim(k, null); return; }
+        ask('Start a new one?', 'You already have one of these on this iPad. Start a new one and the old one stays in Saved.', [
+          ['Start a new one', 'go', function(){
+            // keep the old one safe under its own id, then open a clean page
+            var old = Object.assign({}, mine, { id:mine.id + '|' + (mine.ts || Date.now()) });
+            if(mine.id === old.id){ openAnim(k, null); return; }
+            dbPut(old).then(function(){ dbDel(mine.id); openAnim(k, null); });
+          }],
+          ['Carry on with the old one', '', function(){ openAnim(k, mine); }]
+        ]);
+      });
     });
   });
 
@@ -475,7 +488,7 @@
 
   /* ---------- the editor ---------- */
   function openAnim(kind, rec){
-    S.kind = kind; var t = TUT[kind];
+    S.kind = kind; S.rid = rec ? rec.id : (S.pair + '|' + kind); var t = TUT[kind];
     S.bg = rec ? rec.bg : t.bg; S.fps = rec ? rec.fps : (t.fps || 8);
     if(rec) S.level = rec.level || S.level;
     var go = function(frames){
@@ -554,6 +567,9 @@
   });
   function up(e){ delete tp[e.pointerId]; if(nT() < 2) pan = null; if(e.pointerId !== pid) return; pid = null; last = null; commit(); updateThumb(S.cur); markDirty(); refreshSide(); }
   ink.addEventListener('pointerup', up); ink.addEventListener('pointercancel', up);
+  // a finger that slides off the picture before lifting must still be forgotten, or later strokes turn into two-finger pans
+  function forget(e){ if(tp[e.pointerId]){ delete tp[e.pointerId]; if(nT() < 2) pan = null; } }
+  addEventListener('pointerup', forget); addEventListener('pointercancel', forget);
   function undo(){
     var f = S.frames[S.cur]; if(!f || !f.undo.length) return;
     CTX.ink.putImageData(f.undo.pop(), 0, 0); commit(); updateThumb(S.cur); markDirty(); refreshSide();
@@ -818,7 +834,7 @@
   document.addEventListener('visibilitychange', function(){ if(document.hidden && S.dirty && S.frames.length) save(); });
   // stop Safari zooming the page on a double tap or stray pinch
   ['gesturestart','gesturechange','gestureend'].forEach(function(n){ document.addEventListener(n, function(e){ e.preventDefault(); }); });
-  var lastTap = 0; document.addEventListener('touchend', function(e){ var t = Date.now(); if(t - lastTap < 350 && !e.target.closest('#menu')) e.preventDefault(); lastTap = t; }, { passive:false });
+  // (double-tap zoom is switched off in the CSS with touch-action: manipulation, so no tap ever needs cancelling here)
 
   window.HBANIM = { state:S, openAnim:openAnim, gifBytes:gifBytes, framesFor:framesFor, newFrame:newFrame };
   previewDraw();
