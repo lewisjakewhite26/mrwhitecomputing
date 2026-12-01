@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap">
 <style>
-  html,body{touch-action:manipulation}
+  html,body{touch-action:pan-x pan-y}
   :root{
     --paper:#F6F1E7; --card:#FFFDF8; --edge:#E2D8C6; --ink:#1B2540; --muted:#4C5568;
     --blue:#2F5FD0; --blue-soft:#D9E5FF; --sun:#F2B53A; --sun-soft:#FCEBC4;
@@ -261,7 +261,7 @@
   inject();
   $('dupic').innerHTML = ph('copy'); $('delic').innerHTML = ph('trash');
 
-  var W = 960, H = 600, MAXF = 40;
+  var W = 960, H = 600, MAXF = 100;
   var COLOURS = ['#1B2540','#E23B2E','#F28A1E','#F7D024','#2E9E4F','#2F6BE0','#7B4BC9','#C9D2E0','#EE6FA6','#FFFFFF','#8A5A2B','#8B1E2D','#F6C9A0','#8BD13F','#1FA5A5','#6EC1F2','#1E3A8A','#7C8596'];
   var SIZES = [3, 6, 10, 16, 26, 40];
 
@@ -415,7 +415,7 @@
   function save(){
     if(!S.frames.length) return Promise.resolve();
     commit();
-    var rec = { id:recId(), pair:S.pair, kind:S.kind, level:S.level, bg:S.bg, fps:S.fps, ts:Date.now(), frames:S.frames.map(function(f){ return f.c.toDataURL('image/png'); }) };
+    var rec = { id:recId(), pair:S.pair, kind:S.kind, level:S.level, bg:S.bg, fps:S.fps, ts:Date.now(), frames:S.frames.map(function(f){ return f.url || (f.url = f.c.toDataURL('image/png')); }) };
     return dbPut(rec).then(function(ok){
       S.dirty = false;
       $('st').textContent = ok ? '' : 'Could not save here';
@@ -483,7 +483,7 @@
   });
 
   function loadFrames(rec){
-    return Promise.all(rec.frames.map(function(u){ return new Promise(function(res){ var im = new Image(); im.onload = function(){ var f = newFrame(); f.c.getContext('2d').drawImage(im, 0, 0); res(f); }; im.onerror = function(){ res(newFrame()); }; im.src = u; }); }));
+    return Promise.all(rec.frames.map(function(u){ return new Promise(function(res){ var im = new Image(); im.onload = function(){ var f = newFrame(); f.c.getContext('2d').drawImage(im, 0, 0); f.url = u; res(f); }; im.onerror = function(){ res(newFrame()); }; im.src = u; }); }));
   }
 
   /* ---------- the editor ---------- */
@@ -493,7 +493,7 @@
     if(rec) S.level = rec.level || S.level;
     var go = function(frames){
       S.frames = frames && frames.length ? frames : [newFrame()];
-      S.cur = 0; S.zoom = 1; $('zoomlab').textContent = 'Zoom'; $('zoom').classList.remove('on'); S.tool = 'pen'; S.dirty = false; S.col = (S.bg === 'ufo' || S.bg === 'night') ? 7 : (S.bg === 'ball' ? 1 : 0);
+      S.cur = 0; S.zoom = 1; zoomUI(); S.tool = 'pen'; S.dirty = false; S.col = (S.bg === 'ufo' || S.bg === 'night') ? 7 : (S.bg === 'ball' ? 1 : 0);
       if(t.steps) S.cur = Math.min(S.frames.length - 1, Math.max(0, S.frames.length - (blank(S.frames[S.frames.length - 1]) ? 1 : 0)));
       $('menu').hidden = true; $('ed').hidden = false;
       buildTools(); buildSide(); layout(); bgDraw(CTX.bg, S.bg); showFrame(S.cur, true); buildThumbs();
@@ -503,7 +503,7 @@
     if(rec) loadFrames(rec).then(go); else go(null);
   }
   $('home').addEventListener('click', function(){
-    var done = function(){ $('ed').hidden = true; $('menu').hidden = false; refreshSaved(); };
+    var done = function(){ S.zoom = 1; zoomUI(); $('ed').hidden = true; $('menu').hidden = false; refreshSaved(); };
     if(S.frames.length && !(S.frames.length === 1 && blank(S.frames[0]))) save().then(done); else done();
   });
 
@@ -513,10 +513,10 @@
   }
   addEventListener('resize', function(){ if(!$('ed').hidden) layout(); });
   $('zoom').addEventListener('click', function(){
-    S.zoom = S.zoom === 1 ? 2 : (S.zoom === 2 ? 3 : 1);
-    $('zoomlab').textContent = S.zoom === 1 ? 'Zoom' : 'Zoom ' + S.zoom + 'x'; $('zoom').classList.toggle('on', S.zoom > 1);
-    layout(); focusZoom();
+    S.zoom = S.zoom > 1.05 ? 1 : 2;
+    layout(); zoomUI(); if(S.zoom > 1) focusZoom();
   });
+  function zoomUI(){ var on = S.zoom > 1.05; $('zoomlab').textContent = on ? 'Zoom out' : 'Zoom'; $('zoom').classList.toggle('on', on); }
   // when zoomed in, bring the part of the picture that matters into the middle of the screen
   function focusZoom(){
     var c = $('centre'), w = $('cwrap'), st = TUT[S.kind].steps && TUT[S.kind].steps[S.cur], fx = st ? st.m.x / W : .5, fy = st ? st.m.y / H : .5;
@@ -543,7 +543,8 @@
     if(S.tool === 'rub') cx.globalCompositeOperation = 'destination-out'; else cx.strokeStyle = cx.fillStyle = COLOURS[S.col];
     cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0] + .01, b[1]); cx.stroke(); cx.restore();
   }
-  var tp = {}, pan = null;
+  var tp = {}, pan = null, pinchD = null;
+  function dist(){ var k = Object.keys(tp), a = tp[k[0]], b = tp[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; }
   function nT(){ return Object.keys(tp).length; }
   function mid(){ var k = Object.keys(tp), a = tp[k[0]], b = tp[k[1]]; return [(a.x + b.x) / 2, (a.y + b.y) / 2]; }
   ink.addEventListener('pointerdown', function(e){
@@ -552,7 +553,7 @@
       if(nT() >= 2){
         e.preventDefault();
         if(pid !== null){ var u = S.frames[S.cur].undo.pop(); if(u) CTX.ink.putImageData(u, 0, 0); pid = null; last = null; }   // the first finger was only resting: undo its dot
-        pan = mid(); return;
+        pan = mid(); pinchD = dist(); return;
       }
     }
     if(pid !== null) return; e.preventDefault(); pid = e.pointerId; try{ ink.setPointerCapture(pid); }catch(x){}
@@ -560,25 +561,33 @@
     last = pos(e); seg(last, last);
   });
   ink.addEventListener('pointermove', function(e){
-    if(tp[e.pointerId]){ tp[e.pointerId] = { x:e.clientX, y:e.clientY }; if(pan && nT() >= 2){ var m = mid(), c = $('centre'); c.scrollLeft -= m[0] - pan[0]; c.scrollTop -= m[1] - pan[1]; pan = m; return; } }
+    if(tp[e.pointerId]){ tp[e.pointerId] = { x:e.clientX, y:e.clientY }; if(pan && nT() >= 2){
+        var m = mid(), c = $('centre'), d = dist();
+        if(pinchD){   // pinch: zoom the picture, keeping the spot between the fingers where it is
+          var r = ink.getBoundingClientRect(), fx = (m[0] - r.left) / r.width, fy = (m[1] - r.top) / r.height, nz = Math.max(1, Math.min(4, S.zoom * d / pinchD));
+          if(nz !== S.zoom){ S.zoom = nz; layout(); var r2 = ink.getBoundingClientRect(); c.scrollLeft += r2.left + fx * r2.width - m[0]; c.scrollTop += r2.top + fy * r2.height - m[1]; zoomUI(); }
+        }
+        c.scrollLeft -= m[0] - pan[0]; c.scrollTop -= m[1] - pan[1]; pan = m; pinchD = d; return;
+      } }
     if(e.pointerId !== pid) return;
     var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if(!evs.length) evs = [e];
     evs.forEach(function(ev){ var p = pos(ev); seg(last, p); last = p; });
   });
-  function up(e){ delete tp[e.pointerId]; if(nT() < 2) pan = null; if(e.pointerId !== pid) return; pid = null; last = null; commit(); updateThumb(S.cur); markDirty(); refreshSide(); }
+  function up(e){ delete tp[e.pointerId]; if(nT() < 2){ pan = null; pinchD = null; if(S.zoom < 1.08 && S.zoom !== 1){ S.zoom = 1; layout(); zoomUI(); } } if(e.pointerId !== pid) return; pid = null; last = null; commit(); if(S.frames[S.cur]) S.frames[S.cur].url = null; updateThumb(S.cur); markDirty(); refreshSide(); }
   ink.addEventListener('pointerup', up); ink.addEventListener('pointercancel', up);
   // a finger that slides off the picture before lifting must still be forgotten, or later strokes turn into two-finger pans
-  function forget(e){ if(tp[e.pointerId]){ delete tp[e.pointerId]; if(nT() < 2) pan = null; } }
+  function forget(e){ if(tp[e.pointerId]){ delete tp[e.pointerId]; if(nT() < 2){ pan = null; pinchD = null; } } }
   addEventListener('pointerup', forget); addEventListener('pointercancel', forget);
   function undo(){
     var f = S.frames[S.cur]; if(!f || !f.undo.length) return;
-    CTX.ink.putImageData(f.undo.pop(), 0, 0); commit(); updateThumb(S.cur); markDirty(); refreshSide();
+    CTX.ink.putImageData(f.undo.pop(), 0, 0); commit(); f.url = null; updateThumb(S.cur); markDirty(); refreshSide();
   }
 
   /* showing a frame: its ink, the grey ghost of the one before, and (easy mode) the marker */
   function showFrame(i, first){
     if(!first) commit();
-    S.cur = Math.max(0, Math.min(S.frames.length - 1, i));
+    var pf = S.frames[S.cur]; S.cur = Math.max(0, Math.min(S.frames.length - 1, i));
+    if(pf && pf !== S.frames[S.cur]) pf.undo = [];   // only the frame being drawn on keeps undo pictures, so 100 frames stay light
     CTX.ink.clearRect(0, 0, W, H); CTX.ink.drawImage(S.frames[S.cur].c, 0, 0);
     drawOnion(); drawGuide(); refreshThumbs(); refreshSide(); if(S.zoom > 1) focusZoom();
   }
@@ -834,7 +843,16 @@
   document.addEventListener('visibilitychange', function(){ if(document.hidden && S.dirty && S.frames.length) save(); });
   // stop Safari zooming the page on a double tap or stray pinch
   ['gesturestart','gesturechange','gestureend'].forEach(function(n){ document.addEventListener(n, function(e){ e.preventDefault(); }); });
-  // (double-tap zoom is switched off in the CSS with touch-action: manipulation, so no tap ever needs cancelling here)
+  // the page itself never zooms: touch-action in the CSS stops pinch and double-tap, and this catches any two-finger move outside the picture
+  document.addEventListener('touchmove', function(e){ if(e.touches.length > 1 && !e.target.closest('#ink')) e.preventDefault(); }, { passive:false });
+  // if Safari has zoomed the page anyway, put it back (pinching out is blocked above, so the page has to do it itself)
+  function resetPageZoom(){
+    var vv = window.visualViewport; if(!vv || vv.scale <= 1.02) return;
+    var m = document.querySelector('meta[name=viewport]'), ok = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no';
+    m.setAttribute('content', 'width=device-width, initial-scale=1, minimum-scale=0.99, maximum-scale=0.99, user-scalable=no');
+    setTimeout(function(){ m.setAttribute('content', ok); scrollTo(0, 0); }, 60);
+  }
+  if(window.visualViewport){ visualViewport.addEventListener('resize', function(){ clearTimeout(resetPageZoom.t); resetPageZoom.t = setTimeout(resetPageZoom, 200); }); }
 
   window.HBANIM = { state:S, openAnim:openAnim, gifBytes:gifBytes, framesFor:framesFor, newFrame:newFrame };
   previewDraw();
