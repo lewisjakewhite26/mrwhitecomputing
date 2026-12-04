@@ -205,7 +205,6 @@
   <div class="rail">
     <button class="tool" id="home" type="button"><span data-ph="arrow-left"></span>Menu</button>
     <div class="tools" id="tools"></div>
-    <button class="tool" id="zoom" type="button"><span data-ph="magnifying-glass-plus"></span><span id="zoomlab">Zoom</span></button>
     <button class="tool on" id="ghost" type="button"><span data-ph="eye"></span><span id="ghostlab">Grey on</span></button>
   </div>
   <div class="centre" id="centre">
@@ -493,7 +492,7 @@
     if(rec) S.level = rec.level || S.level;
     var go = function(frames){
       S.frames = frames && frames.length ? frames : [newFrame()];
-      S.cur = 0; S.zoom = 1; zoomUI(); S.tool = 'pen'; S.dirty = false; S.col = (S.bg === 'ufo' || S.bg === 'night') ? 7 : (S.bg === 'ball' ? 1 : 0);
+      S.cur = 0; S.tool = 'pen'; S.dirty = false; S.col = (S.bg === 'ufo' || S.bg === 'night') ? 7 : (S.bg === 'ball' ? 1 : 0);
       if(t.steps) S.cur = Math.min(S.frames.length - 1, Math.max(0, S.frames.length - (blank(S.frames[S.frames.length - 1]) ? 1 : 0)));
       $('menu').hidden = true; $('ed').hidden = false;
       buildTools(); buildSide(); layout(); bgDraw(CTX.bg, S.bg); showFrame(S.cur, true); buildThumbs();
@@ -503,26 +502,15 @@
     if(rec) loadFrames(rec).then(go); else go(null);
   }
   $('home').addEventListener('click', function(){
-    var done = function(){ S.zoom = 1; zoomUI(); $('ed').hidden = true; $('menu').hidden = false; refreshSaved(); };
+    var done = function(){ $('ed').hidden = true; $('menu').hidden = false; refreshSaved(); };
     if(S.frames.length && !(S.frames.length === 1 && blank(S.frames[0]))) save().then(done); else done();
   });
 
   function layout(){
-    var c = $('centre'), pw = c.clientWidth - 28, ph2 = c.clientHeight - 28, s = Math.min(pw / W, ph2 / H) * (S.zoom || 1);
+    var c = $('centre'), pw = c.clientWidth - 28, ph2 = c.clientHeight - 28, s = Math.min(pw / W, ph2 / H) ;
     var w = Math.floor(W * s), h = Math.floor(H * s), cw = $('cwrap'); cw.style.width = w + 'px'; cw.style.height = h + 'px';
   }
   addEventListener('resize', function(){ if(!$('ed').hidden) layout(); });
-  $('zoom').addEventListener('click', function(){
-    S.zoom = S.zoom > 1.05 ? 1 : 2;
-    layout(); zoomUI(); if(S.zoom > 1) focusZoom();
-  });
-  function zoomUI(){ var on = S.zoom > 1.05; $('zoomlab').textContent = on ? 'Zoom out' : 'Zoom'; $('zoom').classList.toggle('on', on); }
-  // when zoomed in, bring the part of the picture that matters into the middle of the screen
-  function focusZoom(){
-    var c = $('centre'), w = $('cwrap'), st = TUT[S.kind].steps && TUT[S.kind].steps[S.cur], fx = st ? st.m.x / W : .5, fy = st ? st.m.y / H : .5;
-    c.scrollLeft = w.offsetLeft + fx * w.offsetWidth - c.clientWidth / 2; c.scrollTop = w.offsetTop + fy * w.offsetHeight - c.clientHeight / 2;
-  }
-
   function buildTools(){
     var h = '<button class="tool on" data-t="pen" type="button">' + ph('pencil-simple') + 'Pen</button><button class="tool" data-t="rub" type="button">' + ph('eraser') + 'Rubber</button><button class="tool" id="undo" type="button">' + ph('arrow-counter-clockwise') + 'Undo</button><div class="sepl"></div><div class="sizes">' +
       SIZES.map(function(s, i){ return '<button class="sz' + (i === S.size ? ' on' : '') + '" data-z="' + i + '" type="button"><i style="width:' + Math.round(4 + s * .5) + 'px;height:' + Math.round(4 + s * .5) + 'px"></i></button>'; }).join('') + '</div><div class="sepl"></div><div class="cols">' +
@@ -543,40 +531,32 @@
     if(S.tool === 'rub') cx.globalCompositeOperation = 'destination-out'; else cx.strokeStyle = cx.fillStyle = COLOURS[S.col];
     cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0] + .01, b[1]); cx.stroke(); cx.restore();
   }
-  var tp = {}, pan = null, pinchD = null;
-  function dist(){ var k = Object.keys(tp), a = tp[k[0]], b = tp[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; }
+  var tp = {}, multi = false;
   function nT(){ return Object.keys(tp).length; }
-  function mid(){ var k = Object.keys(tp), a = tp[k[0]], b = tp[k[1]]; return [(a.x + b.x) / 2, (a.y + b.y) / 2]; }
   ink.addEventListener('pointerdown', function(e){
     if(e.pointerType === 'touch'){
       tp[e.pointerId] = { x:e.clientX, y:e.clientY };
-      if(nT() >= 2){
-        e.preventDefault();
-        if(pid !== null){ var u = S.frames[S.cur].undo.pop(); if(u) CTX.ink.putImageData(u, 0, 0); pid = null; last = null; }   // the first finger was only resting: undo its dot
-        pan = mid(); pinchD = dist(); return;
+      if(nT() >= 2){   // two fingers is never drawing: undo the dot the first finger made, and ignore touches until every finger is up
+        multi = true; e.preventDefault();
+        if(pid !== null){ var u = S.frames[S.cur].undo.pop(); if(u) CTX.ink.putImageData(u, 0, 0); pid = null; last = null; }
+        return;
       }
+      if(multi) return;
     }
     if(pid !== null) return; e.preventDefault(); pid = e.pointerId; try{ ink.setPointerCapture(pid); }catch(x){}
     var f = S.frames[S.cur]; f.undo.push(CTX.ink.getImageData(0, 0, W, H)); if(f.undo.length > 12) f.undo.shift();
     last = pos(e); seg(last, last);
   });
   ink.addEventListener('pointermove', function(e){
-    if(tp[e.pointerId]){ tp[e.pointerId] = { x:e.clientX, y:e.clientY }; if(pan && nT() >= 2){
-        var m = mid(), c = $('centre'), d = dist();
-        if(pinchD){   // pinch: zoom the picture, keeping the spot between the fingers where it is
-          var r = ink.getBoundingClientRect(), fx = (m[0] - r.left) / r.width, fy = (m[1] - r.top) / r.height, nz = Math.max(1, Math.min(4, S.zoom * d / pinchD));
-          if(nz !== S.zoom){ S.zoom = nz; layout(); var r2 = ink.getBoundingClientRect(); c.scrollLeft += r2.left + fx * r2.width - m[0]; c.scrollTop += r2.top + fy * r2.height - m[1]; zoomUI(); }
-        }
-        c.scrollLeft -= m[0] - pan[0]; c.scrollTop -= m[1] - pan[1]; pan = m; pinchD = d; return;
-      } }
+    if(tp[e.pointerId]) tp[e.pointerId] = { x:e.clientX, y:e.clientY };
     if(e.pointerId !== pid) return;
     var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if(!evs.length) evs = [e];
     evs.forEach(function(ev){ var p = pos(ev); seg(last, p); last = p; });
   });
-  function up(e){ delete tp[e.pointerId]; if(nT() < 2){ pan = null; pinchD = null; if(S.zoom < 1.08 && S.zoom !== 1){ S.zoom = 1; layout(); zoomUI(); } } if(e.pointerId !== pid) return; pid = null; last = null; commit(); if(S.frames[S.cur]) S.frames[S.cur].url = null; updateThumb(S.cur); markDirty(); refreshSide(); }
+  function up(e){ delete tp[e.pointerId]; if(!nT()) multi = false; if(e.pointerId !== pid) return; pid = null; last = null; commit(); if(S.frames[S.cur]) S.frames[S.cur].url = null; updateThumb(S.cur); markDirty(); refreshSide(); }
   ink.addEventListener('pointerup', up); ink.addEventListener('pointercancel', up);
   // a finger that slides off the picture before lifting must still be forgotten, or later strokes turn into two-finger pans
-  function forget(e){ if(tp[e.pointerId]){ delete tp[e.pointerId]; if(nT() < 2){ pan = null; pinchD = null; } } }
+  function forget(e){ delete tp[e.pointerId]; if(!nT()) multi = false; }
   addEventListener('pointerup', forget); addEventListener('pointercancel', forget);
   function undo(){
     var f = S.frames[S.cur]; if(!f || !f.undo.length) return;
@@ -589,7 +569,7 @@
     var pf = S.frames[S.cur]; S.cur = Math.max(0, Math.min(S.frames.length - 1, i));
     if(pf && pf !== S.frames[S.cur]) pf.undo = [];   // only the frame being drawn on keeps undo pictures, so 100 frames stay light
     CTX.ink.clearRect(0, 0, W, H); CTX.ink.drawImage(S.frames[S.cur].c, 0, 0);
-    drawOnion(); drawGuide(); refreshThumbs(); refreshSide(); if(S.zoom > 1) focusZoom();
+    drawOnion(); drawGuide(); refreshThumbs(); refreshSide();
   }
   function drawOnion(){
     var cx = CTX.onion; cx.clearRect(0, 0, W, H);
@@ -843,9 +823,10 @@
   document.addEventListener('visibilitychange', function(){ if(document.hidden && S.dirty && S.frames.length) save(); });
   // stop Safari zooming the page on a double tap or stray pinch
   ['gesturestart','gesturechange','gestureend'].forEach(function(n){ document.addEventListener(n, function(e){ e.preventDefault(); }); });
-  // the page itself never zooms: touch-action in the CSS stops pinch and double-tap, and this catches any two-finger move outside the picture
-  document.addEventListener('touchmove', function(e){ if(e.touches.length > 1 && !e.target.closest('#ink')) e.preventDefault(); }, { passive:false });
-  // if Safari has zoomed the page anyway, put it back (pinching out is blocked above, so the page has to do it itself)
+  // the page itself never zooms: touch-action in the CSS stops pinch and double-tap, and this catches any two-finger touch anywhere, the picture included. There is no zoom in the app at all
+  document.addEventListener('touchstart', function(e){ if(e.touches.length > 1) e.preventDefault(); }, { passive:false });
+  document.addEventListener('touchmove', function(e){ if(e.touches.length > 1) e.preventDefault(); }, { passive:false });
+  // if Safari has zoomed the page anyway, put it back (pinching out is blocked above, so the page does it itself)
   function resetPageZoom(){
     var vv = window.visualViewport; if(!vv || vv.scale <= 1.02) return;
     var m = document.querySelector('meta[name=viewport]'), ok = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no';
@@ -853,6 +834,14 @@
     setTimeout(function(){ m.setAttribute('content', ok); scrollTo(0, 0); }, 60);
   }
   if(window.visualViewport){ visualViewport.addEventListener('resize', function(){ clearTimeout(resetPageZoom.t); resetPageZoom.t = setTimeout(resetPageZoom, 200); }); }
+
+  // ?debug=1 shows a small readout on screen, so a screenshot from the iPad says what the page is doing
+  if(new URLSearchParams(location.search).get('debug')){
+    var dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99;background:#1B2540;color:#fff;font:12px/1.4 monospace;padding:6px 8px;border-radius:6px;pointer-events:none;white-space:pre';
+    document.body.appendChild(dbg); var lastEv = '';
+    ['touchstart','touchmove','touchend','touchcancel','pointercancel','gesturestart'].forEach(function(n){ document.addEventListener(n, function(e){ lastEv = n + (e.touches ? ' x' + e.touches.length : ''); }, true); });
+    setInterval(function(){ var v = window.visualViewport; dbg.textContent = 'page scale ' + (v ? v.scale.toFixed(2) : 'n/a') + '  inner ' + innerWidth + 'x' + innerHeight + '\nvisual ' + (v ? Math.round(v.width) + 'x' + Math.round(v.height) + ' @' + Math.round(v.offsetLeft) + ',' + Math.round(v.offsetTop) : '') + '\nfingers ' + nT() + '  pen ' + (pid !== null) + '\nlast ' + lastEv; }, 250);
+  }
 
   window.HBANIM = { state:S, openAnim:openAnim, gifBytes:gifBytes, framesFor:framesFor, newFrame:newFrame };
   previewDraw();

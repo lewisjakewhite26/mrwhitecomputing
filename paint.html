@@ -50,6 +50,7 @@
 
   /* canvas */
   .board{position:relative;display:grid;place-items:center;min-width:0;min-height:0}
+  html,body{touch-action:manipulation}
   canvas{display:block;background:#fff;border-radius:6px;box-shadow:0 0 0 2px var(--edge),0 18px 40px -24px rgba(27,37,64,.45);touch-action:none}
 
   /* palette */
@@ -508,6 +509,17 @@
     record(tool === 'spray' ? { t:'spray', c:colour, dots:painter.dots } : { t:tool, c:tool === 'rubber' ? '#ffffff' : colour, w:SIZE[tool], pts:painter.pts.map(function(q){ return [Math.round(q[0]), Math.round(q[1])]; }) });
     painter = null;
   }
+  // if a finger lifts anywhere, or the page loses focus, forget every finger so a lost pointerup can't leave drawing locked
+  function forget(e){
+    if(!painter && !gest && !Object.keys(ptrs).length) return;
+    if(e && e.pointerId !== undefined) delete ptrs[e.pointerId];
+    if(e && e.pointerId !== undefined && Object.keys(ptrs).length) return;
+    clearInterval(sprayTimer); sprayTimer = null; if(tool === 'sound') soundStop();
+    ptrs = {}; gest = null; painter = null;
+  }
+  window.addEventListener('pointerup', forget); window.addEventListener('pointercancel', forget);
+  window.addEventListener('blur', function(){ forget(); });
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) forget(); });
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
   cv.addEventListener('lostpointercapture', end);
@@ -519,8 +531,7 @@
   ['gesturestart','gesturechange','gestureend'].forEach(function(n){ document.addEventListener(n, function(e){ if(!zoomed()) e.preventDefault(); }, { passive:false }); });
   document.addEventListener('touchstart', function(e){ if(e.touches.length > 1 && !zoomed()) e.preventDefault(); }, { passive:false });
   document.addEventListener('touchmove', function(e){ if(zoomed() || e.target.closest('textarea,.panel')) return; e.preventDefault(); }, { passive:false });
-  var lastTouch = 0;
-  document.addEventListener('touchend', function(e){ var n = Date.now(); if(n - lastTouch < 350 && !zoomed() && !e.target.closest('textarea')) e.preventDefault(); lastTouch = n; }, { passive:false });
+  // no touchend guard: swallowing a quick second tap also swallowed the click on tool buttons and the glowing tour buttons
   document.addEventListener('dblclick', function(e){ e.preventDefault(); }, { passive:false });
   // Safari resets the zoom when the viewport tag changes, so nudge it whenever the page ends up zoomed
   var vpMeta = document.querySelector('meta[name=viewport]'), vpBase = vpMeta.getAttribute('content'), vpFlip = false, unzoomTimer = null;
@@ -863,7 +874,7 @@
 
       await say(14, 'Now it’s your turn. Paint your own Mondrian.', id);
       await buttons(['Start painting']);
-    }catch(e){ if(e !== 'stopped') throw e; }
+    }catch(e){ if(e !== 'stopped') console.error(e); }   // any failure ends the tour, so the tools always come back
     endTour(id);
   }
 
@@ -920,7 +931,7 @@
 
       await say(19, 'Now it’s your turn. Use every tool to paint a garden.', id);
       await buttons(['Start painting']);
-    }catch(e){ if(e !== 'stopped') throw e; }
+    }catch(e){ if(e !== 'stopped') console.error(e); }   // any failure ends the tour, so the tools always come back
     endTour(id);
   }
   function endTour(id){
