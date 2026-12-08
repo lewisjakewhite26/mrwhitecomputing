@@ -358,7 +358,7 @@
           <div class="seen pp" data-s="1"><span class="ic" data-ph="palette"></span>He was a painter from France</div>
           <div class="seen pp" data-s="2"><span class="ic" data-ph="dots-nine"></span>He made his pictures from lots and lots of tiny dots of paint</div>
           <div class="seen pp" data-s="3"><span class="ic" data-ph="eye"></span>He put tiny dots of different colours side by side. From far away, our eyes mix them.</div>
-          <div class="banner pp" data-s="4" style="font-size:30px;padding:18px 24px"><b class="y2">Year 2</b>Which two colours might make orange from far away?</div>
+          <div class="banner pp" data-s="4" style="font-size:30px;padding:18px 24px"><b class="y2">Year 2</b>Which two colours might look green from far away?</div>
         </div>
       </div>
     </section>
@@ -372,7 +372,7 @@
       <h2>Three new tools</h2>
       <div class="tgrid g3 t3">
         <div class="tc pp-card" data-s="1"><div class="hd"><span data-ph="dots-nine"></span>Dots</div><div class="mk"><canvas width="420" height="270" data-demo="dots"></canvas><div class="q">?</div></div><div class="say">Drag your finger. It leaves a trail of dots.</div></div>
-        <div class="tc pp-card" data-s="2"><div class="hd"><span data-ph="circles-three"></span>2-Colour</div><div class="mk"><canvas width="420" height="270" data-demo="mix"></canvas><div class="q">?</div></div><div class="say">Pick two colours. Start inside a shape and the dots stay in.</div></div>
+        <div class="tc pp-card" data-s="2"><div class="hd"><span data-ph="circles-three"></span>Mix colours</div><div class="mk"><canvas width="420" height="270" data-demo="mix"></canvas><div class="q">?</div></div><div class="say">Tap green. It paints yellow and blue dots side by side.</div></div>
         <div class="tc pp-card" data-s="3"><div class="hd"><span data-ph="eye"></span>Step back</div><div class="mk"><canvas width="420" height="270" data-demo="step"></canvas><div class="q">?</div></div><div class="say">Tap it. The picture shrinks and the dots blend.</div></div>
       </div>
       <div class="banner pp" data-s="4" style="font-size:30px;padding:16px 24px;margin-top:22px"><span data-ph="sailboat"></span>Shape gives you an outline to fill. Dot size makes bigger dots.</div>
@@ -403,7 +403,7 @@
       <div class="task">
         <div class="tk compact">
           <div class="yr pp" data-s="1"><b>1</b>Tap Shape for an outline. Fill a space with Dots.</div>
-          <div class="yr pp" data-s="2"><b>2</b>Tap 2-Colour. Tap one colour, then another. Fill a different space.</div>
+          <div class="yr pp" data-s="2"><b>2</b>Tap the green swatch. It is yellow and blue together. Fill a different space.</div>
           <div class="yr pp" data-s="3"><b>3</b>Tap Dot size. Try big dots and small dots.</div>
           <div class="yr pp" data-s="4"><b>4</b>Tap Step back. What happens to the dots?</div>
           <div class="banner pp" data-s="5" style="font-size:30px;padding:18px 24px"><span data-ph="plus"></span>Tap New picture before you start your own.</div>
@@ -421,7 +421,7 @@
         <div class="tk compact">
           <div class="yr pp" data-s="1"><b>Everyone</b>Tap Shape and fill it with dots. Use at least two colours.</div>
           <div class="yr pp" data-s="2"><b>Year 1</b>Use Dots. Keep the dots close together.</div>
-          <div class="yr pp" data-s="3"><b>Year 2</b>Use 2-Colour in one place and Dots in another. Then tap Step back and say what changed.</div>
+          <div class="yr pp" data-s="3"><b>Year 2</b>Use green, orange or purple in one place and a plain colour in another. Then tap Step back and say what changed.</div>
           <div class="yr pp" data-s="4"><b>Finished?</b>Send it to the board. Then tap New picture.</div>
         </div>
         <div class="side">
@@ -437,7 +437,7 @@
       <div class="qs">
         <div class="q pp" data-s="1"><span data-ph="eye"></span>Look at your picture from far away. What do the dots do?</div>
         <div class="q pp" data-s="2"><span data-ph="question"></span>Which two colours made a new colour from far away?</div>
-        <div class="q pp" data-s="3"><span data-ph="users-three"></span>Year 2: tell a partner where you used 2-Colour, and why.</div>
+        <div class="q pp" data-s="3"><span data-ph="users-three"></span>Year 2: tell a partner where you used a mixed colour, and why.</div>
       </div>
     </section>
 
@@ -540,7 +540,7 @@
     var A = [210, 24], B = [370, 246], C = [50, 246];
     var p = Math.min(1, (t % 5000) / 3600), n = Math.floor(70 * p);
     cx.save(); cx.beginPath(); cx.moveTo(A[0], A[1]); cx.lineTo(B[0], B[1]); cx.lineTo(C[0], C[1]); cx.closePath(); cx.clip();
-    for(var i = 0; i < n; i++){ var f = i / 70, row = Math.floor(f * 9), col = i % 8; cx.fillStyle = i % 2 ? COL.yellow : COL.red; cx.beginPath(); cx.arc(60 + col * 38 + (row % 2) * 19, 232 - row * 24, 9, 0, 7); cx.fill(); }
+    for(var i = 0; i < n; i++){ var f = i / 70, row = Math.floor(f * 9), col = i % 8; cx.fillStyle = i % 2 ? COL.yellow : COL.blue; cx.beginPath(); cx.arc(60 + col * 38 + (row % 2) * 19, 232 - row * 24, 9, 0, 7); cx.fill(); }
     cx.restore();
     cx.strokeStyle = COL.ink; cx.lineWidth = 7; cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(A[0], A[1]); cx.lineTo(B[0], B[1]); cx.lineTo(C[0], C[1]); cx.closePath(); cx.stroke();
   }
@@ -548,7 +548,7 @@
     cx.fillStyle = '#FBF6E9'; cx.fillRect(0, 0, w, h);
     var c = (t % 5000) / 5000, s = c < .3 ? 1 : c < .6 ? 1 - (c - .3) / .3 * .72 : c < .9 ? .28 : .28 + (c - .9) / .1 * .72;
     var cols = 14, rows = 9, gap = 26 * s, r = 10 * s, x0 = w / 2 - (cols - 1) * gap / 2, y0 = h / 2 - (rows - 1) * gap / 2;
-    for(var y = 0; y < rows; y++) for(var x = 0; x < cols; x++){ cx.fillStyle = (x + y) % 2 ? COL.yellow : COL.red; cx.beginPath(); cx.arc(x0 + x * gap, y0 + y * gap, r, 0, 7); cx.fill(); }
+    for(var y = 0; y < rows; y++) for(var x = 0; x < cols; x++){ cx.fillStyle = (x + y) % 2 ? COL.yellow : COL.blue; cx.beginPath(); cx.arc(x0 + x * gap, y0 + y * gap, r, 0, 7); cx.fill(); }
   }
   (function(){
     var D = { dots:demoDots, mix:demoMix, step:demoStep }, cvs = [].slice.call(document.querySelectorAll('[data-demo]')), t0 = performance.now();
@@ -564,14 +564,14 @@
   $('words').innerHTML = WORDS.map(function(w){ return '<div class="word"><span class="ic">' + ph(w[2]) + '</span>' + w[1] + '</div>'; }).join('');
 
   /* ---------- quiz: children show the number on their fingers, then the board shows the answer ---------- */
-  var OPTS = [['Dots', 'dots-nine'], ['2-Colour', 'circles-three'], ['Step back', 'eye']];
+  var OPTS = [['Dots', 'dots-nine'], ['Mixed colour', 'circles-three'], ['Step back', 'eye']];
   var QUIZ = [
     ['Which tool made dots in one colour?', 'Dots', 'Dots. It leaves a trail of dots in the colour you picked.', function(cx){
       cx.fillStyle = COL.red; for(var i = 0; i < 26; i++){ var f = i / 25; cx.beginPath(); cx.arc(90 + f * 540, 235 + Math.sin(f * 7) * 110, 15, 0, 7); cx.fill(); }
     }],
-    ['Which tool made red and yellow dots, all inside the shape?', '2-Colour', '2-Colour. The dots take turns and stay inside the shape.', function(cx){
+    ['Which one made yellow and blue dots side by side?', 'Mixed colour', 'Mixed colour. Green is yellow and blue dots together.', function(cx){
       cx.save(); cx.beginPath(); cx.moveTo(360, 40); cx.lineTo(600, 430); cx.lineTo(120, 430); cx.closePath(); cx.clip();
-      for(var y = 0; y < 14; y++) for(var x = 0; x < 17; x++){ cx.fillStyle = (x + y) % 2 ? COL.yellow : COL.red; cx.beginPath(); cx.arc(70 + x * 36 + (y % 2) * 18, 420 - y * 28, 11, 0, 7); cx.fill(); }
+      for(var y = 0; y < 14; y++) for(var x = 0; x < 17; x++){ cx.fillStyle = (x + y) % 2 ? COL.yellow : COL.blue; cx.beginPath(); cx.arc(70 + x * 36 + (y % 2) * 18, 420 - y * 28, 11, 0, 7); cx.fill(); }
       cx.restore(); cx.strokeStyle = COL.ink; cx.lineWidth = 9; cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(360, 40); cx.lineTo(600, 430); cx.lineTo(120, 430); cx.closePath(); cx.stroke();
     }],
     ['Which tool shrinks the picture so the dots blend?', 'Step back', 'Step back. From far away, the dots mix in your eyes.', function(cx){

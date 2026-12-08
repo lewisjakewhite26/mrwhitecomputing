@@ -185,6 +185,8 @@
 
   /* ---------- modes: each lesson shows only the tools it needs ---------- */
   var COLOURS = { black:'#1B1B1F', red:'#E23B2E', orange:'#F28A1E', yellow:'#F7D024', green:'#2E9E4F', blue:'#2F6BE0', purple:'#7B4BC9', brown:'#8A5A2B', pink:'#EE6FA6', white:'#FFFFFF' };
+  var PAIRS = { green:['yellow','blue'], orange:['red','yellow'], purple:['red','blue'] };   // a mixed swatch paints its two colours as dots side by side
+  var BASECOL = { yellow:COLOURS.yellow, blue:COLOURS.blue };
   var MODES = {
     l1: { name:'Lesson 1', tools:['pencil','brush','spray','fill','rubber'], colours:['black','red','orange','yellow','green','blue','purple','brown'] },
     // Mondrian: straight lines, rectangles and his colours only
@@ -193,8 +195,8 @@
     l3: { name:'Lesson 3', tools:['stamp'], colours:['blue','red','yellow','green','orange','pink','purple','white'] },
     // Kandinsky: every tool open, plus smudge and a Mirror switch that works with the other tools
     l4: { name:'Lesson 4', tools:['pencil','brush','spray','line','rect','circle','fill','rubber','smudge','mirror'], colours:['black','red','orange','yellow','green','blue','purple','brown','pink','white'] },
-    // Seurat: single-colour dots, 2-colour stay-in-lines dots, guide pencil & rubber
-    l5: { name:'Lesson 5', tools:['dots','mixdots','pencil','rubber'], colours:['red','yellow','blue','green','orange','purple','pink','brown','black','white'] }
+    // Seurat: dots in plain or mixed colours (green is yellow and blue dots together), guide pencil & rubber
+    l5: { name:'Lesson 5', tools:['dots','pencil','rubber'], colours:['red','yellow','blue','green','orange','purple','black','white'] }
   };
   var TOOLS = {
     pencil: { label:'Pencil', icon:'pencil-simple' },
@@ -265,37 +267,21 @@
   var mirrorOn = false;
   function mirrorable(){ return mirrorOn && MODE.tools.indexOf('mirror') > -1 && tool !== 'fill' && tool !== 'smudge' && tool !== 'stamp'; }
   function axisUpdate(){ var a = document.getElementById('axis'); if(!a) return; a.hidden = !(mirrorOn && MODE.tools.indexOf('mirror') > -1); if(a.hidden) return; a.style.left = (cv.offsetLeft + Math.round(cv.offsetWidth / 2) - 1) + 'px'; a.style.top = cv.offsetTop + 'px'; a.style.height = cv.offsetHeight + 'px'; }
-  var colour2 = COLOURS.yellow, mixSlot = 0, bigDots = false;
+  var colour2 = COLOURS.yellow, pairOn = false, bigDots = false;
+  var curSw = 'red';
   function updateSwatches(){
-    [].forEach.call(palEl.querySelectorAll('.sw'), function(b){
-      var hex = COLOURS[b.getAttribute('data-c')];
-      var is1 = hex === colour, is2 = (tool === 'mixdots' && hex === colour2 && colour2 !== colour);
-      b.classList.toggle('on', is1);
-      b.classList.toggle('on2', is2);
-      var old = b.querySelector('.badge'); if(old) old.remove();
-      if(tool === 'mixdots' && (is1 || is2)){
-        var sp = document.createElement('span'); sp.className = 'badge'; sp.textContent = is1 ? '1' : '2'; b.appendChild(sp);
-      }
-    });
+    [].forEach.call(palEl.querySelectorAll('.sw'), function(b){ b.classList.toggle('on', b.getAttribute('data-c') === curSw); });
   }
   function setTool(t){
     tool = t;
-    if(t === 'mixdots'){
-      mixSlot = 0;
-      if(colour2 === colour) colour2 = (colour === COLOURS.yellow) ? COLOURS.blue : COLOURS.yellow;
-    }
     axisUpdate();
     [].forEach.call(toolsEl.querySelectorAll('[data-t],[data-cat]'), function(b){ var d = b.getAttribute('data-t'); b.classList.toggle('on', d ? d === t : (t === 'stamp' && b.getAttribute('data-cat') === CAT)); });
     updateSwatches();
   }
   function setColour(c){
-    var hex = COLOURS[c];
-    if(tool === 'mixdots'){
-      if(mixSlot === 0){ colour = hex; mixSlot = 1; }
-      else { if(hex === colour){ colour = colour2; colour2 = hex; } else { colour2 = hex; } mixSlot = 0; }
-    } else {
-      colour = hex;
-    }
+    var pr = MODE_KEY === 'l5' && PAIRS[c];
+    curSw = c; pairOn = !!pr;
+    if(pr){ colour = COLOURS[pr[0]]; colour2 = COLOURS[pr[1]]; } else { colour = COLOURS[c]; }
     updateSwatches();
     if(MODE_KEY === 'l3'){ preloadColour(colour); renderStampRow(); }
   }
@@ -341,13 +327,16 @@
     if(mb) mb.addEventListener('click', function(){ mirrorOn = !mirrorOn; mb.classList.toggle('on', mirrorOn); mb.querySelector('b').textContent = mirrorOn ? 'on' : 'off'; axisUpdate(); });
     var dsb = document.getElementById('dotSizeBtn');
     if(dsb) dsb.addEventListener('click', function(){ bigDots = !bigDots; dsb.classList.toggle('on', bigDots); dsb.querySelector('b').textContent = bigDots ? 'big' : 'small'; });
-    palEl.innerHTML = MODE.colours.map(function(c){ return '<button class="sw' + (c === 'white' ? ' white' : '') + '" type="button" aria-label="' + c + '" data-c="' + c + '" style="background:' + COLOURS[c] + '"></button>'; }).join('');
+    // the Seurat blue and yellow are chosen so that a pair of them blends to a clear green
+    COLOURS.blue = MODE_KEY === 'l5' ? '#2A80E0' : BASECOL.blue; COLOURS.yellow = MODE_KEY === 'l5' ? '#F7DE1F' : BASECOL.yellow;
+    palEl.innerHTML = MODE.colours.map(function(c){
+      var pr = MODE_KEY === 'l5' && PAIRS[c], bg = pr ? 'linear-gradient(90deg,' + COLOURS[pr[0]] + ' 50%,' + COLOURS[pr[1]] + ' 50%)' : COLOURS[c];
+      return '<button class="sw' + (c === 'white' ? ' white' : '') + '" type="button" aria-label="' + (pr ? pr[0] + ' and ' + pr[1] + ' dots' : c) + '" data-c="' + c + '" style="background:' + bg + '"></button>'; }).join('');
     [].forEach.call(palEl.querySelectorAll('.sw'), function(b){ b.addEventListener('click', function(){ setColour(b.getAttribute('data-c')); }); });
     undoBtn = document.getElementById('undo');
     undoBtn.addEventListener('click', undo);
     undoBtn.disabled = !history.length;
     setTool(MODE.tools[0]); setColour(MODE.colours[0]);
-    if(MODE_KEY === 'l5'){ colour = COLOURS.red; colour2 = COLOURS.yellow; updateSwatches(); }
   }
   // the board says which lesson it's on, so an iPad opened from an old link still gets the right tools
   function setMode(k){
@@ -367,7 +356,7 @@
   function record(a){ log.push(a); counts[a.t] = (counts[a.t] || 0) + 1; }
 
   /* ---------- drawing ---------- */
-  var SIZE = { pencil:4, brush:22, rubber:40, line:14, rect:10, circle:10, smudge:30, mirror:12, sound:24, dots:13, mixdots:13 };
+  var SIZE = { pencil:4, brush:22, rubber:40, line:14, rect:10, circle:10, smudge:30, mirror:12, sound:24, dots:13 };
   /* ---------- lesson 5: Seurat pointillism tools ---------- */
   var dotStepCount = 0;
   function dotRadius(){ return bigDots ? 12 : 7.5; }
@@ -680,11 +669,11 @@
       smudgeStart(p);
     } else if(tool === 'sound'){
       soundStart(p);
-    } else if(tool === 'dots' || tool === 'mixdots'){
-      var isMix = (tool === 'mixdots');
-      painter.lastDot = p;
+    } else if(tool === 'dots'){
+      var isMix = pairOn;
+      painter.lastDot = p; painter.isMix = isMix;
       painter.dotList = [];
-      painter.mask = isMix ? buildRegionMask(p[0], p[1]) : null;
+      painter.mask = buildRegionMask(p[0], p[1]);
       placeDot(p, isMix, painter.mask, painter.dotList);
     } else {
       var w = SIZE[tool], c = tool === 'rubber' ? '#ffffff' : colour;
@@ -715,7 +704,7 @@
       var p = pos(ev);
       if(tool === 'smudge') smudgeMove(painter.last, p);
       else if(tool === 'sound') soundMove(painter.last, p);
-      else if(tool === 'dots' || tool === 'mixdots') dotStrokeMove(painter, p, tool === 'mixdots');
+      else if(tool === 'dots') dotStrokeMove(painter, p, painter.isMix);
       else if(tool !== 'spray'){
         line(painter.last, p, SIZE[tool], tool === 'rubber' ? '#ffffff' : colour);
         if(mirrorable()) line(mir(painter.last), mir(p), SIZE[tool], tool === 'rubber' ? '#ffffff' : colour);
@@ -736,7 +725,7 @@
       record({ t:tool, c:colour, w:SIZE[tool], a:[Math.round(a[0]), Math.round(a[1])], b:[Math.round(b[0]), Math.round(b[1])] });
       painter = null; return;
     }
-    record(tool === 'spray' ? { t:'spray', c:colour, dots:painter.dots } : (tool === 'dots' || tool === 'mixdots') ? { t:tool, dots:painter.dotList } : { t:tool, c:tool === 'rubber' ? '#ffffff' : colour, w:SIZE[tool], pts:painter.pts.map(function(q){ return [Math.round(q[0]), Math.round(q[1])]; }) });
+    record(tool === 'spray' ? { t:'spray', c:colour, dots:painter.dots } : (tool === 'dots') ? { t:tool, dots:painter.dotList } : { t:tool, c:tool === 'rubber' ? '#ffffff' : colour, w:SIZE[tool], pts:painter.pts.map(function(q){ return [Math.round(q[0]), Math.round(q[1])]; }) });
     painter = null;
   }
   // if a finger lifts anywhere, or the page loses focus, forget every finger so a lost pointerup can't leave drawing locked
