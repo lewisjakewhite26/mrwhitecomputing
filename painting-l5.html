@@ -358,7 +358,7 @@
           <div class="seen pp" data-s="1"><span class="ic" data-ph="palette"></span>He was a painter from France</div>
           <div class="seen pp" data-s="2"><span class="ic" data-ph="dots-nine"></span>He made his pictures from lots and lots of tiny dots of paint</div>
           <div class="seen pp" data-s="3"><span class="ic" data-ph="eye"></span>He put tiny dots of different colours side by side. From far away, our eyes mix them.</div>
-          <div class="banner pp" data-s="4" style="font-size:30px;padding:18px 24px"><b class="y2">Year 2</b>Which two colours might look green from far away?</div>
+          <div class="banner pp" data-s="4" style="font-size:30px;padding:18px 24px"><b class="y2">Year 2</b>Which two colours might make orange from far away?</div>
         </div>
       </div>
     </section>
@@ -540,7 +540,7 @@
     var A = [210, 24], B = [370, 246], C = [50, 246];
     var p = Math.min(1, (t % 5000) / 3600), n = Math.floor(70 * p);
     cx.save(); cx.beginPath(); cx.moveTo(A[0], A[1]); cx.lineTo(B[0], B[1]); cx.lineTo(C[0], C[1]); cx.closePath(); cx.clip();
-    for(var i = 0; i < n; i++){ var f = i / 70, row = Math.floor(f * 9), col = i % 8; cx.fillStyle = i % 2 ? COL.yellow : COL.blue; cx.beginPath(); cx.arc(60 + col * 38 + (row % 2) * 19, 232 - row * 24, 9, 0, 7); cx.fill(); }
+    for(var i = 0; i < n; i++){ var f = i / 70, row = Math.floor(f * 9), col = i % 8; cx.fillStyle = i % 2 ? COL.yellow : COL.red; cx.beginPath(); cx.arc(60 + col * 38 + (row % 2) * 19, 232 - row * 24, 9, 0, 7); cx.fill(); }
     cx.restore();
     cx.strokeStyle = COL.ink; cx.lineWidth = 7; cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(A[0], A[1]); cx.lineTo(B[0], B[1]); cx.lineTo(C[0], C[1]); cx.closePath(); cx.stroke();
   }
@@ -548,7 +548,7 @@
     cx.fillStyle = '#FBF6E9'; cx.fillRect(0, 0, w, h);
     var c = (t % 5000) / 5000, s = c < .3 ? 1 : c < .6 ? 1 - (c - .3) / .3 * .72 : c < .9 ? .28 : .28 + (c - .9) / .1 * .72;
     var cols = 14, rows = 9, gap = 26 * s, r = 10 * s, x0 = w / 2 - (cols - 1) * gap / 2, y0 = h / 2 - (rows - 1) * gap / 2;
-    for(var y = 0; y < rows; y++) for(var x = 0; x < cols; x++){ cx.fillStyle = (x + y) % 2 ? COL.yellow : COL.blue; cx.beginPath(); cx.arc(x0 + x * gap, y0 + y * gap, r, 0, 7); cx.fill(); }
+    for(var y = 0; y < rows; y++) for(var x = 0; x < cols; x++){ cx.fillStyle = (x + y) % 2 ? COL.yellow : COL.red; cx.beginPath(); cx.arc(x0 + x * gap, y0 + y * gap, r, 0, 7); cx.fill(); }
   }
   (function(){
     var D = { dots:demoDots, mix:demoMix, step:demoStep }, cvs = [].slice.call(document.querySelectorAll('[data-demo]')), t0 = performance.now();
@@ -569,9 +569,9 @@
     ['Which tool made dots in one colour?', 'Dots', 'Dots. It leaves a trail of dots in the colour you picked.', function(cx){
       cx.fillStyle = COL.red; for(var i = 0; i < 26; i++){ var f = i / 25; cx.beginPath(); cx.arc(90 + f * 540, 235 + Math.sin(f * 7) * 110, 15, 0, 7); cx.fill(); }
     }],
-    ['Which tool made blue and yellow dots, all inside the shape?', '2-Colour', '2-Colour. The dots take turns and stay inside the shape.', function(cx){
+    ['Which tool made red and yellow dots, all inside the shape?', '2-Colour', '2-Colour. The dots take turns and stay inside the shape.', function(cx){
       cx.save(); cx.beginPath(); cx.moveTo(360, 40); cx.lineTo(600, 430); cx.lineTo(120, 430); cx.closePath(); cx.clip();
-      for(var y = 0; y < 14; y++) for(var x = 0; x < 17; x++){ cx.fillStyle = (x + y) % 2 ? COL.yellow : COL.blue; cx.beginPath(); cx.arc(70 + x * 36 + (y % 2) * 18, 420 - y * 28, 11, 0, 7); cx.fill(); }
+      for(var y = 0; y < 14; y++) for(var x = 0; x < 17; x++){ cx.fillStyle = (x + y) % 2 ? COL.yellow : COL.red; cx.beginPath(); cx.arc(70 + x * 36 + (y % 2) * 18, 420 - y * 28, 11, 0, 7); cx.fill(); }
       cx.restore(); cx.strokeStyle = COL.ink; cx.lineWidth = 9; cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(360, 40); cx.lineTo(600, 430); cx.lineTo(120, 430); cx.closePath(); cx.stroke();
     }],
     ['Which tool shrinks the picture so the dots blend?', 'Step back', 'Step back. From far away, the dots mix in your eyes.', function(cx){

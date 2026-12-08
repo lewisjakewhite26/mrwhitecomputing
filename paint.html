@@ -127,8 +127,10 @@
   .sw .badge{position:absolute;top:-5px;right:-5px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.25)}
   .sw.on2{box-shadow:0 0 0 4px var(--sun);transform:scale(1.06)}
   canvas{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease}
-  .stepback canvas{transform:scale(.26);box-shadow:0 0 0 6px var(--edge),0 24px 60px -20px rgba(27,37,64,.55)}
+  .stepback canvas#cv{transform:scale(.34);box-shadow:0 0 0 6px var(--edge),0 24px 60px -20px rgba(27,37,64,.55)}
   .stepback-tag{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:18px;font-weight:700;padding:8px 18px;border-radius:12px;pointer-events:none;z-index:4}
+  #sbview{position:absolute;pointer-events:none;z-index:3;opacity:0;transition:opacity .4s;border-radius:6px;box-shadow:0 0 0 6px var(--edge),0 24px 60px -20px rgba(27,37,64,.55);background:#fff;image-rendering:auto}
+  canvas#cv{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease,opacity .4s}
   .axis{position:absolute;width:0;border-left:3px dashed rgba(47,107,224,.55);pointer-events:none;z-index:3}
   .hint{min-height:84px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--muted);padding:0 12px;text-align:center}
   @media (max-width:900px){ .tool{width:80px;min-height:72px;font-size:13px} .tool .i{font-size:30px} .sw{width:50px;height:50px} .brand span.t{display:none} }
@@ -152,7 +154,7 @@
     <div class="tctl"><button type="button" id="tourVoice"></button><button type="button" id="tourAgain" aria-label="Say it again" data-ph="arrow-counter-clockwise"></button><button type="button" id="tourStop" aria-label="Stop the tour" data-ph="x"></button></div>
   </div>
   <div class="tools" id="tools"></div>
-  <div class="board" id="board"><div class="stepback-tag" id="stepbackTag" hidden>Stepping back to blend the dots&hellip;</div><canvas id="cv" width="1200" height="800"></canvas><div class="axis" id="axis" hidden></div></div>
+  <div class="board" id="board"><div class="stepback-tag" id="stepbackTag" hidden>Stepping back to blend the dots&hellip;</div><canvas id="cv" width="1200" height="800"></canvas><canvas id="sbview" hidden></canvas><div class="axis" id="axis" hidden></div></div>
   <div class="pal" id="pal"></div>
 </div>
 
@@ -192,7 +194,7 @@
     // Kandinsky: every tool open, plus smudge and a Mirror switch that works with the other tools
     l4: { name:'Lesson 4', tools:['pencil','brush','spray','line','rect','circle','fill','rubber','smudge','mirror'], colours:['black','red','orange','yellow','green','blue','purple','brown','pink','white'] },
     // Seurat: single-colour dots, 2-colour stay-in-lines dots, guide pencil & rubber
-    l5: { name:'Lesson 5', tools:['dots','mixdots','pencil','rubber'], colours:['blue','yellow','red','green','orange','purple','pink','brown','black','white'] }
+    l5: { name:'Lesson 5', tools:['dots','mixdots','pencil','rubber'], colours:['red','yellow','blue','green','orange','purple','pink','brown','black','white'] }
   };
   var TOOLS = {
     pencil: { label:'Pencil', icon:'pencil-simple' },
@@ -345,7 +347,7 @@
     undoBtn.addEventListener('click', undo);
     undoBtn.disabled = !history.length;
     setTool(MODE.tools[0]); setColour(MODE.colours[0]);
-    if(MODE_KEY === 'l5'){ colour = COLOURS.blue; colour2 = COLOURS.yellow; updateSwatches(); }
+    if(MODE_KEY === 'l5'){ colour = COLOURS.red; colour2 = COLOURS.yellow; updateSwatches(); }
   }
   // the board says which lesson it's on, so an iPad opened from an old link still gets the right tools
   function setMode(k){
@@ -368,8 +370,8 @@
   var SIZE = { pencil:4, brush:22, rubber:40, line:14, rect:10, circle:10, smudge:30, mirror:12, sound:24, dots:13, mixdots:13 };
   /* ---------- lesson 5: Seurat pointillism tools ---------- */
   var dotStepCount = 0;
-  function dotRadius(){ return bigDots ? 11 : 6.5; }
-  function dotSpacing(){ return bigDots ? 24 : 15; }
+  function dotRadius(){ return bigDots ? 12 : 7.5; }
+  function dotSpacing(){ return bigDots ? 22 : 12; }
   function placeDot(p, isMix, mask, dotsLog){
     var x = Math.round(p[0]), y = Math.round(p[1]);
     if(x < 0 || y < 0 || x >= W || y >= H) return;
@@ -416,12 +418,12 @@
     if(isMix){
       // Cluster/jitter slightly for 2-colour optical mixing brush so dots sit side-by-side cleanly
       var dx = p[0] - painterObj.lastDot[0], dy = p[1] - painterObj.lastDot[1], dist = Math.hypot(dx, dy);
-      if(dist < spacing * 0.85) return;
-      var steps = Math.max(1, Math.floor(dist / (spacing * 0.85)));
+      if(dist < spacing * 0.6) return;
+      var steps = Math.max(1, Math.floor(dist / (spacing * 0.6)));
       for(var i = 1; i <= steps; i++){
         var t = i / steps;
         var bx = painterObj.lastDot[0] + dx * t, by = painterObj.lastDot[1] + dy * t;
-        var jAngle = Math.random() * Math.PI * 2, jDist = spacing * 0.42;
+        var jAngle = Math.random() * Math.PI * 2, jDist = spacing * 0.3;
         placeDot([bx + Math.cos(jAngle) * jDist, by + Math.sin(jAngle) * jDist], true, painterObj.mask, painterObj.dotList);
       }
       painterObj.lastDot = p;
@@ -497,16 +499,34 @@
     record({ t:'shape_preset', name:SEURAT_SHAPES[seuratIdx].name });
     toast(SEURAT_SHAPES[seuratIdx].name);
   }
-  var stepBackTimer = null;
+  var stepBackTimer = null, sbFade = null;
+  // average the picture down by half, four times (a real 16 to 1 blend), the way an eye far away sees it
+  function blended(){
+    var c = cv;
+    for(var i = 0; i < 4; i++){
+      var n = document.createElement('canvas'); n.width = Math.max(1, Math.round(c.width / 2)); n.height = Math.max(1, Math.round(c.height / 2));
+      var g = n.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, n.width, n.height); c = n;
+    }
+    return c;
+  }
   function triggerStepBack(){
-    var tag = document.getElementById('stepbackTag');
+    var tag = document.getElementById('stepbackTag'), ov = document.getElementById('sbview');
+    var small = blended(); ov.width = small.width; ov.height = small.height; ov.getContext('2d').drawImage(small, 0, 0);
     board.classList.add('stepback');
     if(tag) tag.hidden = false;
-    clearTimeout(stepBackTimer);
+    clearTimeout(stepBackTimer); clearTimeout(sbFade);
+    ov.style.opacity = 0; ov.hidden = false;
+    // once the picture has shrunk, swap in the blended version, so the dots really do mix
+    sbFade = setTimeout(function(){
+      var r = cv.getBoundingClientRect(), b = board.getBoundingClientRect();
+      ov.style.left = (r.left - b.left) + 'px'; ov.style.top = (r.top - b.top) + 'px'; ov.style.width = r.width + 'px'; ov.style.height = r.height + 'px';
+      ov.style.opacity = 1; cv.style.opacity = 0;
+    }, RM ? 0 : 480);
     stepBackTimer = setTimeout(function(){
       board.classList.remove('stepback');
+      cv.style.opacity = ''; ov.style.opacity = 0; setTimeout(function(){ ov.hidden = true; }, 300);
       if(tag) tag.hidden = true;
-    }, 2800);
+    }, 3600);
   }
   function pos(e){ var r = cv.getBoundingClientRect(); return [ (e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height ]; }
   function line(a, b, w, c){
