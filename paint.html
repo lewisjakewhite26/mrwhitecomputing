@@ -129,7 +129,7 @@
   canvas{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease}
   .stepback canvas#cv{transform:scale(.34);box-shadow:0 0 0 6px var(--edge),0 24px 60px -20px rgba(27,37,64,.55)}
   .stepback-tag{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:18px;font-weight:700;padding:8px 18px;border-radius:12px;pointer-events:none;z-index:4}
-  #sbview{position:absolute;pointer-events:none;z-index:3;opacity:0;transition:opacity .4s;border-radius:6px;box-shadow:0 0 0 6px var(--edge),0 24px 60px -20px rgba(27,37,64,.55);background:#fff;image-rendering:auto}
+  #sbview{position:absolute;pointer-events:none;z-index:3;opacity:0;transition:opacity .4s;border-radius:6px;box-shadow:0 0 0 6px var(--edge),0 24px 60px -20px rgba(27,37,64,.55);background:#fff;image-rendering:auto;filter:blur(1.1px)}
   canvas#cv{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease,opacity .4s}
   .axis{position:absolute;width:0;border-left:3px dashed rgba(47,107,224,.55);pointer-events:none;z-index:3}
   .hint{min-height:84px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--muted);padding:0 12px;text-align:center}
@@ -185,7 +185,7 @@
 
   /* ---------- modes: each lesson shows only the tools it needs ---------- */
   var COLOURS = { black:'#1B1B1F', red:'#E23B2E', orange:'#F28A1E', yellow:'#F7D024', green:'#2E9E4F', blue:'#2F6BE0', purple:'#7B4BC9', brown:'#8A5A2B', pink:'#EE6FA6', white:'#FFFFFF' };
-  var PAIRS = { green:['yellow','blue'], orange:['red','yellow'], purple:['red','blue'] };   // a mixed swatch paints its two colours as dots side by side
+  var PAIRS = { green:['#F7E21A','#1AA7E8'], orange:['#E8392B','#F7E21A'], purple:['#E8308C','#2A55E0'] };   // a mixed swatch paints its two colours as dots side by side
   var BASECOL = { yellow:COLOURS.yellow, blue:COLOURS.blue };
   var MODES = {
     l1: { name:'Lesson 1', tools:['pencil','brush','spray','fill','rubber'], colours:['black','red','orange','yellow','green','blue','purple','brown'] },
@@ -281,7 +281,7 @@
   function setColour(c){
     var pr = MODE_KEY === 'l5' && PAIRS[c];
     curSw = c; pairOn = !!pr;
-    if(pr){ colour = COLOURS[pr[0]]; colour2 = COLOURS[pr[1]]; } else { colour = COLOURS[c]; }
+    if(pr){ colour = pr[0]; colour2 = pr[1]; } else { colour = COLOURS[c]; }
     updateSwatches();
     if(MODE_KEY === 'l3'){ preloadColour(colour); renderStampRow(); }
   }
@@ -328,10 +328,10 @@
     var dsb = document.getElementById('dotSizeBtn');
     if(dsb) dsb.addEventListener('click', function(){ bigDots = !bigDots; dsb.classList.toggle('on', bigDots); dsb.querySelector('b').textContent = bigDots ? 'big' : 'small'; });
     // the Seurat blue and yellow are chosen so that a pair of them blends to a clear green
-    COLOURS.blue = MODE_KEY === 'l5' ? '#2A80E0' : BASECOL.blue; COLOURS.yellow = MODE_KEY === 'l5' ? '#F7DE1F' : BASECOL.yellow;
+    COLOURS.blue = MODE_KEY === 'l5' ? '#1AA7E8' : BASECOL.blue; COLOURS.yellow = MODE_KEY === 'l5' ? '#F7E21A' : BASECOL.yellow;
     palEl.innerHTML = MODE.colours.map(function(c){
-      var pr = MODE_KEY === 'l5' && PAIRS[c], bg = pr ? 'linear-gradient(90deg,' + COLOURS[pr[0]] + ' 50%,' + COLOURS[pr[1]] + ' 50%)' : COLOURS[c];
-      return '<button class="sw' + (c === 'white' ? ' white' : '') + '" type="button" aria-label="' + (pr ? pr[0] + ' and ' + pr[1] + ' dots' : c) + '" data-c="' + c + '" style="background:' + bg + '"></button>'; }).join('');
+      var pr = MODE_KEY === 'l5' && PAIRS[c], bg = pr ? 'linear-gradient(90deg,' + pr[0] + ' 50%,' + pr[1] + ' 50%)' : COLOURS[c];
+      return '<button class="sw' + (c === 'white' ? ' white' : '') + '" type="button" aria-label="' + (pr ? c + ' (two colours of dots)' : c) + '" data-c="' + c + '" style="background:' + bg + '"></button>'; }).join('');
     [].forEach.call(palEl.querySelectorAll('.sw'), function(b){ b.addEventListener('click', function(){ setColour(b.getAttribute('data-c')); }); });
     undoBtn = document.getElementById('undo');
     undoBtn.addEventListener('click', undo);
@@ -359,8 +359,8 @@
   var SIZE = { pencil:4, brush:22, rubber:40, line:14, rect:10, circle:10, smudge:30, mirror:12, sound:24, dots:13 };
   /* ---------- lesson 5: Seurat pointillism tools ---------- */
   var dotStepCount = 0;
-  function dotRadius(){ return bigDots ? 12 : 7.5; }
-  function dotSpacing(){ return bigDots ? 22 : 12; }
+  function dotRadius(){ return bigDots ? 13 : 7; }
+  function dotSpacing(){ return bigDots ? 18 : 10; }
   function placeDot(p, isMix, mask, dotsLog){
     var x = Math.round(p[0]), y = Math.round(p[1]);
     if(x < 0 || y < 0 || x >= W || y >= H) return;
@@ -412,7 +412,7 @@
       for(var i = 1; i <= steps; i++){
         var t = i / steps;
         var bx = painterObj.lastDot[0] + dx * t, by = painterObj.lastDot[1] + dy * t;
-        var jAngle = Math.random() * Math.PI * 2, jDist = spacing * 0.3;
+        var jAngle = Math.random() * Math.PI * 2, jDist = spacing * 0.25;
         placeDot([bx + Math.cos(jAngle) * jDist, by + Math.sin(jAngle) * jDist], true, painterObj.mask, painterObj.dotList);
       }
       painterObj.lastDot = p;
