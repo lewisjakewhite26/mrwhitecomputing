@@ -275,6 +275,7 @@ try{ if(localStorage.getItem("hartburn-studio-open")==="yes") document.body.clas
     <button class="tab" id="tabLw" role="tab" aria-selected="false">Learning walk</button>
     <button class="tab" id="tabDesign" role="tab" aria-selected="false">Design your own</button>
     <button class="tab" id="tabBook" role="tab" aria-selected="false">Song booklet</button>
+    <button class="tab" id="tabProfile" role="tab" aria-selected="false">Pupil profile</button>
   </div>
 </div>
 
@@ -493,6 +494,19 @@ Stockton-on-Tees TS18 [  ]
   </div>
   <div class="lw-area" id="bkArea"><div id="bkPages"></div></div>
   <div id="bkPrint"></div>
+</section>
+
+<section id="viewProfile" class="lw-shell hidden">
+  <div class="panel doc-controls">
+    <h2>Pupil profile</h2>
+    <p class="sub">Two A4 pages about one child. Fill in each part and add their photo, check the pages on the right, then save as a PDF. Leave a box empty to write in it by hand.</p>
+    <div id="pfForm"></div>
+    <div class="hint" id="pfStatus" role="status"></div>
+    <button class="btn" id="pfPrint" type="button">Save as PDF</button>
+    <button class="btn ghost" id="pfClear" type="button" style="margin-top:9px;">Start again</button>
+    <div class="privacy">In the print window choose <strong>Save as PDF</strong> and set margins to <strong>None</strong>. Nothing you type or add here is saved or sent anywhere, so save the PDF before you close this page. Check photo permissions before you add a photo.</div>
+  </div>
+  <div class="lw-area" id="pfArea"><div id="pfPages"></div></div>
 </section>
 
 <section id="viewDesign" class="layout hidden">
@@ -1703,7 +1717,7 @@ const doDownload=()=>{
 $("download").onclick=doDownload; $("download2").onclick=doDownload;
 
 function showTab(which){
-  [["posts","viewPosts","tabPosts"],["docs","viewDocs","tabDocs"],["belong","viewBelong","tabBelong"],["lw","viewLw","tabLw"],["design","viewDesign","tabDesign"],["book","viewBook","tabBook"]].forEach(([k,v,t])=>{
+  [["posts","viewPosts","tabPosts"],["docs","viewDocs","tabDocs"],["belong","viewBelong","tabBelong"],["lw","viewLw","tabLw"],["design","viewDesign","tabDesign"],["book","viewBook","tabBook"],["profile","viewProfile","tabProfile"]].forEach(([k,v,t])=>{
     $(v).classList.toggle("hidden",which!==k);
     $(t).setAttribute("aria-selected",String(which===k));
   });
@@ -1714,6 +1728,7 @@ $("tabBelong").onclick=()=>showTab("belong");
 $("tabLw").onclick=()=>showTab("lw");
 $("tabDesign").onclick=()=>showTab("design");
 $("tabBook").onclick=()=>showTab("book");
+$("tabProfile").onclick=()=>showTab("profile");
 
 /* =====================================================================
    DOCUMENTS
@@ -3090,6 +3105,170 @@ $("clearDoc").onclick=()=>{ $("docTitle").value=""; $("docMeta").value=""; $("do
   window.addEventListener("resize",fit);
   if(window.ResizeObserver) new ResizeObserver(fit).observe($("bkArea"));
   $("tabBook").addEventListener("click",()=>{ render(); });
+  render();
+})();
+</script>
+<script>
+/* =====================================================================
+   PUPIL PROFILE: two A4 pages, typed in the panel, photo dropped in
+===================================================================== */
+(function(){
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const PF="'Playfair',Georgia,serif", OS="'OpenSans',system-ui,sans-serif";
+  const CAMERA='<svg width="44" height="44" viewBox="0 0 256 256" aria-hidden="true"><path fill="#0B93E3" d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/></svg>';
+
+  /* Louise Goodwin's six boxes, in her words */
+  const CARDS=[
+    {page:1,title:"What helps me with my learning?",flex:1,prompts:["I think these things help me learn…","I learn best when…","I think I achieve when…"]},
+    {page:1,title:"What makes me happy? What do I like?",flex:1,prompts:["I am happy when…","I like…","Other people admire me because…"]},
+    {page:2,title:"What do I find challenging?",flex:5000,prompts:["I am challenged when…","I don’t like it when…","Things that make my learning difficult are…"]},
+    {page:2,title:"My targets are:",flex:3636,prompts:["1.","2.","3."]},
+    {page:2,title:"What do my teacher and parent or carer say about me?",flex:4000,prompts:["My teacher says…","My parent or carer says…"]}
+  ];
+  const blank=()=>({name:"",dob:"",cls:"",photo:"",pos:50,a:CARDS.map(c=>c.prompts.map(()=>""))});
+  let S=blank(), dirty=false, timer=0;
+
+  /* ---------- the form ---------- */
+  function buildForm(){
+    let h='<details class="lwd" open><summary>About Me</summary><div class="lwin">'+
+      '<div class="field"><label for="pfName">Name</label><input type="text" id="pfName" maxlength="40"></div>'+
+      '<div class="lw-three" style="grid-template-columns:1fr 1fr">'+
+        '<div class="field"><label for="pfDob">Date of birth</label><input type="text" id="pfDob" maxlength="20" placeholder="e.g. 08.07.2018"></div>'+
+        '<div class="field"><label for="pfCls">Class</label><input type="text" id="pfCls" maxlength="20"></div>'+
+      '</div>'+
+      '<div class="field"><label>Photo</label>'+
+        '<div class="drop" id="pfDrop"><div class="big">Add a photo</div><div class="small">Tap to choose, or drag one in</div></div>'+
+        '<input type="file" id="pfFile" accept="image/*,.heic,.heif" class="hidden">'+
+        '<div class="shots" id="pfShot"></div>'+
+        '<div class="focalwrap hidden" id="pfPosWrap"><label for="pfPos">Move photo up or down</label><input type="range" id="pfPos" min="0" max="100" value="50"></div>'+
+      '</div></div></details>';
+    CARDS.forEach((c,i)=>{
+      h+='<details class="lwd"><summary>'+esc(c.title)+'</summary><div class="lwin">'+
+        c.prompts.map((p,j)=>'<div class="field"><label for="pfA'+i+'_'+j+'">'+(c.page===2&&i===3?"Target "+(j+1):esc(p))+'</label><textarea id="pfA'+i+'_'+j+'" rows="3"></textarea></div>').join("")+
+        '</div></details>';
+    });
+    $("pfForm").innerHTML=h;
+    const put=(id,v,set)=>{const e=$(id);e.value=v;e.addEventListener("input",()=>{set(e.value);dirty=true;schedule();});};
+    put("pfName",S.name,v=>S.name=v); put("pfDob",S.dob,v=>S.dob=v); put("pfCls",S.cls,v=>S.cls=v);
+    CARDS.forEach((c,i)=>c.prompts.forEach((p,j)=>put("pfA"+i+"_"+j,S.a[i][j],v=>S.a[i][j]=v)));
+    bindPhoto();
+  }
+
+  /* ---------- the pages ---------- */
+  const head=t=>'<div style="flex:none;background:#015481;padding:10px 16px;font:600 20px/26px '+PF+';color:#FFFFFF">'+esc(t)+'</div>';
+  const label=t=>'<div style="font:700 13.5px/18px '+OS+';color:#0A6FB0">'+esc(t)+'</div>';
+  const val=t=>'<div class="lw-pre" style="font:400 14px/20px '+OS+';color:#1C2B33;min-height:20px">'+esc(t)+'</div>';
+  function card(c,i){
+    return '<div class="pf-card" data-name="'+esc(c.title)+'" style="flex:'+c.flex+' 1 0;min-height:0;display:flex;flex-direction:column;border:1px solid #C5D3DC">'+head(c.title)+
+      '<div class="pf-body" style="flex:1;min-height:0;overflow:hidden;padding:4px 16px 10px">'+
+      c.prompts.map((p,j)=>'<div style="margin-top:10px">'+label(p)+val(S.a[i][j])+'</div>').join("")+'</div></div>';
+  }
+  function about(){
+    const ph=S.photo
+      ? '<img alt="" src="'+S.photo+'" style="width:100%;height:100%;object-fit:cover;object-position:50% '+S.pos+'%;display:block">'
+      : '<div class="lw-ph" style="width:100%;height:100%;background:#E4F1FB;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:700 12px/16px '+OS+';color:#015481">'+CAMERA+'Add a photo</div>';
+    const row=(l,v)=>'<div style="margin-top:10px">'+label(l)+val(v)+'</div>';
+    return '<div style="flex:none;border:1px solid #C5D3DC">'+head("About Me")+
+      '<div style="display:grid;grid-template-columns:1fr 200px">'+
+        '<div style="padding:4px 16px 14px">'+row("My name is",S.name)+row("My date of birth is",S.dob)+row("My class is",S.cls)+'</div>'+
+        '<div style="border-left:1px solid #C5D3DC;padding:14px 20px;display:flex;align-items:center;justify-content:center"><div style="width:156px;height:156px;overflow:hidden">'+ph+'</div></div>'+
+      '</div></div>';
+  }
+  const foot=n=>'<div style="position:absolute;left:0;right:0;bottom:34px;text-align:center;font:400 11px/14px '+OS+';color:#5A7789">Hartburn Primary School&nbsp;&nbsp;|&nbsp;&nbsp;Learning for Life&nbsp;&nbsp;|&nbsp;&nbsp;Page '+n+' of 2</div>';
+  const col=inner=>'<div style="position:absolute;left:48px;right:48px;top:48px;bottom:82px;display:flex;flex-direction:column;gap:14px">'+inner+'</div>';
+  function page1(){
+    return '<div class="lw-page">'+col(
+      '<div style="flex:none;height:84px;background:#015481;display:flex;align-items:center;justify-content:space-between;padding:0 24px">'+
+        '<img class="pf-logo" alt="Hartburn Primary School" style="width:190px;height:52px;display:block">'+
+        '<div style="font:600 34px/40px '+PF+';color:#FFFFFF">Pupil Profile</div></div>'+
+      about()+CARDS.map((c,i)=>c.page===1?card(c,i):"").join(""))+foot(1)+'</div>';
+  }
+  function page2(){
+    return '<div class="lw-page">'+col(CARDS.map((c,i)=>c.page===2?card(c,i):"").join(""))+foot(2)+'</div>';
+  }
+
+  /* ---------- draw, scale, check fit ---------- */
+  function render(){
+    $("pfPages").innerHTML=[page1(),page2()].map(p=>'<div class="lw-slot">'+p+'</div>').join("");
+    document.querySelectorAll(".pf-logo").forEach(i=>{ i.src=LOGO_WHITE_SRC; });
+    fit(); check();
+  }
+  function schedule(){ clearTimeout(timer); timer=setTimeout(render,120); }
+  function fit(){
+    const w=$("pfArea").clientWidth-48; if(w<=0) return;
+    const s=Math.min(1,w/794);
+    document.querySelectorAll("#pfPages .lw-slot").forEach(sl=>{
+      sl.style.width=(794*s)+"px"; sl.style.height=(1122*s)+"px";
+      sl.firstChild.style.transform="scale("+s+")";
+    });
+  }
+  function check(){
+    const full=[];
+    document.querySelectorAll("#pfPages .pf-body").forEach(b=>{ if(b.scrollHeight>b.clientHeight+1) full.push("“"+b.parentNode.dataset.name+"”"); });
+    const st=$("pfStatus");
+    st.textContent=full.length?(full.join(" and ")+(full.length>1?" are":" is")+" too full, so some words are cut off. Shorten it a little."):"";
+    st.className="hint"+(full.length?" lw-warn":"");
+  }
+
+  /* ---------- photo ---------- */
+  const isHeic=f=>/\.(heic|heif)$/i.test(f.name||"")||/image\/hei[cf]/i.test(f.type||"");
+  let heicLib=null;
+  function loadHeic(){
+    if(window.heic2any)return Promise.resolve();
+    if(!heicLib)heicLib=new Promise((ok,no)=>{
+      const sc=document.createElement("script");
+      sc.src=(/\/$|\.[a-z]+$/i.test(location.pathname)?"./":"/studio/")+"lib/heic2any.min.js";
+      sc.onload=ok;sc.onerror=()=>{heicLib=null;no(new Error("HEIC converter did not load"))};
+      document.head.appendChild(sc);
+    });
+    return heicLib;
+  }
+  async function setPhoto(file){
+    if(!file) return;
+    try{
+      if(isHeic(file)){ await loadHeic(); const out=await window.heic2any({blob:file,toType:"image/jpeg",quality:0.92}); file=Array.isArray(out)?out[0]:out; }
+      else if(!/^image\//.test(file.type)) return;
+    }catch(e){ $("pfStatus").textContent="That photo could not be opened. Try a JPEG or PNG."; return; }
+    if(S.photo) URL.revokeObjectURL(S.photo);
+    S.photo=URL.createObjectURL(file); dirty=true;
+    $("pfShot").innerHTML='<div class="shot"><img alt="Pupil photo" src="'+S.photo+'"><button type="button" aria-label="Remove photo" id="pfRm">&times;</button></div>';
+    $("pfPosWrap").classList.remove("hidden");
+    $("pfRm").onclick=clearPhoto;
+    render();
+  }
+  function clearPhoto(){
+    if(S.photo) URL.revokeObjectURL(S.photo);
+    S.photo=""; $("pfShot").innerHTML=""; $("pfPosWrap").classList.add("hidden"); $("pfFile").value=""; render();
+  }
+  function bindPhoto(){
+    const d=$("pfDrop");
+    d.onclick=()=>$("pfFile").click();
+    $("pfFile").onchange=e=>setPhoto(e.target.files[0]);
+    ["dragenter","dragover"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add("hot");}));
+    ["dragleave","drop"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove("hot");}));
+    d.addEventListener("drop",e=>setPhoto(e.dataTransfer.files[0]));
+    $("pfPos").value=S.pos;
+    $("pfPos").addEventListener("input",e=>{ S.pos=Number(e.target.value); schedule(); });
+  }
+
+  /* ---------- start ---------- */
+  buildForm();
+  $("pfPrint").onclick=()=>{
+    const st=document.createElement("style"); st.textContent="@page{size:A4;margin:0}"; document.head.appendChild(st);
+    window.addEventListener("afterprint",()=>st.remove(),{once:true});
+    window.print();
+  };
+  $("pfClear").onclick=()=>{
+    if(!confirm("Clear everything and start again?")) return;
+    if(S.photo) URL.revokeObjectURL(S.photo);
+    S=blank(); dirty=false; buildForm(); render();
+  };
+  window.addEventListener("beforeunload",e=>{ if(dirty){ e.preventDefault(); e.returnValue=""; } });
+  window.addEventListener("resize",fit);
+  if(window.ResizeObserver) new ResizeObserver(fit).observe($("pfArea"));
+  $("tabProfile").addEventListener("click",()=>{ render(); });
   render();
 })();
 </script>
