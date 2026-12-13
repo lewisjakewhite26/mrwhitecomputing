@@ -57,6 +57,16 @@
   .pal{display:flex;align-items:center;justify-content:center;gap:12px;min-height:72px}
   .sw{width:62px;height:62px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--edge);padding:0}
   .sw.on{box-shadow:0 0 0 4px var(--ink);transform:scale(1.08)}
+  .pal{flex-wrap:wrap}
+  .spset{display:flex;align-items:center;gap:14px;margin-left:8px;padding-left:18px;border-left:3px solid var(--edge)}
+  .spg{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:700;color:var(--muted)}
+  .spr{display:flex;align-items:center;gap:6px}
+  .spb{width:46px;height:46px;border-radius:12px;background:var(--card);border:3px solid var(--edge);font-size:24px;display:grid;place-items:center;padding:0}
+  .spb:disabled{opacity:.3}
+  .pips{display:flex;gap:4px;min-width:62px;justify-content:center}
+  .pips i{width:10px;height:10px;border-radius:50%;background:var(--edge)}
+  .pips i.on{background:var(--ink)}
+  #spprev{width:92px;height:92px;border-radius:14px;background:#fff;border:3px solid var(--edge)}
   .sw.white{border-color:#d9d4c8}
 
   /* sheets */
@@ -277,12 +287,14 @@
     axisUpdate();
     [].forEach.call(toolsEl.querySelectorAll('[data-t],[data-cat]'), function(b){ var d = b.getAttribute('data-t'); b.classList.toggle('on', d ? d === t : (t === 'stamp' && b.getAttribute('data-cat') === CAT)); });
     updateSwatches();
+    var sp = document.getElementById('spset'); if(sp){ sp.style.visibility = t === 'spray' ? 'visible' : 'hidden'; if(t === 'spray') sprayPreview(); }
   }
   function setColour(c){
     var pr = MODE_KEY === 'l5' && PAIRS[c];
     curSw = c; pairOn = !!pr;
     if(pr){ colour = pr[0]; colour2 = pr[1]; } else { colour = COLOURS[c]; }
     updateSwatches();
+    if(tool === 'spray') sprayPreview();
     if(MODE_KEY === 'l3'){ preloadColour(colour); renderStampRow(); }
   }
   function renderStampRow(){
@@ -336,6 +348,11 @@
     undoBtn = document.getElementById('undo');
     undoBtn.addEventListener('click', undo);
     undoBtn.disabled = !history.length;
+    if(MODE.tools.indexOf('spray') > -1){
+      var grp = function(label, key){ return '<div class="spg">' + label + '<div class="spr"><button class="spb" type="button" aria-label="' + label + ' less" data-sp="' + key + '-">' + ph('minus') + '</button><div class="pips" data-pips="' + key + '"></div><button class="spb" type="button" aria-label="' + label + ' more" data-sp="' + key + '+">' + ph('plus') + '</button></div></div>'; };
+      palEl.insertAdjacentHTML('beforeend', '<div class="spset" id="spset" style="visibility:hidden"><canvas id="spprev" width="92" height="92"></canvas>' + grp('Spray size', 'size') + grp('Dots', 'dens') + '</div>');
+      [].forEach.call(palEl.querySelectorAll('[data-sp]'), function(b){ b.addEventListener('click', function(){ var a = b.getAttribute('data-sp'), key = a.slice(0, -1); SPRAY[key] = Math.max(0, Math.min(4, SPRAY[key] + (a.slice(-1) === '+' ? 1 : -1))); sprayPreview(); }); });
+    }
     setTool(MODE.tools[0]); setColour(MODE.colours[0]);
   }
   // the board says which lesson it's on, so an iPad opened from an old link still gets the right tools
@@ -522,13 +539,31 @@
     cx.strokeStyle = c; cx.lineWidth = w; cx.lineCap = 'round'; cx.lineJoin = 'round';
     cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke();
   }
-  function sprayAt(p, c, dots){
-    cx.fillStyle = c;
-    for(var i = 0; i < 22; i++){
-      var r = 42 * Math.sqrt(Math.random()), t = Math.random() * Math.PI * 2;
+  // spray: five sizes (how far it spreads) and five densities (dots per puff); level 3 is the original spray
+  var SPRAY = { size:2, dens:2 }, SPR_R = [18, 30, 42, 58, 78], SPR_N = [6, 13, 22, 36, 56];
+  function sprayAt(p, c, dots, g){
+    var k = g || cx; k.fillStyle = c;
+    var R = SPR_R[SPRAY.size], N = SPR_N[SPRAY.dens];
+    for(var i = 0; i < N; i++){
+      var r = R * Math.sqrt(Math.random()), t = Math.random() * Math.PI * 2;
       var x = Math.round(p[0] + r * Math.cos(t)), y = Math.round(p[1] + r * Math.sin(t));
-      cx.fillRect(x, y, 4, 4); dots.push(x, y);
+      k.fillRect(x, y, 4, 4); if(dots) dots.push(x, y);
     }
+  }
+  function sprayPreview(){
+    var c = document.getElementById('spprev'); if(!c) return;
+    var g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+    g.save(); g.translate(c.width / 2 - 600, c.height / 2 - 400);
+    for(var i = 0; i < 10; i++) sprayAt([600, 400], colour, null, g);
+    g.restore();
+    [].forEach.call(document.querySelectorAll('#spset [data-pips]'), function(el){
+      var v = SPRAY[el.getAttribute('data-pips')];
+      el.innerHTML = [0,1,2,3,4].map(function(n){ return '<i' + (n <= v ? ' class="on"' : '') + '></i>'; }).join('');
+    });
+    [].forEach.call(document.querySelectorAll('#spset [data-sp]'), function(b){
+      var a = b.getAttribute('data-sp'), key = a.slice(0, -1), up = a.slice(-1) === '+';
+      b.disabled = up ? SPRAY[key] >= 4 : SPRAY[key] <= 0;
+    });
   }
 
   // fill: every touching pixel that matches the colour tapped, through any gap, like real paint software

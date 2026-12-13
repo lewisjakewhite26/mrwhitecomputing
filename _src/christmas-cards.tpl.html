@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hartburn Christmas cards board</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{ --navy:#015481; --deep:#012F4A; --cream:#FBF8F1; --sun:#F5B82E; --ink:#1B2540; }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:#fff;font-family:Andika,system-ui,-apple-system,"Segoe UI",sans-serif}
+  svg.i{width:1em;height:1em;fill:currentColor;flex:none}
+  button{font-family:inherit;color:inherit;cursor:pointer}
+  body{background:radial-gradient(1200px 700px at 50% -10%,#0A6FB0 0%,#015481 45%,#012F4A 100%)}
+  .snow{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.55) 0 2px,transparent 3px),radial-gradient(circle,rgba(255,255,255,.35) 0 1.5px,transparent 2.5px),radial-gradient(circle,rgba(255,255,255,.25) 0 3px,transparent 4px);background-size:260px 260px,170px 170px,410px 410px;background-position:0 0,60px 90px,130px 40px;animation:fall 38s linear infinite}
+  @keyframes fall{to{background-position:0 780px,60px 600px,130px 1030px}}
+  .top{position:relative;z-index:2;display:flex;align-items:center;gap:18px;padding:18px 28px}
+  .top h1{margin:0;font-size:34px;font-weight:700;margin-right:auto}
+  .top .sub{font-size:18px;color:#CFE6F7;margin-top:2px;font-weight:400}
+  .join{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.1);border-radius:16px;padding:8px 14px}
+  .join .code{font-size:26px;font-weight:700;letter-spacing:.08em}
+  .join .lab{font-size:15px;color:#CFE6F7}
+  #qr{width:96px;height:96px;background:#fff;border-radius:8px;padding:5px;display:grid;place-items:center;font-size:11px;color:#000;word-break:break-all}
+  #qr img,#qr canvas{width:100%!important;height:100%!important}
+  .btn{font-size:18px;font-weight:700;padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.28);display:inline-flex;align-items:center;gap:8px}
+  #msg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font-size:16px;color:#CFE6F7;z-index:3}
+  .grid{position:relative;z-index:1;height:calc(100% - 140px);overflow:auto;padding:10px 40px 80px;display:flex;flex-wrap:wrap;gap:34px 40px;align-content:flex-start;justify-content:center}
+  .empty{align-self:center;margin:auto;font-size:26px;color:#CFE6F7;text-align:center;max-width:620px;line-height:1.4}
+  .slot{position:relative;--E:240px;transform:rotate(var(--r,0deg));transition:transform .2s;animation:drop .8s cubic-bezier(.2,.8,.2,1) both}
+  .slot:hover{transform:rotate(var(--r,0deg)) translateY(-8px) scale(1.04)}
+  @keyframes drop{from{opacity:0;transform:translateY(-120px) rotate(calc(var(--r,0deg) - 12deg))}to{opacity:1}}
+  .slot .x{position:absolute;right:-10px;top:-10px;z-index:9;width:34px;height:34px;border-radius:50%;border:0;background:rgba(1,47,74,.85);color:#fff;font-size:18px;display:grid;place-items:center;opacity:.55}
+  .slot:hover .x{opacity:1}
+
+  /* envelope */
+  .env{position:relative;width:var(--E);height:calc(var(--E)*.7);cursor:pointer}
+  .env .back{position:absolute;inset:0;border-radius:6px;background:var(--navy);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.1) 0 6px,transparent 6px 14px);box-shadow:0 18px 34px -16px rgba(0,0,0,.7)}
+  .env .pocket,.env .flapsvg{position:absolute;left:0;width:100%;display:block}
+  .env .pocket{top:0;height:100%;z-index:3;filter:drop-shadow(0 -1px 0 rgba(0,0,0,.08))}
+  .env .flap{position:absolute;left:0;top:0;width:100%;height:57.2%;z-index:4;transform-origin:50% 0;transition:transform .55s cubic-bezier(.5,0,.3,1)}
+  .env .flap svg{width:100%;height:100%;display:block}
+  .seal{position:absolute;left:50%;bottom:0;width:calc(var(--E)*.17);height:calc(var(--E)*.17);transform:translate(-50%,50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#E8493B,#B02A1E 70%);box-shadow:0 3px 6px rgba(0,0,0,.35);display:grid;place-items:center}
+  .seal svg{width:56%;height:56%;fill:#FFD9A0}
+  .env.open .flap{transform:rotateX(180deg);z-index:1}
+  .env.open .seal{opacity:0;transition:opacity .15s}
+
+  /* the big stage */
+  .ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(1,24,40,.86);opacity:0;transition:opacity .35s}
+  .ov.on{display:flex}
+  .ov.show{opacity:1}
+  .ovx{position:absolute;right:24px;top:20px;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);font-size:28px;display:grid;place-items:center;z-index:30}
+  .stage{position:relative;width:0;height:0}
+  .stage .env{position:absolute;left:0;top:0;transform:translate(-50%,-34%);cursor:default}
+  .stage .env .back,.stage .env .pocket,.stage .env .flap{transition:opacity .7s .2s,translate .9s .2s cubic-bezier(.4,0,.2,1)}
+  .cardw{position:absolute;left:50%;bottom:calc(var(--E)*.05);width:var(--fw);height:var(--fh);transform-origin:50% 100%;transform:translateX(-50%) scale(var(--s0));z-index:2;perspective:2600px;perspective-origin:0% 50%;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+  .st-rise .cardw{transform:translateX(-50%) translateY(var(--rise)) scale(var(--s0))}
+  .st-fly .cardw{z-index:8;transform:translateX(-50%) translateY(var(--ty)) scale(1);transition-duration:1.1s}
+  .st-fly .env .back,.st-fly .env .pocket,.st-fly .env .flap{opacity:0;translate:0 38vh}
+  .st-spread .cardw{transform:translateX(calc(-50% + var(--fw)/2)) translateY(var(--ty)) scale(1);transition-duration:1.1s}
+  .st-ready .cardw,.st-spread .cardw{cursor:pointer}
+  .card{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+  .pg,.cf,.cb{position:absolute;inset:0;border-radius:4px;overflow:hidden;background:#fff}
+  .pg{box-shadow:0 30px 60px -20px rgba(0,0,0,.65)}
+  .pg img,.cf img{width:100%;height:100%;display:block;object-fit:cover}
+  .cov{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1.3s cubic-bezier(.45,.05,.25,1);transform:translateZ(1px)}
+  .st-spread .cov{transform:translateZ(1px) rotateY(-180deg)}
+  .cf,.cb{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .cf{box-shadow:0 30px 60px -20px rgba(0,0,0,.65)}
+  .cb{transform:rotateY(180deg);background:linear-gradient(90deg,#EFE7D3,#FBF8F1 22%,#FBF8F1);box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+  .hint{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:22px;color:#CFE6F7;opacity:0;transition:opacity .5s;z-index:30}
+  .st-ready .hint,.st-spread .hint{opacity:1}
+</style>
+</head>
+<body>
+<div class="snow"></div>
+<div class="top">
+  <h1>Christmas cards<div class="sub" id="count">No cards yet</div></h1>
+  <button class="btn" type="button" id="clear"><span data-ph="x"></span>Clear all</button>
+  <div class="join"><div><div class="lab">Class code</div><div class="code" id="code"></div><div class="lab" id="joined">0 iPads joined</div></div><div id="qr"></div></div>
+</div>
+<div class="grid" id="grid"></div>
+<div id="msg"></div>
+
+<div class="ov" id="ov">
+  <button class="ovx" type="button" id="ovx" aria-label="Close"><span data-ph="x"></span></button>
+  <div class="stage" id="stage"></div>
+  <div class="hint" id="hint"></div>
+</div>
+
+<script>
+(function(){
+  var PH = __ICONS__;
+  function ph(n){ return '<svg class="i" viewBox="0 0 256 256" aria-hidden="true">' + (PH[n] || '') + '</svg>'; }
+  function $(id){ return document.getElementById(id); }
+  [].forEach.call(document.querySelectorAll('[data-ph]'), function(e){ e.insertAdjacentHTML('afterbegin', ph(e.getAttribute('data-ph'))); });
+
+  var SB_URL = 'https://jpbehlvbrbalrrvmxsnn.supabase.co', SB_KEY = '__SB_KEY__';
+  var CODE = 'H276J', TOKEN = 'hb-y12-paint-board-7c41e9b2', ENDED = '__ended__', TASK = 'card|Design a Christmas card';
+  function rpc(name, args){
+    var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function(){ ctl.abort(); }, 8000) : 0;
+    return fetch(SB_URL + '/rest/v1/rpc/' + name, { method:'POST', cache:'no-store', signal:ctl ? ctl.signal : undefined, headers:{ 'Content-Type':'application/json', apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY }, body:JSON.stringify(args) })
+      .then(function(r){ clearTimeout(t); if(!r.ok) throw new Error(r.status); return r.json(); }, function(e){ clearTimeout(t); throw e; });
+  }
+  function msg(t){ $('msg').textContent = t || ''; }
+  function why(err){ var m = String(err && (err.name === 'AbortError' ? 'no reply' : err.message) || 'error'); return /^\d+$/.test(m) ? 'error ' + m : (m === 'Failed to fetch' || m === 'Load failed' ? 'blocked or offline' : m); }
+
+  /* ---------- envelope markup ---------- */
+  var STARP = '<svg viewBox="0 0 100 100"><polygon points="50,6 62,36 94,38 69,59 78,91 50,73 22,91 31,59 6,38 38,36"/></svg>';
+  function envHTML(card){
+    return '<div class="back"></div>' + (card || '') +
+      '<svg class="pocket" viewBox="0 0 100 70" preserveAspectRatio="none"><polygon points="0,0 50,40 100,0 100,70 0,70" fill="#F7F0DE" stroke="#BDAE86" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="M0 70 L50 38 L100 70" fill="none" stroke="#D5C9A6" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>' +
+      '<div class="flap"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polygon points="0,0 100,0 50,40" fill="#EFE5CB" stroke="#BDAE86" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><div class="seal">' + STARP + '</div></div>';
+  }
+
+  /* ---------- the wall of envelopes ---------- */
+  var cards = {}, order = [], shown = {}, lastTs = 0, curRound = 0, busy = false, lite = true;
+  function parse(c){ var p = String(c || '').split('|'); return p[0] === 'card1' && p.length >= 4 ? { pid:p[1], cover:p[2], inside:p[3] } : null; }
+  function count(){ var n = order.length; $('count').textContent = n ? n + (n === 1 ? ' card' : ' cards') + '. Click an envelope.' : 'No cards yet'; if(!n){ if(!$('grid').querySelector('.empty')) $('grid').innerHTML = '<div class="empty">Cards arrive here as envelopes when children press Send to the board.</div>'; } }
+  function addCards(rows){
+    var g = $('grid');
+    rows.filter(function(r){ return r.id && r.kind === 'drawing' && /^card1\|/.test(r.content || ''); }).sort(function(a, b){ return a.ts - b.ts; }).forEach(function(r){
+      if(r.ts > lastTs) lastTs = r.ts;
+      if(shown[r.id]) return; shown[r.id] = 1;
+      var d = parse(r.content); if(!d) return;
+      var e = g.querySelector('.empty'); if(e) e.remove();
+      var old = cards[d.pid];
+      if(old){ old.cover = d.cover; old.inside = d.inside; old.id = r.id; old.el.style.animation = 'none'; void old.el.offsetWidth; old.el.style.animation = ''; return; }
+      var slot = document.createElement('div'); slot.className = 'slot'; slot.style.setProperty('--r', (Math.random() * 8 - 4).toFixed(1) + 'deg');
+      slot.innerHTML = '<div class="env">' + envHTML() + '</div><button class="x" type="button" aria-label="Hide this card">' + ph('x') + '</button>';
+      var rec = { pid:d.pid, cover:d.cover, inside:d.inside, id:r.id, el:slot };
+      cards[d.pid] = rec; order.push(d.pid);
+      slot.querySelector('.env').addEventListener('click', function(){ openCard(rec); });
+      slot.querySelector('.x').addEventListener('click', function(ev){ ev.stopPropagation(); slot.remove(); delete cards[rec.pid]; order.splice(order.indexOf(rec.pid), 1); count(); rpc('live_hide_answer', { p_code:CODE, p_token:TOKEN, p_id:rec.id }).catch(function(){}); });
+      g.appendChild(slot);
+    });
+    count();
+  }
+  function resetGrid(){ cards = {}; order = []; shown = {}; lastTs = 0; $('grid').innerHTML = ''; count(); }
+  function poll(){
+    if(busy) return; busy = true;
+    rpc(lite ? 'live_get_room?select=question,round,joined&limit=1' : 'live_get_room', { p_code:CODE }).then(function(rows){
+      var m = rows && rows[0];
+      if(!m || m.question === ENDED || m.question.indexOf('card|') !== 0){
+        return rpc('live_set_question', { p_code:CODE, p_token:TOKEN, p_question:TASK }).then(function(ok){ if(!ok) msg('Another board owns this code.'); else resetGrid(); });
+      }
+      if(m.round !== curRound){ curRound = m.round; resetGrid(); }
+      $('joined').textContent = (m.joined || 0) + ' iPads joined';
+      if(!lite){ addCards(rows); return; }
+      return rpc('live_get_room?select=id,kind,content,ts&id=not.is.null&ts=gte.' + lastTs + '&order=ts.asc', { p_code:CODE }).then(addCards);
+    }).then(function(){ msg(''); }).catch(function(err){
+      if(lite && /^4/.test(err && err.message)){ lite = false; return; }
+      msg('Can’t reach the live board (' + why(err) + ').');
+    }).then(function(){ busy = false; });
+  }
+  $('clear').addEventListener('click', function(){ rpc('live_clear_all', { p_code:CODE, p_token:TOKEN }).then(resetGrid).catch(function(){ msg('Can’t reach the live board.'); }); });
+  function qr(el, text, size){ el.innerHTML = ''; if(window.QRCode){ try{ new QRCode(el, { text:text, width:size, height:size, correctLevel:QRCode.CorrectLevel.M }); return; }catch(e){} } el.textContent = text; }
+  var BASE = location.origin + location.pathname.replace(/[^\/]*$/, '');
+  $('code').textContent = CODE; qr($('qr'), BASE + 'christmas-card.html?room=' + CODE, 86);
+
+  /* ---------- opening a card: out of the envelope, then open it ---------- */
+  var ov = $('ov'), stage = $('stage'), phase = 'closed', timers = [];
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+  function openCard(rec){
+    var vw = innerWidth, vh = innerHeight;
+    var fh = Math.min(vh * 0.84, (vw * 0.9 / 2) / 0.8), fw = fh * 0.8;
+    var E = Math.min(vw * 0.44, vh * 0.7), s0 = (0.5 * E) / fw, Eh = 0.7 * E, bo = 0.05 * E;
+    stage.className = 'stage';
+    stage.style.cssText = '--E:' + E + 'px;--fw:' + fw + 'px;--fh:' + fh + 'px;--s0:' + s0 + ';--rise:-' + (0.5 * s0 * fh) + 'px;--ty:' + (fh / 2 - 0.66 * Eh + bo) + 'px';
+    var card = '<div class="cardw" id="cardw"><div class="card"><div class="pg"><img alt="Inside of the card" src="' + rec.inside + '"></div><div class="cov"><div class="cf"><img alt="Front cover" src="' + rec.cover + '"></div><div class="cb"></div></div></div></div>';
+    stage.innerHTML = '<div class="env" id="bigEnv">' + envHTML(card) + '</div>';
+    $('hint').textContent = '';
+    ov.classList.add('on'); void ov.offsetWidth; ov.classList.add('show'); phase = 'busy';
+    later(function(){ $('bigEnv').classList.add('open'); }, 700);
+    later(function(){ stage.classList.add('st-rise'); }, 1250);
+    later(function(){ stage.classList.add('st-fly'); }, 2050);
+    later(function(){ stage.classList.add('st-ready'); phase = 'cover'; $('hint').textContent = 'Click the card to open it'; }, 3200);
+  }
+  function closeCard(){
+    timers.forEach(clearTimeout); timers = []; phase = 'closed';
+    ov.classList.remove('show'); later(function(){ ov.classList.remove('on'); stage.innerHTML = ''; stage.className = 'stage'; }, 360);
+  }
+  ov.addEventListener('click', function(e){
+    if(phase === 'busy') return;
+    if(phase === 'cover' && e.target.closest('.cardw')){
+      phase = 'busy'; stage.classList.add('st-spread'); $('hint').textContent = '';
+      later(function(){ phase = 'open'; $('hint').textContent = 'Click to close'; }, 1700);
+      return;
+    }
+    if(phase === 'open' || e.target.id === 'ovx' || e.target.closest('#ovx') || phase === 'cover') closeCard();
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && ov.classList.contains('on')) closeCard(); });
+
+  count(); poll(); setInterval(poll, 2000);
+  window.__board = { get phase(){ return phase; } };
+})();
+</script>
+</body>
+</html>

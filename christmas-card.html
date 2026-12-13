@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Hartburn Christmas card</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<style>
+  :root{ --wall:#F4EFE4; --card:#FFFFFF; --edge:#E4DCCB; --ink:#1B2540; --muted:#4C5568; --sun:#F5B82E; --sun-soft:#FDEFC8; --navy:#015481; --good:#0E7D55; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--wall);color:var(--ink);font-family:Andika,system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+  svg.i{width:1em;height:1em;fill:currentColor;flex:none}
+  button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+  .app{position:fixed;inset:0;display:grid;grid-template-columns:auto minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  .bar{grid-column:1 / 4;display:flex;align-items:center;gap:10px;min-height:58px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;margin-right:12px}
+  .brand .dot{width:36px;height:36px;border-radius:10px;background:var(--navy);display:grid;place-items:center;font-size:22px;color:#fff}
+  .tabs{display:flex;gap:8px;margin-right:auto}
+  .tab{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;padding:8px 20px;border-radius:14px;background:var(--card);border:2px solid var(--edge);min-height:54px}
+  .tab b{width:30px;height:30px;border-radius:50%;background:var(--edge);display:grid;place-items:center;font-size:17px}
+  .tab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .tab.on b{background:#fff;color:var(--navy)}
+  .tab.ok b{background:var(--good);color:#fff}
+  .act{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;padding:8px 18px;border-radius:14px;background:var(--card);border:2px solid var(--edge);min-height:54px}
+  .act .i{font-size:26px}
+  .act.send{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+  .act:disabled{opacity:.45}
+  .tools{grid-column:1;grid-row:2 / 4;display:flex;flex-direction:column;gap:8px;overflow:auto}
+  .tool{width:96px;min-height:84px;border-radius:18px;background:var(--card);border:3px solid var(--edge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;font-size:15px;font-weight:700}
+  .tool .i{font-size:36px}
+  .tool.on{background:var(--sun-soft);border-color:var(--sun);box-shadow:inset 0 0 0 2px var(--sun)}
+  .tool.undo{margin-top:auto;border-style:dashed}
+  .tool:disabled{opacity:.35}
+  .board{grid-column:2;grid-row:2;position:relative;display:grid;place-items:center;min-width:0;min-height:0}
+  canvas#cv{display:block;background:#fff;border-radius:6px;box-shadow:0 0 0 2px var(--edge),0 18px 40px -24px rgba(27,37,64,.45);touch-action:none}
+  .pal{grid-column:2;grid-row:3;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .ctx{display:flex;align-items:center;justify-content:center;gap:12px;min-height:92px;width:100%}
+  .swrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .sw{width:56px;height:56px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--edge);padding:0}
+  .sw.on{box-shadow:0 0 0 4px var(--ink);transform:scale(1.08)}
+  .sw.white{border-color:#d9d4c8}
+  .spg{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:700;color:var(--muted)}
+  .spr{display:flex;align-items:center;gap:6px}
+  .spb{width:46px;height:46px;border-radius:12px;background:var(--card);border:3px solid var(--edge);font-size:24px;display:grid;place-items:center;padding:0}
+  .spb:disabled{opacity:.3}
+  .pips{display:flex;gap:4px;min-width:62px;justify-content:center}
+  .pips i{width:10px;height:10px;border-radius:50%;background:var(--edge)}
+  .pips i.on{background:var(--ink)}
+  #spprev{width:92px;height:92px;border-radius:14px;background:#fff;border:3px solid var(--edge)}
+  .stp{width:78px;min-height:84px;border-radius:14px;background:var(--card);border:3px solid var(--edge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:700;padding:4px}
+  .stp img{width:46px;height:46px}
+  .stp.on{background:var(--sun-soft);border-color:var(--sun)}
+  .stp.ctl{min-height:84px;width:80px}
+  .stp.ctl .i{font-size:28px}
+  .sep{width:3px;align-self:stretch;background:var(--edge);border-radius:2px}
+  .steps{grid-column:3;grid-row:2 / 4;background:var(--card);border:2px solid var(--edge);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+  .steps h2{margin:0;font-size:22px;font-weight:800}
+  .steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;font-size:17px;line-height:1.25;color:var(--muted);border:2px solid transparent}
+  .steps li b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--edge);display:grid;place-items:center;font-size:15px;color:var(--ink)}
+  .steps li.done{color:#7b8294}
+  .steps li.done b{background:var(--good);color:#fff}
+  .steps li.cur{background:var(--sun-soft);border-color:var(--sun);color:var(--ink);font-size:21px;font-weight:700}
+  .steps li.cur b{background:var(--sun)}
+  .next{margin-top:auto;font-size:21px;font-weight:700;padding:14px;border-radius:14px;background:var(--navy);color:#fff;border:0;display:flex;align-items:center;justify-content:center;gap:10px}
+  .next .i{font-size:24px}
+  .sheet{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(27,37,64,.55);padding:20px}
+  .sheet.on{display:flex}
+  .panel{width:min(1040px,100%);max-height:100%;overflow:auto;background:var(--card);border-radius:24px;padding:26px 30px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
+  .panel h2{margin:0 0 6px;font-size:32px;font-weight:800}
+  .panel p{margin:0 0 16px;font-size:20px;line-height:1.4;color:var(--muted)}
+  .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .btn{font-size:20px;font-weight:700;padding:14px 22px;border-radius:14px;background:var(--wall);border:2px solid var(--edge);display:inline-flex;align-items:center;gap:10px}
+  .btn.main{background:var(--navy);border-color:var(--navy);color:#fff}
+  .designs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:6px}
+  .dz{background:var(--wall);border:3px solid var(--edge);border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:22px;font-weight:700}
+  .dz canvas{width:100%;aspect-ratio:4/5;background:#fff;border-radius:10px;display:block}
+  .dz:active{border-color:var(--sun)}
+  .prev{display:flex;gap:20px;justify-content:center;align-items:flex-start}
+  .prev figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:18px;font-weight:700;color:var(--muted)}
+  .prev img{height:min(58vh,520px);width:auto;max-width:44vw;background:#fff;border-radius:8px;box-shadow:0 0 0 2px var(--edge),0 14px 30px -18px rgba(27,37,64,.5)}
+  .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.3s;background:var(--ink);color:#fff;font-size:20px;font-weight:700;padding:14px 22px;border-radius:14px;z-index:30;pointer-events:none}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="bar">
+    <div class="brand"><span class="dot" data-ph="paint-brush"></span><span>Christmas card</span></div>
+    <div class="tabs">
+      <button class="tab on" type="button" id="tabCover"><b>1</b>Front cover</button>
+      <button class="tab" type="button" id="tabInside"><b>2</b>Inside</button>
+    </div>
+    <button class="act" type="button" id="changeBtn"><span data-ph="flower"></span>Change design</button>
+    <button class="act send" type="button" id="sendBtn" disabled><span data-ph="paper-plane-right"></span><span id="sendLabel">Send to the board</span></button>
+  </div>
+  <div class="tools" id="tools"></div>
+  <div class="board" id="board"><canvas id="cv" width="800" height="1000"></canvas></div>
+  <div class="pal" id="pal">
+    <div class="ctx" id="ctx"></div>
+    <div class="swrow" id="swrow"></div>
+  </div>
+  <aside class="steps" id="steps"></aside>
+</div>
+
+<div class="sheet" id="designSheet"><div class="panel">
+  <h2>Pick a card to colour</h2>
+  <p>Choose one. You can paint the front cover, then write inside.</p>
+  <div class="designs" id="designs"></div>
+</div></div>
+
+<div class="sheet" id="changeSheet"><div class="panel" style="width:min(640px,100%)">
+  <h2>Change your design?</h2>
+  <p>Your front cover will go. Your inside page stays.</p>
+  <div class="row"><button class="btn main" type="button" id="changeYes">Pick another</button><button class="btn" type="button" id="changeNo">Keep mine</button></div>
+</div></div>
+
+<div class="sheet" id="sendSheet"><div class="panel">
+  <h2>Ready to send?</h2>
+  <p>This is what your teacher will see.</p>
+  <div class="prev"><figure><img id="pvCover" alt="Front cover"><span>Front cover</span></figure><figure><img id="pvInside" alt="Inside"><span>Inside</span></figure></div>
+  <div class="row"><button class="btn main" type="button" id="sendYes"><span data-ph="paper-plane-right"></span>Send my card</button><button class="btn" type="button" id="sendNo">Keep working</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var PH = {"arrow-counter-clockwise": "<path d=\"M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z\"/>", "arrow-right": "<path d=\"M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z\"/>", "check": "<path d=\"M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z\"/>", "eraser": "<path d=\"M225,80.4,183.6,39a24,24,0,0,0-33.94,0L31,157.66a24,24,0,0,0,0,33.94l30.06,30.06A8,8,0,0,0,66.74,224H216a8,8,0,0,0,0-16h-84.7L225,114.34A24,24,0,0,0,225,80.4ZM108.68,208H70.05L42.33,180.28a8,8,0,0,1,0-11.31L96,115.31,148.69,168Zm105-105L160,156.69,107.31,104,161,50.34a8,8,0,0,1,11.32,0l41.38,41.38a8,8,0,0,1,0,11.31Z\"/>", "flower": "<path d=\"M210.35,129.36c-.81-.47-1.7-.92-2.62-1.36.92-.44,1.81-.89,2.62-1.36a40,40,0,1,0-40-69.28c-.81.47-1.65,1-2.48,1.59.08-1,.13-2,.13-3a40,40,0,0,0-80,0c0,.94,0,1.94.13,3-.83-.57-1.67-1.12-2.48-1.59a40,40,0,1,0-40,69.28c.81.47,1.7.92,2.62,1.36-.92.44-1.81.89-2.62,1.36a40,40,0,1,0,40,69.28c.81-.47,1.65-1,2.48-1.59-.08,1-.13,2-.13,2.95a40,40,0,0,0,80,0c0-.94-.05-1.94-.13-2.95.83.57,1.67,1.12,2.48,1.59A39.79,39.79,0,0,0,190.29,204a40.43,40.43,0,0,0,10.42-1.38,40,40,0,0,0,9.64-73.28ZM104,128a24,24,0,1,1,24,24A24,24,0,0,1,104,128Zm74.35-56.79a24,24,0,1,1,24,41.57c-6.27,3.63-18.61,6.13-35.16,7.19A40,40,0,0,0,154.53,98.1C163.73,84.28,172.08,74.84,178.35,71.21ZM128,32a24,24,0,0,1,24,24c0,7.24-4,19.19-11.36,34.06a39.81,39.81,0,0,0-25.28,0C108,75.19,104,63.24,104,56A24,24,0,0,1,128,32ZM44.86,80a24,24,0,0,1,32.79-8.79c6.27,3.63,14.62,13.07,23.82,26.89A40,40,0,0,0,88.81,120c-16.55-1.06-28.89-3.56-35.16-7.18A24,24,0,0,1,44.86,80ZM77.65,184.79a24,24,0,1,1-24-41.57c6.27-3.63,18.61-6.13,35.16-7.19a40,40,0,0,0,12.66,21.87C92.27,171.72,83.92,181.16,77.65,184.79ZM128,224a24,24,0,0,1-24-24c0-7.24,4-19.19,11.36-34.06a39.81,39.81,0,0,0,25.28,0C148,180.81,152,192.76,152,200A24,24,0,0,1,128,224Zm83.14-48a24,24,0,0,1-32.79,8.79c-6.27-3.63-14.62-13.07-23.82-26.89A40,40,0,0,0,167.19,136c16.55,1.06,28.89,3.56,35.16,7.18A24,24,0,0,1,211.14,176Z\"/>", "minus": "<path d=\"M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z\"/>", "paint-brush": "<path d=\"M232,32a8,8,0,0,0-8-8c-44.08,0-89.31,49.71-114.43,82.63A60,60,0,0,0,32,164c0,30.88-19.54,44.73-20.47,45.37A8,8,0,0,0,16,224H92a60,60,0,0,0,57.37-77.57C182.3,121.31,232,76.08,232,32ZM92,208H34.63C41.38,198.41,48,183.92,48,164a44,44,0,1,1,44,44Zm32.42-94.45q5.14-6.66,10.09-12.55A76.23,76.23,0,0,1,155,121.49q-5.9,4.94-12.55,10.09A60.54,60.54,0,0,0,124.42,113.55Zm42.7-2.68a92.57,92.57,0,0,0-22-22c31.78-34.53,55.75-45,69.9-47.91C212.17,55.12,201.65,79.09,167.12,110.87Z\"/>", "paint-bucket": "<path d=\"M234.53,139.07a8,8,0,0,0,3.13-13.24L122.17,10.34a8,8,0,0,0-11.31,0L70.25,51,45.65,26.34A8,8,0,0,0,34.34,37.66l24.6,24.6L15,106.17a24,24,0,0,0,0,33.94L99.89,225a24,24,0,0,0,33.94,0l78.49-78.49Zm-32.19-5.24-79.83,79.83a8,8,0,0,1-11.31,0L26.34,128.8a8,8,0,0,1,0-11.31L70.25,73.57l29.12,29.12a28,28,0,1,0,11.31-11.32L81.57,62.26l35-34.95L217.19,128l-11.72,3.9A8.09,8.09,0,0,0,202.34,133.83Zm-86.83-26.31,0,0a13.26,13.26,0,1,1-.05.06S115.51,107.53,115.51,107.52Zm123.15,56a8,8,0,0,0-13.32,0C223.57,166.23,208,190.09,208,208a24,24,0,0,0,48,0C256,190.09,240.43,166.23,238.66,163.56ZM232,216a8,8,0,0,1-8-8c0-6.8,4-16.32,8-24.08,4,7.76,8,17.34,8,24.08A8,8,0,0,1,232,216Z\"/>", "paper-plane-right": "<path d=\"M231.87,114l-168-95.89A16,16,0,0,0,40.92,37.34L71.55,128,40.92,218.67A16,16,0,0,0,56,240a16.15,16.15,0,0,0,7.93-2.1l167.92-96.05a16,16,0,0,0,.05-27.89ZM56,224a.56.56,0,0,0,0-.12L85.74,136H144a8,8,0,0,0,0-16H85.74L56.06,32.16A.46.46,0,0,0,56,32l168,95.83Z\"/>", "pencil-simple": "<path d=\"M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z\"/>", "plus": "<path d=\"M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z\"/>", "spray-bottle": "<path d=\"M200,80a8,8,0,0,0,8-8,56.06,56.06,0,0,0-56-56H80A16,16,0,0,0,64,32V80a24,24,0,0,1-24,24,8,8,0,0,0,0,16A40,40,0,0,0,80,80h32v24.62a23.87,23.87,0,0,1-9,18.74L87,136.15a39.79,39.79,0,0,0-15,31.23V224a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V211.47A270.88,270.88,0,0,0,174,80ZM80,32h72a40.08,40.08,0,0,1,39.2,32H80ZM192,211.47V224H88V167.38a23.87,23.87,0,0,1,9-18.74l16-12.79a39.79,39.79,0,0,0,15-31.23V80h27.52A254.86,254.86,0,0,1,192,211.47Z\"/>", "x": "<path d=\"M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z\"/>"};
+  function ph(n){ return '<svg class="i" viewBox="0 0 256 256" aria-hidden="true">' + (PH[n] || '') + '</svg>'; }
+  function $(id){ return document.getElementById(id); }
+  [].forEach.call(document.querySelectorAll('[data-ph]'), function(e){ e.insertAdjacentHTML('afterbegin', ph(e.getAttribute('data-ph'))); });
+
+  var COLOURS = { black:'#1B1B1F', red:'#E23B2E', orange:'#F28A1E', yellow:'#F7D024', green:'#2E9E4F', blue:'#2F6BE0', purple:'#7B4BC9', brown:'#8A5A2B', pink:'#EE6FA6', skyblue:'#8FCBF5', white:'#FFFFFF' };
+  var ORDER = ['black','red','orange','yellow','green','blue','skyblue','purple','brown','pink','white'];
+  var W = 800, H = 1000, cv = $('cv'), cx = cv.getContext('2d', { willReadFrequently:true });
+  function blank(){ cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H); }
+  blank();
+  var board = $('board');
+  function fit(){ var r = board.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H); cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px'; }
+  window.addEventListener('resize', fit); window.addEventListener('orientationchange', function(){ setTimeout(fit, 200); });
+
+  /* ---------- the four front covers ---------- */
+  var INK = '#1B1B1F';
+  function shape(g, fn, lw){ g.beginPath(); fn(g); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.lineWidth = lw || 7; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); }
+  function poly(g, pts, lw){ shape(g, function(g){ g.moveTo(pts[0][0], pts[0][1]); for(var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); }, lw); }
+  function circ(g, x, y, r, lw){ shape(g, function(g){ g.arc(x, y, r, 0, Math.PI * 2); }, lw); }
+  function ell(g, x, y, rx, ry, rot, lw){ shape(g, function(g){ g.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); }, lw); }
+  function rect(g, x, y, w, h, lw){ poly(g, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], lw); }
+  function star(g, x, y, R, r){ var p = []; for(var i = 0; i < 10; i++){ var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; p.push([x + rr * Math.cos(a), y + rr * Math.sin(a)]); } poly(g, p); }
+  function banner(g){ shape(g, function(g){ var x = 70, y = 24, w = 660, h = 96, r = 28; g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); }, 7); }
+  function hills(g, top){ shape(g, function(g){ g.moveTo(-10, top + 20); g.bezierCurveTo(180, top - 50, 340, top + 60, 520, top - 10); g.bezierCurveTo(640, top - 55, 720, top + 10, 810, top - 20); g.lineTo(810, H + 10); g.lineTo(-10, H + 10); }, 7); }
+  var LEAF = [[50,6],[57,18],[69,19],[63,31],[74,40],[61,46],[65,60],[54,58],[50,72],[46,58],[35,60],[39,46],[26,40],[37,31],[31,19],[43,18]];
+  function leaf(g, x, y, rot){ g.save(); g.translate(x, y); g.rotate(rot); g.scale(1.9, 1.9); g.translate(-50, -72); poly(g, LEAF, 3.4); g.restore(); }
+
+  var DESIGNS = {
+    tree:{ name:'Christmas tree', draw:function(g){
+      hills(g, 800); banner(g);
+      rect(g, 360, 740, 80, 110);
+      poly(g, [[400, 470], [160, 770], [640, 770]]); poly(g, [[400, 360], [205, 610], [595, 610]]); poly(g, [[400, 250], [250, 470], [550, 470]]);
+      star(g, 400, 232, 52, 24);
+      circ(g, 360, 425, 26); circ(g, 440, 520, 26); circ(g, 330, 565, 26); circ(g, 480, 600, 24); circ(g, 300, 700, 28); circ(g, 500, 705, 28); circ(g, 400, 690, 24);
+      rect(g, 150, 860, 120, 100); rect(g, 195, 860, 30, 100); rect(g, 520, 880, 140, 80); rect(g, 578, 880, 30, 80);
+    }, steps:[
+      { t:'Fill the sky', tool:'fill', col:'blue' }, { t:'Fill the ground', tool:'fill', col:'white' },
+      { t:'Fill the three parts of the tree', tool:'fill', col:'green' }, { t:'Fill the trunk and the star', tool:'fill', col:'brown' },
+      { t:'Fill the baubles in different colours', tool:'fill', col:'red' }, { t:'Colour the presents', tool:'fill', col:'purple' },
+      { t:'Spray snow in the sky', tool:'spray', col:'white' }, { t:'Write Merry Christmas in the banner', tool:'pencil', col:'black' },
+      { t:'Add stamps', tool:'stamp', col:'yellow' } ] },
+    snowman:{ name:'Snowman', draw:function(g){
+      hills(g, 790); banner(g);
+      poly(g, [[300, 540], [160, 450], [150, 470], [300, 580]], 6); poly(g, [[500, 540], [640, 450], [650, 470], [500, 580]], 6);
+      circ(g, 400, 770, 175); circ(g, 400, 545, 128); circ(g, 400, 350, 92);
+      rect(g, 335, 135, 130, 105); rect(g, 300, 235, 200, 30); rect(g, 335, 205, 130, 30);
+      rect(g, 315, 420, 170, 48); rect(g, 440, 455, 50, 120);
+      circ(g, 368, 335, 11, 6); circ(g, 432, 335, 11, 6); poly(g, [[400, 358], [480, 378], [400, 392]], 6);
+      circ(g, 400, 520, 15, 6); circ(g, 400, 580, 15, 6); circ(g, 400, 690, 17, 6); circ(g, 400, 760, 17, 6);
+    }, steps:[
+      { t:'Fill the sky', tool:'fill', col:'blue' }, { t:'Fill the snowy hill', tool:'fill', col:'skyblue' },
+      { t:'Fill the hat', tool:'fill', col:'black' }, { t:'Fill the scarf and the hat band', tool:'fill', col:'red' },
+      { t:'Fill the nose, then the eyes and buttons', tool:'fill', col:'orange' }, { t:'Fill the arms', tool:'fill', col:'brown' },
+      { t:'Spray snow in the sky', tool:'spray', col:'white' }, { t:'Write Merry Christmas in the banner', tool:'pencil', col:'black' },
+      { t:'Add stamps', tool:'stamp', col:'white' } ] },
+    robin:{ name:'Robin', draw:function(g){
+      banner(g);
+      poly(g, [[-10, 720], [810, 650], [810, 720], [-10, 790]]);
+      poly(g, [[300, 620], [150, 690], [190, 735], [350, 690]]);
+      ell(g, 400, 500, 190, 210, 0); circ(g, 440, 300, 108);
+      ell(g, 440, 565, 125, 125, 0, 6);
+      ell(g, 340, 520, 90, 150, -0.35, 6);
+      poly(g, [[540, 295], [625, 325], [540, 350]], 6); circ(g, 490, 280, 16, 6);
+      leaf(g, 190, 960, -0.9); leaf(g, 190, 960, 0.9); leaf(g, 610, 960, -0.9); leaf(g, 610, 960, 0.9);
+      circ(g, 175, 945, 18, 6); circ(g, 215, 945, 18, 6); circ(g, 395, 940, 18, 6); circ(g, 595, 945, 18, 6); circ(g, 630, 945, 18, 6);
+    }, steps:[
+      { t:'Fill the sky', tool:'fill', col:'blue' }, { t:'Fill the branch', tool:'fill', col:'brown' },
+      { t:'Fill the robin’s body and head', tool:'fill', col:'brown' }, { t:'Fill the red chest', tool:'fill', col:'red' },
+      { t:'Fill the wing and the tail', tool:'fill', col:'orange' }, { t:'Fill the beak and the eye', tool:'fill', col:'yellow' },
+      { t:'Fill the holly leaves, then the berries', tool:'fill', col:'green' }, { t:'Spray snow in the sky', tool:'spray', col:'white' },
+      { t:'Write Merry Christmas in the banner', tool:'pencil', col:'black' }, { t:'Add stamps', tool:'stamp', col:'white' } ] },
+    present:{ name:'Present', draw:function(g){
+      rect(g, -10, 810, 820, 200); banner(g);
+      rect(g, 200, 520, 400, 300); rect(g, 200, 640, 400, 56); rect(g, 370, 520, 60, 300);
+      rect(g, 180, 450, 440, 90); rect(g, 370, 450, 60, 90);
+      ell(g, 320, 405, 88, 44, -0.45); ell(g, 480, 405, 88, 44, 0.45); circ(g, 400, 432, 34);
+      star(g, 100, 380, 50, 22); star(g, 700, 330, 46, 20); star(g, 140, 610, 40, 18); star(g, 680, 640, 40, 18); star(g, 400, 300, 36, 16);
+    }, steps:[
+      { t:'Fill the wall', tool:'fill', col:'skyblue' }, { t:'Fill the floor', tool:'fill', col:'brown' },
+      { t:'Fill the box', tool:'fill', col:'red' }, { t:'Fill the lid', tool:'fill', col:'red' },
+      { t:'Fill the ribbon', tool:'fill', col:'yellow' }, { t:'Fill the bow', tool:'fill', col:'yellow' },
+      { t:'Fill the stars', tool:'fill', col:'orange' }, { t:'Spray some sparkle', tool:'spray', col:'white' },
+      { t:'Write Merry Christmas in the banner', tool:'pencil', col:'black' }, { t:'Add stamps', tool:'stamp', col:'white' } ] }
+  };
+  var INSIDE_STEPS = [
+    { t:'Write who it is for', tool:'pencil', col:'black' }, { t:'Write your Christmas message', tool:'pencil', col:'black' },
+    { t:'Write who it is from', tool:'pencil', col:'black' }, { t:'Draw a picture in the corner', tool:'brush', col:'red' } ];
+
+  /* ---------- stamps (single colour cut-outs) ---------- */
+  var STAMPS = [
+    ['tree', 'Tree', '<polygon points="50,6 78,40 64,40 88,70 60,70 60,92 40,92 40,70 12,70 36,40 22,40"/>'],
+    ['bauble', 'Bauble', '<rect x="42" y="6" width="16" height="14" rx="3"/><circle cx="50" cy="60" r="34"/>'],
+    ['star', 'Star', '<polygon points="50,4 62,36 96,38 69,59 79,92 50,73 21,92 31,59 4,38 38,36"/>'],
+    ['flake', 'Snowflake', '<g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M50 8V92M14 29L86 71M14 71L86 29"/><path d="M40 14L50 24L60 14M40 86L50 76L60 86"/></g>'],
+    ['gift', 'Present', '<rect x="14" y="46" width="72" height="46"/><rect x="8" y="32" width="84" height="18" rx="2"/><path d="M50 32C30 4 12 18 30 32ZM50 32C70 4 88 18 70 32Z"/>'],
+    ['holly', 'Holly', '<g transform="rotate(-40 50 70)"><polygon points="50,6 57,18 69,19 63,31 74,40 61,46 65,60 54,58 50,72 46,58 35,60 39,46 26,40 37,31 31,19 43,18"/></g><g transform="rotate(40 50 70)"><polygon points="50,6 57,18 69,19 63,31 74,40 61,46 65,60 54,58 50,72 46,58 35,60 39,46 26,40 37,31 31,19 43,18"/></g><circle cx="42" cy="86" r="8"/><circle cx="58" cy="86" r="8"/><circle cx="50" cy="76" r="8"/>'],
+    ['man', 'Snowman', '<circle cx="50" cy="74" r="24"/><circle cx="50" cy="42" r="17"/><rect x="38" y="12" width="24" height="12"/><rect x="32" y="22" width="36" height="6"/>']
+  ];
+  var stampKey = 'tree', stampSizeIx = 1, STAMP_PX = [90, 140, 200];
+  function svgURL(inner, col){ return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400" style="color:' + col + ';fill:' + col + '">' + inner + '</svg>'); }
+  function stampAt(p){
+    var s = STAMPS.filter(function(x){ return x[0] === stampKey; })[0], px = STAMP_PX[stampSizeIx], img = new Image();
+    img.onload = function(){ cx.drawImage(img, p[0] - px / 2, p[1] - px / 2, px, px); };
+    img.src = svgURL(s[2], colour);
+  }
+
+  /* ---------- state ---------- */
+  var cur = 'cover', design = null, tool = 'fill', colour = COLOURS.blue, curSw = 'blue';
+  var P = { cover:{ img:null, hist:[], acts:0, step:0 }, inside:{ img:null, hist:[], acts:0, step:0 } };
+  var LIMIT = 14;
+  var PAGE_TOOLS = { cover:['fill','pencil','brush','spray','stamp','rubber'], inside:['pencil','pen','brush','rubber'] };
+  var TOOLS = { pencil:{ l:'Pencil', i:'pencil-simple', w:5 }, pen:{ l:'Pen', i:'pencil-simple', w:10 }, brush:{ l:'Brush', i:'paint-brush', w:24 }, spray:{ l:'Spray', i:'spray-bottle' }, fill:{ l:'Fill', i:'paint-bucket' }, stamp:{ l:'Stamps', i:'flower' }, rubber:{ l:'Rubber', i:'eraser', w:46 } };
+  function pg(){ return P[cur]; }
+  function snap(){ var s = pg(); s.hist.push(cx.getImageData(0, 0, W, H)); if(s.hist.length > LIMIT) s.hist.shift(); $('undo').disabled = false; }
+  function undo(){ var s = pg(); if(!s.hist.length) return; cx.putImageData(s.hist.pop(), 0, 0); s.acts = Math.max(0, s.acts - 1); $('undo').disabled = !s.hist.length; ready(); }
+  function acted(){ pg().acts++; ready(); }
+
+  /* ---------- spray ---------- */
+  var SPRAY = { size:2, dens:2 }, SPR_R = [18, 30, 42, 58, 78], SPR_N = [6, 13, 22, 36, 56];
+  function sprayAt(p, c, g){
+    g = g || cx; g.fillStyle = c;
+    var R = SPR_R[SPRAY.size], N = SPR_N[SPRAY.dens];
+    for(var i = 0; i < N; i++){ var r = R * Math.sqrt(Math.random()), t = Math.random() * Math.PI * 2; g.fillRect(Math.round(p[0] + r * Math.cos(t)), Math.round(p[1] + r * Math.sin(t)), 4, 4); }
+  }
+  function sprayPreview(){
+    var c = $('spprev'); if(!c) return;
+    var g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+    g.fillStyle = colour === '#FFFFFF' ? '#3b5b80' : '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.save(); g.translate(c.width / 2 - 400, c.height / 2 - 500);
+    for(var i = 0; i < 10; i++) sprayAt([400, 500], colour, g);
+    g.restore();
+    [].forEach.call(document.querySelectorAll('[data-pips]'), function(el){ var v = SPRAY[el.getAttribute('data-pips')]; el.innerHTML = [0,1,2,3,4].map(function(n){ return '<i' + (n <= v ? ' class="on"' : '') + '></i>'; }).join(''); });
+    [].forEach.call(document.querySelectorAll('[data-sp]'), function(b){ var a = b.getAttribute('data-sp'), key = a.slice(0, -1), up = a.slice(-1) === '+'; b.disabled = up ? SPRAY[key] >= 4 : SPRAY[key] <= 0; });
+  }
+
+  /* ---------- fill ---------- */
+  function hexRGB(h){ var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function floodFill(x0, y0, hex){
+    x0 = Math.floor(x0); y0 = Math.floor(y0);
+    if(x0 < 0 || y0 < 0 || x0 >= W || y0 >= H) return false;
+    var img = cx.getImageData(0, 0, W, H), d = img.data, rgb = hexRGB(hex);
+    var i0 = (y0 * W + x0) * 4, tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2];
+    if(Math.abs(tr - rgb[0]) + Math.abs(tg - rgb[1]) + Math.abs(tb - rgb[2]) < 6) return false;
+    if(tr < 60 && tg < 60 && tb < 60) return false;   // the black outline stays
+    var TOL = 110, seen = new Uint8Array(W * H), stack = [x0, y0];
+    function match(p){ var k = p * 4; return !seen[p] && Math.abs(d[k] - tr) + Math.abs(d[k + 1] - tg) + Math.abs(d[k + 2] - tb) <= TOL; }
+    while(stack.length){
+      var y = stack.pop(), x = stack.pop(), p = y * W + x;
+      while(x > 0 && match(p - 1)){ x--; p--; }
+      var up = false, dn = false;
+      while(x < W && match(p)){
+        seen[p] = 1; var k = p * 4; d[k] = rgb[0]; d[k + 1] = rgb[1]; d[k + 2] = rgb[2]; d[k + 3] = 255;
+        if(y > 0){ if(match(p - W)){ if(!up){ stack.push(x, y - 1); up = true; } } else up = false; }
+        if(y < H - 1){ if(match(p + W)){ if(!dn){ stack.push(x, y + 1); dn = true; } } else dn = false; }
+        x++; p++;
+      }
+    }
+    cx.putImageData(img, 0, 0); return true;
+  }
+
+  /* ---------- drawing ---------- */
+  function pos(e){ var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+  function line(a, b, w, c){ cx.strokeStyle = c; cx.lineWidth = w; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); }
+  var painter = null, sprayTimer = null;
+  cv.addEventListener('pointerdown', function(e){
+    if(painter || (cur === 'cover' && !design)) return;
+    e.preventDefault();
+    var p = pos(e); painter = { id:e.pointerId, last:p };
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+    snap();
+    if(tool === 'fill'){ if(floodFill(p[0], p[1], colour)) acted(); else { pg().hist.pop(); $('undo').disabled = !pg().hist.length; } painter = null; return; }
+    if(tool === 'stamp'){ stampAt(p); acted(); painter = null; return; }
+    if(tool === 'spray'){ sprayAt(p, colour); sprayTimer = setInterval(function(){ if(painter) sprayAt(painter.last, colour); }, 30); return; }
+    var w = TOOLS[tool].w, c = tool === 'rubber' ? '#ffffff' : colour;
+    cx.fillStyle = c; cx.beginPath(); cx.arc(p[0], p[1], w / 2, 0, Math.PI * 2); cx.fill();
+  });
+  cv.addEventListener('pointermove', function(e){
+    if(!painter || e.pointerId !== painter.id) return;
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if(!evs.length) evs = [e];
+    evs.forEach(function(ev){
+      var p = pos(ev);
+      if(tool === 'spray'){ painter.last = p; return; }
+      var w = TOOLS[tool].w, c = tool === 'rubber' ? '#ffffff' : colour;
+      line(painter.last, p, w, c); painter.last = p;
+    });
+  });
+  function endStroke(e){ if(!painter || e.pointerId !== painter.id) return; clearInterval(sprayTimer); sprayTimer = null; painter = null; acted(); }
+  cv.addEventListener('pointerup', endStroke); cv.addEventListener('pointercancel', endStroke);
+
+  /* ---------- toolbar, palette, stamp tray, steps ---------- */
+  function buildTools(){
+    $('tools').innerHTML = PAGE_TOOLS[cur].map(function(t){ return '<button class="tool" type="button" data-t="' + t + '">' + ph(TOOLS[t].i) + TOOLS[t].l + '</button>'; }).join('') + '<button class="tool undo" type="button" id="undo">' + ph('arrow-counter-clockwise') + 'Undo</button>';
+    [].forEach.call($('tools').querySelectorAll('[data-t]'), function(b){ b.addEventListener('click', function(){ setTool(b.getAttribute('data-t')); }); });
+    $('undo').addEventListener('click', undo); $('undo').disabled = !pg().hist.length;
+  }
+  function buildSwatches(){
+    $('swrow').innerHTML = ORDER.map(function(c){ return '<button class="sw' + (c === 'white' ? ' white' : '') + '" type="button" aria-label="' + c + '" data-c="' + c + '" style="background:' + COLOURS[c] + '"></button>'; }).join('');
+    [].forEach.call($('swrow').querySelectorAll('.sw'), function(b){ b.addEventListener('click', function(){ setColour(b.getAttribute('data-c')); }); });
+  }
+  function setColour(c){ curSw = c; colour = COLOURS[c]; [].forEach.call($('swrow').querySelectorAll('.sw'), function(b){ b.classList.toggle('on', b.getAttribute('data-c') === c); }); if(tool === 'spray') sprayPreview(); if(tool === 'stamp') buildCtx(); }
+  function setTool(t){
+    if(PAGE_TOOLS[cur].indexOf(t) < 0) t = PAGE_TOOLS[cur][0];
+    tool = t; [].forEach.call($('tools').querySelectorAll('[data-t]'), function(b){ b.classList.toggle('on', b.getAttribute('data-t') === t); });
+    buildCtx();
+  }
+  function buildCtx(){
+    var el = $('ctx');
+    if(tool === 'spray'){
+      var grp = function(label, key){ return '<div class="spg">' + label + '<div class="spr"><button class="spb" type="button" aria-label="' + label + ' less" data-sp="' + key + '-">' + ph('minus') + '</button><div class="pips" data-pips="' + key + '"></div><button class="spb" type="button" aria-label="' + label + ' more" data-sp="' + key + '+">' + ph('plus') + '</button></div></div>'; };
+      el.innerHTML = '<canvas id="spprev" width="92" height="92"></canvas>' + grp('Spray size', 'size') + grp('Dots', 'dens');
+      [].forEach.call(el.querySelectorAll('[data-sp]'), function(b){ b.addEventListener('click', function(){ var a = b.getAttribute('data-sp'), key = a.slice(0, -1); SPRAY[key] = Math.max(0, Math.min(4, SPRAY[key] + (a.slice(-1) === '+' ? 1 : -1))); sprayPreview(); }); });
+      sprayPreview();
+    } else if(tool === 'stamp'){
+      el.innerHTML = STAMPS.map(function(s){ return '<button class="stp' + (s[0] === stampKey ? ' on' : '') + '" type="button" data-s="' + s[0] + '"><img alt="" src="' + svgURL(s[2], colour === '#FFFFFF' ? '#9aa6bd' : colour) + '">' + s[1] + '</button>'; }).join('') + '<span class="sep"></span><button class="stp ctl" type="button" data-k="-">' + ph('minus') + 'Smaller</button><button class="stp ctl" type="button" data-k="+">' + ph('plus') + 'Bigger</button>';
+      [].forEach.call(el.querySelectorAll('[data-s]'), function(b){ b.addEventListener('click', function(){ stampKey = b.getAttribute('data-s'); buildCtx(); }); });
+      [].forEach.call(el.querySelectorAll('[data-k]'), function(b){ b.addEventListener('click', function(){ stampSizeIx = Math.max(0, Math.min(2, stampSizeIx + (b.getAttribute('data-k') === '+' ? 1 : -1))); toast(['Small', 'Medium', 'Big'][stampSizeIx] + ' stamps'); }); });
+    } else {
+      el.innerHTML = '';
+    }
+  }
+  function stepsList(){ return cur === 'cover' ? (design ? DESIGNS[design].steps : []) : INSIDE_STEPS; }
+  function buildSteps(){
+    var L = stepsList(), s = pg(), el = $('steps');
+    if(!L.length){ el.innerHTML = '<h2>Steps</h2>'; return; }
+    var last = s.step >= L.length - 1;
+    el.innerHTML = '<h2>' + (cur === 'cover' ? 'Colour your card' : 'Write inside') + '</h2><ol>' + L.map(function(x, i){ return '<li class="' + (i < s.step ? 'done' : i === s.step ? 'cur' : '') + '" data-i="' + i + '"><b>' + (i < s.step ? ph('check') : (i + 1)) + '</b><span>' + x.t + '</span></li>'; }).join('') + '</ol>' +
+      '<button class="next" type="button" id="nextBtn">' + (last ? (cur === 'cover' ? 'Now write inside' : 'All done') : 'Next step') + ph('arrow-right') + '</button>';
+    [].forEach.call(el.querySelectorAll('li'), function(li){ li.addEventListener('click', function(){ goStep(+li.getAttribute('data-i')); }); });
+    $('nextBtn').addEventListener('click', function(){
+      if(last){ if(cur === 'cover') switchTo('inside'); else ready(true); return; }
+      goStep(s.step + 1);
+    });
+    var c = el.querySelector('li.cur'); if(c && c.scrollIntoView) c.scrollIntoView({ block:'nearest' });
+  }
+  function goStep(i){
+    var L = stepsList(); pg().step = Math.max(0, Math.min(L.length - 1, i));
+    var st = L[pg().step]; if(st){ setTool(st.tool); if(st.col) setColour(st.col); }
+    buildSteps();
+  }
+
+  /* ---------- pages ---------- */
+  function switchTo(name){
+    if(name === cur) return;
+    if(name === 'cover' && !design){ return; }
+    if(cur === 'cover' && !design){ return; }
+    P[cur].img = cx.getImageData(0, 0, W, H);
+    cur = name;
+    if(P[cur].img) cx.putImageData(P[cur].img, 0, 0); else blank();
+    $('tabCover').classList.toggle('on', cur === 'cover'); $('tabInside').classList.toggle('on', cur === 'inside');
+    $('changeBtn').hidden = cur !== 'cover';
+    buildTools(); goStep(P[cur].step); ready();
+  }
+  function ready(show){
+    var cOk = P.cover.acts >= 4, iOk = P.inside.acts >= 1;
+    $('tabCover').classList.toggle('ok', cOk && cur !== 'cover'); $('tabInside').classList.toggle('ok', iOk && cur !== 'inside');
+    var cooling = waitLeft() > 0;
+    $('sendBtn').disabled = !(cOk && iOk && active) || cooling;
+    if(show === true){
+      if(!cOk){ toast('Colour your front cover first'); return; }
+      if(!iOk){ toast('Write inside your card first'); return; }
+      openSend();
+    }
+  }
+  $('tabCover').addEventListener('click', function(){ switchTo('cover'); });
+  $('tabInside').addEventListener('click', function(){ if(design) switchTo('inside'); else toast('Pick a card first'); });
+
+  /* ---------- design chooser ---------- */
+  function buildChooser(){
+    $('designs').innerHTML = Object.keys(DESIGNS).map(function(k){ return '<button class="dz" type="button" data-d="' + k + '"><canvas width="240" height="300"></canvas>' + DESIGNS[k].name + '</button>'; }).join('');
+    [].forEach.call($('designs').querySelectorAll('.dz'), function(b){
+      var k = b.getAttribute('data-d'), c = b.querySelector('canvas'), g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, 240, 300); g.save(); g.scale(0.3, 0.3); DESIGNS[k].draw(g); g.restore();
+      b.addEventListener('click', function(){ startDesign(k); $('designSheet').classList.remove('on'); });
+    });
+  }
+  function startDesign(k){
+    design = k; var wasInside = cur === 'inside';
+    if(wasInside){ P.inside.img = cx.getImageData(0, 0, W, H); cur = 'cover'; $('tabCover').classList.add('on'); $('tabInside').classList.remove('on'); $('changeBtn').hidden = false; }
+    blank(); DESIGNS[k].draw(cx);
+    P.cover = { img:null, hist:[], acts:0, step:0 };
+    buildTools(); goStep(0); ready();
+  }
+  $('changeBtn').addEventListener('click', function(){ if(!design || P.cover.acts === 0){ $('designSheet').classList.add('on'); return; } $('changeSheet').classList.add('on'); });
+  $('changeYes').addEventListener('click', function(){ $('changeSheet').classList.remove('on'); $('designSheet').classList.add('on'); });
+  $('changeNo').addEventListener('click', function(){ $('changeSheet').classList.remove('on'); });
+
+  /* ---------- send ---------- */
+  function exportPage(name){
+    var src = name === cur ? null : P[name].img, c = document.createElement('canvas'); c.width = 480; c.height = 600;
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 600);
+    if(src){ var t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').putImageData(src, 0, 0); g.drawImage(t, 0, 0, 480, 600); } else g.drawImage(cv, 0, 0, 480, 600);
+    return c.toDataURL('image/jpeg', name === 'cover' ? 0.8 : 0.85);
+  }
+  var covU, insU;
+  function openSend(){ covU = exportPage('cover'); insU = exportPage('inside'); $('pvCover').src = covU; $('pvInside').src = insU; $('sendSheet').classList.add('on'); }
+  $('sendBtn').addEventListener('click', function(){ ready(true); });
+  $('sendNo').addEventListener('click', function(){ $('sendSheet').classList.remove('on'); });
+
+  var toastTimer;
+  function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2400); }
+
+  /* ---------- the class board ---------- */
+  var CODE = 'H276J', TOKEN = 'hb-y12-paint-board-7c41e9b2', ENDED = '__ended__', q = new URLSearchParams(location.search);
+  var ROOM = (q.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '') || CODE;
+  var SB_URL = 'https://jpbehlvbrbalrrvmxsnn.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwYmVobHZicmJhbHJydm14c25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODUxNjAsImV4cCI6MjA5NzA2MTE2MH0.g5feQT5m9sQcKMK_R98nHxIpwMc5w27PdvCkx8PzvMg';
+  function rpc(name, args){
+    var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function(){ ctl.abort(); }, 8000) : 0;
+    return fetch(SB_URL + '/rest/v1/rpc/' + name, { method:'POST', cache:'no-store', signal:ctl ? ctl.signal : undefined, headers:{ 'Content-Type':'application/json', apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY }, body:JSON.stringify(args) })
+      .then(function(r){ clearTimeout(t); if(!r.ok) throw new Error(r.status); return r.json(); }, function(e){ clearTimeout(t); throw e; });
+  }
+  var pid; try{ pid = sessionStorage.getItem('hbcard:pid'); if(!pid){ pid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); sessionStorage.setItem('hbcard:pid', pid); } }catch(e){ pid = 'p' + Math.random().toString(36).slice(2, 10); }
+  var active = false, round = 0, busy = false, COOLDOWN = 30, lastSent = 0, cdTimer = 0;
+  function waitLeft(){ return lastSent ? Math.max(0, Math.ceil((lastSent + COOLDOWN * 1000 - Date.now()) / 1000)) : 0; }
+  function showSend(){
+    var left = waitLeft();
+    $('sendLabel').textContent = left > 0 ? 'Send again in ' + left + 's' : (lastSent ? 'Send again' : 'Send to the board');
+    if(left > 0 && !cdTimer) cdTimer = setInterval(function(){ showSend(); }, 1000);
+    if(left <= 0 && cdTimer){ clearInterval(cdTimer); cdTimer = 0; }
+    ready();
+  }
+  function poll(){
+    if(busy || document.hidden) return; busy = true;
+    rpc('live_get_room?select=question,round&limit=1', { p_code:ROOM }).then(function(rows){
+      var r = rows && rows[0];
+      if(!r || r.question === ENDED){
+        active = false;
+        if(ROOM === CODE) return rpc('live_set_question', { p_code:CODE, p_token:TOKEN, p_question:'card|Design a Christmas card' }).then(function(){ busy = false; poll(); });
+        return;
+      }
+      if(!active){ active = true; rpc('live_mark_joined', { p_code:ROOM, p_pupil_id:pid }).catch(function(){}); }
+      round = r.round;
+    }).catch(function(){ active = false; }).then(function(){ busy = false; showSend(); });
+  }
+  setInterval(poll, 3000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) poll(); });
+  $('sendYes').addEventListener('click', function(){
+    if(!active){ toast('The board isn’t ready yet'); return; }
+    $('sendYes').disabled = true;
+    rpc('live_submit_answer', { p_code:ROOM, p_kind:'drawing', p_content:'card1|' + pid + '|' + covU + '|' + insU })
+      .then(function(id){
+        if(id){ lastSent = Date.now(); $('sendSheet').classList.remove('on'); toast('Sent to the board'); } else toast('That task has finished');
+      }).catch(function(){ toast('Didn’t send. Try again.'); })
+      .then(function(){ $('sendYes').disabled = false; showSend(); });
+  });
+
+  /* ---------- go ---------- */
+  buildTools(); buildSwatches(); buildChooser(); fit(); requestAnimationFrame(fit);
+  setColour('blue'); setTool('fill'); buildSteps(); $('designSheet').classList.add('on');
+  poll();
+  window.__card = { P:P, get cur(){ return cur; } };
+})();
+</script>
+</body>
+</html>
