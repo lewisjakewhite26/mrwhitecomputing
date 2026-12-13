@@ -85,7 +85,11 @@
   .centre::-webkit-scrollbar{display:none}
   #cwrap{margin:auto;flex:none;position:relative;box-shadow:0 0 0 3px var(--edge),0 24px 50px -30px rgba(27,37,64,.55);background:#fff;touch-action:none}
   #cwrap canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-  #guide{pointer-events:none}
+  #guide,#bk{pointer-events:none}
+  #layers{display:none;flex-direction:column;gap:8px}
+  #ed.free #layers{display:flex}
+  #layers .tool{min-height:62px}
+  #bring{display:none}
   #ink{touch-action:none;cursor:crosshair}
   .st{position:absolute;left:18px;bottom:10px;font-size:16px;font-weight:600;color:var(--bad)}
   .st:empty{display:none}
@@ -204,6 +208,7 @@
 <div id="ed" hidden>
   <div class="rail">
     <button class="tool" id="home" type="button"><span data-ph="arrow-left"></span>Menu</button>
+    <div id="layers"><button class="tool" data-ly="back" type="button"><span data-ph="image"></span>Stays</button><button class="tool on" data-ly="move" type="button"><span data-ph="moving"></span>Moves</button></div>
     <div class="tools" id="tools"></div>
     <button class="tool on" id="ghost" type="button"><span data-ph="eye"></span><span id="ghostlab">Grey on</span></button>
   </div>
@@ -211,6 +216,7 @@
     <span class="st" id="st"></span>
     <div id="cwrap">
       <canvas id="bg" width="960" height="600"></canvas>
+      <canvas id="bk" width="960" height="600"></canvas>
       <canvas id="onion" width="960" height="600"></canvas>
       <canvas id="ink" width="960" height="600"></canvas>
       <canvas id="guide" width="960" height="600"></canvas>
@@ -221,7 +227,7 @@
   <div class="strip">
     <div id="thumbs"></div>
     <div class="sctl">
-      <div class="row"><button class="bt go" id="addf" type="button"><span data-ph="plus"></span>New frame</button><button class="bt" id="dupf" type="button"><span id="dupic"></span>Copy</button>
+      <div class="row"><button class="bt go" id="addf" type="button"><span data-ph="arrow-right"></span>Next frame</button><button class="bt" id="bring" type="button"><span id="dupic"></span>Bring last in</button>
       <button class="bt" id="delf" type="button"><span id="delic"></span>Delete</button><button class="bt go" id="playb" type="button" hidden><span data-ph="play"></span>Play</button></div>
     </div>
   </div>
@@ -251,6 +257,7 @@
     trash:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M40 64h176M104 36h48M64 64l12 156h104l12-156M108 104v76M148 104v76"/></g>',
     copy:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="88" y="88" width="128" height="128" rx="14"/><path d="M168 88V56a14 14 0 0 0-14-14H56a14 14 0 0 0-14 14v98a14 14 0 0 0 14 14h32"/></g>',
     download:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M128 40v120M84 118l44 44 44-44M40 168v32a8 8 0 0 0 8 8h160a8 8 0 0 0 8-8v-32"/></g>',
+    moving:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><circle cx="88" cy="128" r="40"/><path d="M168 128h56M200 100l28 28-28 28"/></g>',
     stop:'<rect x="56" y="56" width="144" height="144" rx="16"/>',
     marker:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="128" cy="128" rx="84" ry="84" stroke-dasharray="22 22"/></g>'
   };
@@ -374,9 +381,13 @@
   TUT.ufo24 = twice(TUT.ufo, 'UFO visit, 24 frames', 16, { m:{ t:'ufo', x:945, y:12 }, say:'Almost gone. It zooms off the top of the sky.' });
 
   /* ---------- state ---------- */
-  var S = { pair:null, level:'easy', kind:null, bg:'white', frames:[], cur:0, fps:8, tool:'pen', col:0, size:3, ghost:true, loop:true, dirty:false };
-  var CTX = { ink:$('ink').getContext('2d', { willReadFrequently:true }), onion:$('onion').getContext('2d'), guide:$('guide').getContext('2d'), bg:$('bg').getContext('2d') };
+  var S = { pair:null, level:'easy', kind:null, bg:'white', frames:[], cur:0, fps:8, tool:'pen', col:0, size:3, ghost:true, loop:true, dirty:false, layer:'move', back:null, backUndo:[], backUrl:null };
+  var CTX = { ink:$('ink').getContext('2d', { willReadFrequently:true }), onion:$('onion').getContext('2d'), guide:$('guide').getContext('2d'), bg:$('bg').getContext('2d'), bk:$('bk').getContext('2d') };
   function newFrame(){ var c = document.createElement('canvas'); c.width = W; c.height = H; return { c:c, undo:[] }; }
+  S.back = newFrame().c;
+  function ustack(){ return S.layer === 'back' ? S.backUndo : S.frames[S.cur].undo; }
+  function baseOf(bg, back){ var b = document.createElement('canvas'); b.width = W; b.height = H; var x = b.getContext('2d'); bgDraw(x, bg); if(back) x.drawImage(back, 0, 0); return b; }
+  function loadBack(rec){ return new Promise(function(res){ var c = newFrame().c; if(!rec || !rec.back){ res(c); return; } var im = new Image(); im.onload = function(){ c.getContext('2d').drawImage(im, 0, 0); res(c); }; im.onerror = function(){ res(c); }; im.src = rec.back; }); }
   function blank(f){ var d = f.c.getContext('2d').getImageData(0, 0, W, H).data, n = 0; for(var i = 3; i < d.length; i += 4 * 61) if(d[i] > 30 && ++n > 3) return false; return true; }
   function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ el.classList.remove('on'); }, 2400); }
 
@@ -410,11 +421,11 @@
   function recId(){ return S.rid || (S.pair + '|' + S.kind); }
   var saveT = null;
   function markDirty(){ S.dirty = true; $('st').textContent = ''; clearTimeout(saveT); saveT = setTimeout(save, 700); }
-  function commit(){ var f = S.frames[S.cur]; if(!f) return; var cx = f.c.getContext('2d'); cx.clearRect(0, 0, W, H); cx.drawImage($('ink'), 0, 0); }
+  function commit(){ if(S.layer === 'back'){ var bx = S.back.getContext('2d'); bx.clearRect(0, 0, W, H); bx.drawImage($('ink'), 0, 0); return; } var f = S.frames[S.cur]; if(!f) return; var cx = f.c.getContext('2d'); cx.clearRect(0, 0, W, H); cx.drawImage($('ink'), 0, 0); }
   function save(){
     if(!S.frames.length) return Promise.resolve();
     commit();
-    var rec = { id:recId(), pair:S.pair, kind:S.kind, level:S.level, bg:S.bg, fps:S.fps, ts:Date.now(), frames:S.frames.map(function(f){ return f.url || (f.url = f.c.toDataURL('image/png')); }) };
+    var rec = { id:recId(), pair:S.pair, kind:S.kind, level:S.level, bg:S.bg, back:(S.backUrl || (S.backUrl = S.back.toDataURL('image/png'))), fps:S.fps, ts:Date.now(), frames:S.frames.map(function(f){ return f.url || (f.url = f.c.toDataURL('image/png')); }) };
     return dbPut(rec).then(function(ok){
       S.dirty = false;
       $('st').textContent = ok ? '' : 'Could not save here';
@@ -453,7 +464,7 @@
       inject(box);
       [].forEach.call(box.querySelectorAll('.sv'), function(el, i){
         var r = rows[i], im = new Image();
-        im.onload = function(){ var cx = el.querySelector('canvas').getContext('2d'), t = document.createElement('canvas'); t.width = W; t.height = H; var tc = t.getContext('2d'); bgDraw(tc, r.bg); tc.drawImage(im, 0, 0); cx.drawImage(t, 0, 0, 224, 140); };
+        im.onload = function(){ loadBack(r).then(function(bk){ var cx = el.querySelector('canvas').getContext('2d'), t = baseOf(r.bg, bk), tc = t.getContext('2d'); tc.drawImage(im, 0, 0); cx.drawImage(t, 0, 0, 224, 140); }); };
         im.src = r.frames[0];
         el.querySelector('[data-o]').addEventListener('click', function(){ openAnim(r.kind, r); });
         el.querySelector('[data-g]').addEventListener('click', function(){ loadFrames(r).then(function(fr){ exportFromRecord(r, fr); }); });
@@ -495,11 +506,12 @@
       S.cur = 0; S.tool = 'pen'; S.dirty = false; S.col = (S.bg === 'ufo' || S.bg === 'night') ? 7 : (S.bg === 'ball' ? 1 : 0);
       if(t.steps) S.cur = Math.min(S.frames.length - 1, Math.max(0, S.frames.length - (blank(S.frames[S.frames.length - 1]) ? 1 : 0)));
       $('menu').hidden = true; $('ed').hidden = false;
-      buildTools(); buildSide(); layout(); bgDraw(CTX.bg, S.bg); showFrame(S.cur, true); buildThumbs();
+      buildTools(); buildSide(); layout(); bgDraw(CTX.bg, S.bg); showFrame(S.cur, true); buildThumbs(); layerUI();
       $('st').textContent = ''; $('st').className = 'st'; $('ed').classList.toggle('free', !t.steps); $('ghost').classList.toggle('on', S.ghost); $('ghostlab').textContent = S.ghost ? 'Grey on' : 'Grey off';
       $('ttl').innerHTML = t.title + ' <span>' + (t.steps ? ' &middot; ' + S.level : '') + '</span>';
     };
-    if(rec) loadFrames(rec).then(go); else go(null);
+    S.layer = 'move'; S.backUndo = []; S.backUrl = null;
+    if(rec) Promise.all([loadFrames(rec), loadBack(rec)]).then(function(r){ S.back = r[1]; go(r[0]); }); else { S.back = newFrame().c; go(null); }
   }
   $('home').addEventListener('click', function(){
     var done = function(){ $('ed').hidden = true; $('menu').hidden = false; refreshSaved(); };
@@ -538,13 +550,13 @@
       tp[e.pointerId] = { x:e.clientX, y:e.clientY };
       if(nT() >= 2){   // two fingers is never drawing: undo the dot the first finger made, and ignore touches until every finger is up
         multi = true; e.preventDefault();
-        if(pid !== null){ var u = S.frames[S.cur].undo.pop(); if(u) CTX.ink.putImageData(u, 0, 0); pid = null; last = null; }
+        if(pid !== null){ var u = ustack().pop(); if(u) CTX.ink.putImageData(u, 0, 0); pid = null; last = null; }
         return;
       }
       if(multi) return;
     }
     if(pid !== null) return; e.preventDefault(); pid = e.pointerId; try{ ink.setPointerCapture(pid); }catch(x){}
-    var f = S.frames[S.cur]; f.undo.push(CTX.ink.getImageData(0, 0, W, H)); if(f.undo.length > 12) f.undo.shift();
+    var us = ustack(); us.push(CTX.ink.getImageData(0, 0, W, H)); if(us.length > 12) us.shift();
     last = pos(e); seg(last, last);
   });
   ink.addEventListener('pointermove', function(e){
@@ -553,26 +565,47 @@
     var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if(!evs.length) evs = [e];
     evs.forEach(function(ev){ var p = pos(ev); seg(last, p); last = p; });
   });
-  function up(e){ delete tp[e.pointerId]; if(!nT()) multi = false; if(e.pointerId !== pid) return; pid = null; last = null; commit(); if(S.frames[S.cur]) S.frames[S.cur].url = null; updateThumb(S.cur); markDirty(); refreshSide(); }
+  function up(e){ delete tp[e.pointerId]; if(!nT()) multi = false; if(e.pointerId !== pid) return; pid = null; last = null; commit(); changed(); }
   ink.addEventListener('pointerup', up); ink.addEventListener('pointercancel', up);
   // a finger that slides off the picture before lifting must still be forgotten, or later strokes turn into two-finger pans
   function forget(e){ delete tp[e.pointerId]; if(!nT()) multi = false; }
   addEventListener('pointerup', forget); addEventListener('pointercancel', forget);
-  function undo(){
-    var f = S.frames[S.cur]; if(!f || !f.undo.length) return;
-    CTX.ink.putImageData(f.undo.pop(), 0, 0); commit(); f.url = null; updateThumb(S.cur); markDirty(); refreshSide();
+  function changed(){
+    if(S.layer === 'back'){ S.backUrl = null; clearTimeout(changed.t); changed.t = setTimeout(refreshAllThumbs, 250); }
+    else { if(S.frames[S.cur]) S.frames[S.cur].url = null; updateThumb(S.cur); }
+    markDirty(); refreshSide(); layerUI();
   }
+  function undo(){
+    var us = ustack(); if(!S.frames[S.cur] || !us.length) return;
+    CTX.ink.putImageData(us.pop(), 0, 0); commit(); changed();
+  }
+  /* two layers: the backdrop stays put behind every frame, the moving bit is drawn fresh on each frame */
+  function setLayer(l){
+    if(l === S.layer) return;
+    commit(); S.layer = l; S.backUrl = null;
+    CTX.ink.clearRect(0, 0, W, H); CTX.ink.drawImage(l === 'back' ? S.back : S.frames[S.cur].c, 0, 0);
+    drawLayers(); layerUI(); refreshSide();
+  }
+  function layerUI(){ [].forEach.call(document.querySelectorAll('#layers [data-ly]'), function(b){ b.classList.toggle('on', b.getAttribute('data-ly') === S.layer); }); var q = $('bring'); if(q) q.style.display = (S.layer === 'move' && S.cur > 0 && blank(S.frames[S.cur]) && !TUT[S.kind].steps) ? 'flex' : 'none'; }
+  [].forEach.call(document.querySelectorAll('#layers [data-ly]'), function(b){ b.addEventListener('click', function(){ setLayer(b.getAttribute('data-ly')); }); });
 
   /* showing a frame: its ink, the grey ghost of the one before, and (easy mode) the marker */
   function showFrame(i, first){
+    if(S.layer === 'back'){ commit(); S.layer = 'move'; S.backUrl = null; first = true; }
     if(!first) commit();
     var pf = S.frames[S.cur]; S.cur = Math.max(0, Math.min(S.frames.length - 1, i));
     if(pf && pf !== S.frames[S.cur]) pf.undo = [];   // only the frame being drawn on keeps undo pictures, so 100 frames stay light
     CTX.ink.clearRect(0, 0, W, H); CTX.ink.drawImage(S.frames[S.cur].c, 0, 0);
-    drawOnion(); drawGuide(); refreshThumbs(); refreshSide();
+    drawLayers(); drawGuide(); refreshThumbs(); refreshSide(); layerUI();
+  }
+  function drawLayers(){
+    CTX.bk.clearRect(0, 0, W, H);
+    if(S.layer === 'move') CTX.bk.drawImage(S.back, 0, 0);
+    drawOnion();
   }
   function drawOnion(){
     var cx = CTX.onion; cx.clearRect(0, 0, W, H);
+    if(S.layer === 'back'){ cx.globalAlpha = .4; cx.drawImage(S.frames[S.cur].c, 0, 0); cx.globalAlpha = 1; return; }   // editing the backdrop: the moving bit shows faintly so nothing is drawn through it
     if(!S.ghost || S.cur === 0) return;
     var t = document.createElement('canvas'); t.width = W; t.height = H; var tc = t.getContext('2d');
     tc.drawImage(S.frames[S.cur - 1].c, 0, 0);
@@ -596,29 +629,30 @@
   $('ghost').addEventListener('click', function(){ S.ghost = !S.ghost; $('ghostlab').textContent = S.ghost ? 'Grey on' : 'Grey off'; $('ghost').classList.toggle('on', S.ghost); drawOnion(); });
 
   /* ---------- filmstrip ---------- */
-  function composite(f, w, h){ var c = document.createElement('canvas'); c.width = w; c.height = h; var cx = c.getContext('2d'); var b = document.createElement('canvas'); b.width = W; b.height = H; bgDraw(b.getContext('2d'), S.bg); cx.drawImage(b, 0, 0, w, h); cx.drawImage(f.c, 0, 0, w, h); return c; }
+  function composite(f, w, h, base){ var c = document.createElement('canvas'); c.width = w; c.height = h; var cx = c.getContext('2d'); cx.drawImage(base || baseOf(S.bg, S.back), 0, 0, w, h); cx.drawImage(f.c, 0, 0, w, h); return c; }
   function buildThumbs(){
     var box = $('thumbs'); box.innerHTML = '';
     S.frames.forEach(function(f, i){
       var b = document.createElement('button'); b.type = 'button'; b.className = 'th'; b.innerHTML = '<canvas width="256" height="160"></canvas><b>' + (i + 1) + '</b>';
       b.addEventListener('click', function(){ showFrame(i); }); box.appendChild(b);
     });
-    S.frames.forEach(function(f, i){ updateThumb(i); });
+    refreshAllThumbs();
     refreshThumbs();
   }
-  function updateThumb(i){
+  function updateThumb(i, base){
     var b = $('thumbs').children[i]; if(!b) return;
     if(i === S.cur) commit();
-    var cx = b.querySelector('canvas').getContext('2d'); cx.clearRect(0, 0, 256, 160); cx.drawImage(composite(S.frames[i], 256, 160), 0, 0);
+    var cx = b.querySelector('canvas').getContext('2d'); cx.clearRect(0, 0, 256, 160); cx.drawImage(composite(S.frames[i], 256, 160, base), 0, 0);
   }
+  function refreshAllThumbs(){ var base = baseOf(S.bg, S.back); S.frames.forEach(function(f, i){ updateThumb(i, base); }); }
   function refreshThumbs(){
     [].forEach.call($('thumbs').children, function(b, i){ b.classList.toggle('on', i === S.cur); });
     var on = $('thumbs').children[S.cur]; if(on && on.scrollIntoView) { var t = $('thumbs'); t.scrollLeft = Math.max(0, on.offsetLeft - t.clientWidth / 2 + 64); }
-    $('dupf').disabled = !!TUT[S.kind].steps; $('delf').disabled = S.frames.length < 2 || !!TUT[S.kind].steps; $('dupf').style.display = $('delf').style.display = TUT[S.kind].steps ? 'none' : '';
+    $('delf').disabled = S.frames.length < 2 || !!TUT[S.kind].steps; $('delf').style.display = TUT[S.kind].steps ? 'none' : '';
     $('addf').style.display = TUT[S.kind].steps ? 'none' : '';
   }
   $('addf').addEventListener('click', function(){ if(S.frames.length >= MAXF){ toast('That is the most frames this app holds: ' + MAXF); return; } commit(); S.frames.splice(S.cur + 1, 0, newFrame()); buildThumbs(); showFrame(S.cur + 1, true); markDirty(); });
-  $('dupf').addEventListener('click', function(){ if(S.frames.length >= MAXF){ toast('That is the most frames this app holds: ' + MAXF); return; } commit(); var n = newFrame(); n.c.getContext('2d').drawImage(S.frames[S.cur].c, 0, 0); S.frames.splice(S.cur + 1, 0, n); buildThumbs(); showFrame(S.cur + 1, true); markDirty(); });
+  $('bring').addEventListener('click', function(){ if(S.cur < 1 || !blank(S.frames[S.cur])) return; CTX.ink.drawImage(S.frames[S.cur - 1].c, 0, 0); commit(); changed(); layerUI(); });
   $('delf').addEventListener('click', function(){
     if(S.frames.length < 2) return;
     ask('Delete frame ' + (S.cur + 1) + '?', 'It cannot be brought back.', [['Delete it', 'sun', function(){ S.frames.splice(S.cur, 1); var c = Math.min(S.cur, S.frames.length - 1); buildThumbs(); showFrame(c, true); markDirty(); }], ['Keep it', '', null]]);
@@ -630,7 +664,7 @@
     var t = TUT[S.kind], side = $('side');
     if(!t.steps){
       var n = S.frames.length;
-      side.innerHTML = '<div class="coach"><div class="n">' + n + ' <small>frame' + (n === 1 ? '' : 's') + '</small></div><p>Draw, press <b>New frame</b>, then move it a little.</p></div>' +
+      side.innerHTML = '<div class="coach"><div class="n">' + n + ' <small>frame' + (n === 1 ? '' : 's') + '</small></div><p>' + (S.layer === 'back' ? 'You are drawing the part that <b>stays</b>. It shows in every frame.' : 'Draw the part that <b>moves</b>, press <b>Next frame</b>, then move it a little.') + '</p></div>' +
         '<button class="bt big" id="bgBtn" type="button"><span data-ph="image"></span>Backgrounds</button>' +
         '<button class="bt go big" id="sPlay" type="button"><span data-ph="play"></span>Play it</button><button class="bt big" id="sDown" type="button"><span data-ph="download"></span>Save and download</button>';
       $('bgBtn').addEventListener('click', bgLibrary);
@@ -687,7 +721,7 @@
     var fr = S.frames.filter(function(f, i){ return i === 0 || !blank(f) || S.frames.length < 3; });
     if(fr.length < 2){ toast('Draw at least two frames first'); return; }
     $('play').classList.add('on'); var pcv = $('pcv'), cx = pcv.getContext('2d'), i = 0;
-    var bgc = document.createElement('canvas'); bgc.width = W; bgc.height = H; bgDraw(bgc.getContext('2d'), S.bg);
+    var bgc = baseOf(S.bg, S.back);
     function speedBtns(){ var nearest = SPEEDS.slice().sort(function(a, b){ return Math.abs(a[1] - S.fps) - Math.abs(b[1] - S.fps); })[0]; $('speed').innerHTML = SPEEDS.map(function(s){ return '<button class="bt' + (s === nearest ? ' on' : '') + '" data-f="' + s[1] + '" type="button">' + s[0] + ' (' + s[1] + ')</button>'; }).join(''); [].forEach.call($('speed').children, function(b){ b.addEventListener('click', function(){ S.fps = +b.getAttribute('data-f'); speedBtns(); info(); run(); markDirty(); }); }); }
     function info(){ $('pinfo').textContent = fr.length + ' frames at ' + S.fps + ' a second = ' + (Math.round(fr.length / S.fps * 10) / 10) + ' seconds'; }
     function draw(){ cx.drawImage(bgc, 0, 0); cx.drawImage(fr[i].c, 0, 0); }
@@ -755,8 +789,8 @@
     o.push(0x3B);
     return new Uint8Array(o);
   }
-  function framesFor(frames, bg, w, h){
-    var bgc = document.createElement('canvas'); bgc.width = W; bgc.height = H; bgDraw(bgc.getContext('2d'), bg);
+  function framesFor(frames, bg, w, h, back){
+    var bgc = baseOf(bg, back);
     return frames.map(function(f){ var c = document.createElement('canvas'); c.width = w; c.height = h; var cx = c.getContext('2d'); cx.drawImage(bgc, 0, 0, w, h); cx.drawImage(f.c, 0, 0, w, h); return cx.getImageData(0, 0, w, h); });
   }
   function fname(kind, pair, ext){ return 'animation-' + kind + '.' + ext; }
@@ -765,18 +799,18 @@
     setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
     return url;
   }
-  function exportGif(frames, bg, fps, kind, pair){
+  function exportGif(frames, bg, fps, kind, pair, back){
     ask('Making your GIF', 'One moment...', []);
     setTimeout(function(){
       try{
-        var imgs = framesFor(frames, bg, 640, 400), bytes = gifBytes(imgs, 640, 400, fps), blob = new Blob([bytes], { type:'image/gif' });
+        var imgs = framesFor(frames, bg, 640, 400, back), bytes = gifBytes(imgs, 640, 400, fps), blob = new Blob([bytes], { type:'image/gif' });
         var url = giveFile(blob, fname(kind, pair, 'gif'));
         var c = $('card'); c.innerHTML = '<h2>Your GIF is ready</h2><p>It should download now. If nothing happens, press and hold the picture, then choose Save to Photos or Add to Photos.</p><img alt="Your animation" src="' + url + '"><div class="row"><button class="bt go" id="dok" type="button">Done</button></div>';
         $('dok').addEventListener('click', function(){ $('dlg').classList.remove('on'); });
       }catch(e){ ask('That did not work', 'The GIF could not be made on this iPad. Try again, or tell your teacher.', [['Close', '', null]]); }
     }, 60);
   }
-  function exportFromRecord(r, fr){ exportGif(fr, r.bg, r.fps, r.kind, r.pair); }
+  function exportFromRecord(r, fr){ loadBack(r).then(function(b){ exportGif(fr, r.bg, r.fps, r.kind, r.pair, b); }); }
 
   /* ---------- video: only offered where the browser says it can, and checked after ---------- */
   function videoType(){
@@ -790,7 +824,7 @@
     commit();
     var fr = S.frames.filter(function(f, i){ return !blank(f) || S.frames.length < 3; });
     var c = document.createElement('canvas'); c.width = W; c.height = H; var cx = c.getContext('2d');
-    var bgc = document.createElement('canvas'); bgc.width = W; bgc.height = H; bgDraw(bgc.getContext('2d'), S.bg);
+    var bgc = baseOf(S.bg, S.back);
     function draw(i){ cx.drawImage(bgc, 0, 0); cx.drawImage(fr[i].c, 0, 0); }
     ask('Recording your video', 'Keep this page open. It takes about ' + Math.max(2, Math.ceil(fr.length / S.fps)) + ' seconds.', []);
     var chunks = [], rec, kind = S.kind, pair = S.pair;
@@ -811,7 +845,7 @@
       if(fr.length < 2){ toast('Draw at least two frames first'); return; }
       var c = $('card'); c.innerHTML = '<h2>Save and download</h2><p>Your frames are already saved on this iPad. These make a file you can keep.</p><div class="row"><button class="bt go" id="dg" type="button"><span data-ph="download"></span>GIF picture</button>' + (videoType() ? '<button class="bt" id="dv" type="button"><span data-ph="film-strip"></span>Video file</button>' : '') + '<button class="bt" id="dx" type="button">Close</button></div>' + (videoType() ? '<p>The video file does not work on every iPad. If it comes out empty, use the GIF.</p>' : '');
       inject(c);
-      $('dg').addEventListener('click', function(){ exportGif(S.frames.filter(function(f){ return !blank(f); }), S.bg, S.fps, S.kind, S.pair); });
+      $('dg').addEventListener('click', function(){ exportGif(S.frames.filter(function(f){ return !blank(f); }), S.bg, S.fps, S.kind, S.pair, S.back); });
       var dv = $('dv'); if(dv) dv.addEventListener('click', exportVideo);
       $('dx').addEventListener('click', function(){ $('dlg').classList.remove('on'); });
       $('dlg').classList.add('on');
@@ -843,7 +877,7 @@
     setInterval(function(){ var v = window.visualViewport; dbg.textContent = 'page scale ' + (v ? v.scale.toFixed(2) : 'n/a') + '  inner ' + innerWidth + 'x' + innerHeight + '\nvisual ' + (v ? Math.round(v.width) + 'x' + Math.round(v.height) + ' @' + Math.round(v.offsetLeft) + ',' + Math.round(v.offsetTop) : '') + '\nfingers ' + nT() + '  pen ' + (pid !== null) + '\nlast ' + lastEv; }, 250);
   }
 
-  window.HBANIM = { state:S, openAnim:openAnim, gifBytes:gifBytes, framesFor:framesFor, newFrame:newFrame };
+  window.HBANIM = { state:S, openAnim:openAnim, gifBytes:gifBytes, framesFor:framesFor, newFrame:newFrame, setLayer:setLayer };
   previewDraw();
   openDB().then(function(){ refreshSaved(); });
   var qs = new URLSearchParams(location.search);
