@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0c0f">
+<title>Mr White-bot Smash</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--bg:#0b0c0f;--panel:#15171c;--panel2:#1c1f26;--edge:#2c303a;--tx:#f4f5f7;--mut:#b9bfcb;--yel:#ffd23f;--red:#ff5b4f;--ok:#3ddc84;
+    --font:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;--mono:ui-monospace,Menlo,"SF Mono",Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--font);overflow:hidden;overscroll-behavior:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;position:fixed;inset:0}
+  [hidden]{display:none!important}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+  .i{width:1em;height:1em;fill:currentColor;flex:none}
+  canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+  /* in-game controls */
+  .hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 18px) 0 calc(env(safe-area-inset-left) + 18px);display:flex;align-items:flex-start;gap:16px;pointer-events:none}
+  .hud button{pointer-events:auto;width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:26px}
+  .prog{flex:1;max-width:560px;margin:8px auto 0;text-align:center}
+  .bar{height:14px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--yel)}
+  .pct{font:700 20px/1 var(--mono);margin-top:9px}
+
+  /* screens */
+  .scr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px calc(env(safe-area-inset-right) + 40px) 24px calc(env(safe-area-inset-left) + 40px)}
+  .dim{background:rgba(11,12,15,.8);-webkit-backdrop-filter:blur(14px) saturate(.7);backdrop-filter:blur(14px) saturate(.7)}
+
+  #menu{background:var(--bg);align-items:stretch;padding-top:calc(env(safe-area-inset-top) + 22px)}
+  .mwrap{width:100%;max-width:1060px;margin:0 auto;display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+  .backl{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:calc(env(safe-area-inset-left) + 24px);display:flex;align-items:center;gap:10px;color:var(--mut);font-size:17px;font-weight:600;text-decoration:none;padding:10px 4px;min-height:44px}
+  .hero canvas{width:150px;height:150px;display:block;margin-bottom:26px}
+  h1{font-size:52px;line-height:1.02;font-weight:800;letter-spacing:-.02em}
+  .lead{color:var(--mut);font-size:19px;line-height:1.45;margin-top:16px;max-width:420px}
+  .how{margin-top:26px;display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center;font-size:17px;color:var(--tx)}
+  .how .k{width:40px;height:40px;display:grid;place-items:center}
+  .how svg.sw{width:34px;height:34px}
+  .lv{display:flex;flex-direction:column;border-top:1px solid var(--edge)}
+  .row{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:18px;min-height:96px;padding:10px 6px;border-bottom:1px solid var(--edge);text-align:left;width:100%}
+  .row .n{font:700 30px/1 var(--mono);color:var(--yel)}
+  .row b{display:block;font-size:24px;font-weight:800}
+  .row span{display:block;color:var(--mut);font-size:16px;margin-top:5px;line-height:1.35}
+  .row .st{font:700 17px/1 var(--mono);color:var(--mut);display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .row .st.done{color:var(--ok)}
+  .row .go{width:48px;height:48px;border-radius:50%;background:var(--yel);color:#111;display:grid;place-items:center;font-size:22px}
+  .row.locked{opacity:.42}
+  .row.locked .n{color:var(--mut)}
+
+  /* question */
+  .card{width:100%;max-width:900px}
+  .card canvas{width:96px;height:96px;display:block;margin-bottom:20px}
+  .tag{font:700 16px/1 var(--mono);color:var(--yel);letter-spacing:.06em}
+  .card h2{font-size:36px;line-height:1.2;margin:12px 0 24px;font-weight:800}
+  .ans{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .ans button{min-height:100px;background:var(--panel);border:3px solid var(--edge);border-radius:18px;display:flex;align-items:center;gap:18px;padding:14px 24px;font-size:24px;font-weight:700;text-align:left;line-height:1.2}
+  .ans button span{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.08);display:grid;place-items:center;font:700 20px var(--mono);color:var(--yel);flex:none}
+  .ans button.right{border-color:var(--ok);background:#12301f}
+  .ans button.right span{background:var(--ok);color:#0b0c0f}
+  .ans button.wrong{border-color:var(--red);background:#3a1614}
+  .ans button.wrong span{background:var(--red);color:#0b0c0f}
+  .ans.locked button{pointer-events:none}
+  .ans.hold button{pointer-events:none;opacity:.4}
+  .ans button{transition:opacity .3s}
+  .btn:disabled{opacity:.5}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:22px;min-height:64px}
+  .foot p{color:var(--mut);font-size:19px;line-height:1.4;max-width:560px}
+  .foot p strong{color:var(--tx)}
+  .btn{min-height:64px;padding:0 30px;border-radius:18px;background:var(--yel);color:#111;font-size:22px;font-weight:800;display:inline-flex;align-items:center;gap:12px;flex:none}
+  .btn.ghost{background:rgba(255,255,255,.1);color:var(--tx)}
+
+  /* level done and pause */
+  .end{text-align:center;max-width:720px}
+  .end canvas{width:120px;height:120px;margin:0 auto 22px;display:block}
+  .end h2{font-size:48px;font-weight:800;line-height:1.05}
+  .end .sub{color:var(--mut);font-size:20px;margin-top:12px}
+  .nums{display:flex;justify-content:center;gap:64px;margin:34px 0 38px}
+  .nums b{display:block;font:700 54px/1 var(--mono);color:var(--yel)}
+  .nums span{display:block;color:var(--mut);font-size:17px;margin-top:10px}
+  .btns{display:flex;justify-content:center;gap:16px}
+
+  #rot{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;text-align:center;padding:40px;z-index:9;font-size:24px;font-weight:700;line-height:1.4}
+  @media (orientation:portrait){ #rot{display:flex} }
+  @media (max-height:640px){ h1{font-size:42px} .row{min-height:80px} .card h2{font-size:30px;margin-bottom:18px} .ans button{min-height:84px} .card canvas{display:none} }
+</style><style>
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .lvb{aspect-ratio:1;border:2px solid var(--edge);border-radius:18px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:800 34px/1 var(--mono);color:var(--tx)}
+  .lvb .stars{display:flex;gap:4px;font-size:18px;color:#3a3f4b}
+  .lvb .stars .on{color:var(--yel)}
+  .lvb[disabled]{opacity:.4}
+  .lvb[disabled] .n{font-size:26px;color:var(--mut)}
+  .hudr{display:flex;align-items:center;gap:14px;margin-left:auto;pointer-events:none;font:700 20px/1 var(--mono)}
+  .hudr .reels{display:flex;gap:6px}
+  .hudr .reels i{width:26px;height:26px;border-radius:50%;background:#1c1f26;border:4px solid var(--yel);display:block}
+  .hudr .reels i.used{border-color:#3a3f4b}
+  .lvname{font:700 18px/56px var(--mono);color:var(--mut);pointer-events:none}
+  .stars3{display:flex;justify-content:center;gap:12px;font-size:58px;color:#3a3f4b;margin:22px 0 4px}
+  .stars3 .on{color:var(--yel)}
+</style>
+<script src="lib/planck.min.js"></script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div class="hud" id="hud" hidden>
+  <button id="bPause" aria-label="Pause"><svg class="i" viewBox="0 0 256 256"><path data-ic="pause"/></svg></button>
+  <span class="lvname" id="lvName"></span>
+  <div class="hudr"><span id="hHeads"></span><div class="reels" id="hReels"></div></div>
+</div>
+
+<div class="scr" id="menu">
+  <a class="backl" href="animation.html"><svg class="i" viewBox="0 0 256 256"><path data-ic="back"/></svg>Animation</a>
+  <div class="mwrap">
+    <div class="hero">
+      <canvas id="heroCv" width="300" height="300"></canvas>
+      <h1>Mr White-bot Smash</h1>
+      <p class="lead">Fling film reels to knock down every Mr White-bot. Run out of reels and you get a question about animation. Get it right for two more reels. Get it wrong and you wait, then start the level again.</p>
+      <div class="how">
+        <div class="k"><svg class="i" viewBox="0 0 256 256" style="font-size:32px;color:var(--yel)"><path data-ic="hand"/></svg></div><div>Drag back from the slingshot, aim, then let go.</div>
+        <div class="k"><svg class="sw" viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="3" fill="rgba(110,193,242,.35)" stroke="#6EC1F2" stroke-width="3"/></svg></div><div>Glass breaks easily. Wood takes a few hits. Stone is tough.</div>
+      </div>
+    </div>
+    <div class="grid" id="levels"></div>
+  </div>
+</div>
+
+<div class="scr dim" id="q" hidden>
+  <div class="card">
+    <canvas id="qFace" width="192" height="192"></canvas>
+    <div class="tag" id="qTag"></div>
+    <h2 id="qText"></h2>
+    <div class="ans" id="qAns"></div>
+    <div class="foot"><p id="qMsg"></p><button class="btn" id="qGo" hidden></button></div>
+  </div>
+</div>
+
+<div class="scr dim" id="pause" hidden>
+  <div class="end">
+    <h2>Paused</h2>
+    <div class="btns" style="margin-top:34px">
+      <button class="btn ghost" id="pMenu"><svg class="i" viewBox="0 0 256 256"><path data-ic="list"/></svg>Levels</button>
+      <button class="btn ghost" id="pRestart"><svg class="i" viewBox="0 0 256 256"><path data-ic="restart"/></svg>Start again</button>
+      <button class="btn" id="pGo"><svg class="i" viewBox="0 0 256 256"><path data-ic="play"/></svg>Carry on</button>
+    </div>
+  </div>
+</div>
+
+<div class="scr dim" id="done" hidden>
+  <div class="end">
+    <canvas id="dFace" width="240" height="240"></canvas>
+    <h2 id="dTitle"></h2>
+    <div class="stars3" id="dStars"></div>
+    <p class="sub" id="dSub"></p>
+    <div class="btns" style="margin-top:30px">
+      <button class="btn ghost" id="dMenu"><svg class="i" viewBox="0 0 256 256"><path data-ic="list"/></svg>Levels</button>
+      <button class="btn" id="dNext"></button>
+    </div>
+  </div>
+</div>
+
+<div id="rot">Turn your iPad on its side to play.</div>
+
+<script>
+/*CORE*/
+var SMASH = (function(){
+  var pl = (typeof planck !== 'undefined') ? planck : require('/home/claude/mrwhitecomputing/lib/planck.min.js');
+  var V = pl.Vec2;
+  // materials: how heavy, how bouncy, and how much knocking about they take before they break
+  var MAT = {
+    wood:  { d:0.7, f:0.7, r:0.05, hp:16 },
+    stone: { d:2.4, f:0.8, r:0.02, hp:70 },
+    glass: { d:0.5, f:0.4, r:0.05, hp:5 },
+    head:  { d:0.6, f:0.6, r:0.05, hp:13 }
+  };
+  var SLING = { x:13, y:3.2 }, MAXPULL = 2.6, POWER = 7.2, REEL_R = 0.5;
+
+  // level pieces: [kind, x, bottom y, w, h, material]
+  function frame(L, x, y, m, w, h){ w = w || 4; h = h || 3; L.push(['b', x - w / 2 + .25, y, .5, h, m], ['b', x + w / 2 - .25, y, .5, h, m], ['b', x, y + h, w, .5, m]); return y + h + .5; }
+  function head(L, x, y){ L.push(['h', x, y, 1.1, 1.1, 'head']); }
+  function cube(L, x, y, s, m){ L.push(['b', x, y, s, s, m]); }
+  function plank(L, x, y, w, m){ L.push(['b', x, y, w, .5, m]); }
+  function post(L, x, y, h, m, w){ L.push(['b', x, y, w || .5, h, m]); }
+
+  var LEVELS = [
+    { reels:3, make:function(L){ head(L, 27, 0); cube(L, 32, 0, 1.4, 'stone'); head(L, 32, 1.4); } },
+    { reels:3, make:function(L){ head(L, 30, 0); var t = frame(L, 30, 0, 'wood'); head(L, 30, t); } },
+    { reels:3, make:function(L){ head(L, 30, 0); var t = frame(L, 30, 0, 'wood'); head(L, 30, t); t = frame(L, 30, t, 'wood'); head(L, 30, t); } },
+    { reels:4, make:function(L){ head(L, 26, 0); var t = frame(L, 26, 0, 'glass'); head(L, 26, t); head(L, 33, 0); t = frame(L, 33, 0, 'glass'); t = frame(L, 33, t, 'glass'); head(L, 33, t); } },
+    { reels:4, make:function(L){ post(L, 25, 0, 5, 'stone', .8); post(L, 26.2, 0, 5, 'stone', .8); head(L, 29.5, 0); var t = frame(L, 33, 0, 'wood'); head(L, 33, 0); head(L, 33, t); } },
+    { reels:4, make:function(L){ var a = frame(L, 27, 0, 'wood'); frame(L, 31, 0, 'wood'); frame(L, 35, 0, 'wood'); head(L, 27, 0); head(L, 31, 0); head(L, 35, 0); frame(L, 29, a, 'wood'); frame(L, 33, a, 'wood'); head(L, 29, a); head(L, 33, a); var t = frame(L, 31, a + 3.5, 'glass'); head(L, 31, a + 3.5); head(L, 31, t); } },
+    { reels:5, make:function(L){ var t = frame(L, 24, 0, 'wood'); head(L, 24, 0); t = frame(L, 24, t, 'glass'); head(L, 24, t); var u = frame(L, 35, 0, 'stone'); head(L, 35, 0); u = frame(L, 35, u, 'stone'); head(L, 35, u - 3.5); u = frame(L, 35, u, 'wood'); head(L, 35, u); } },
+    { reels:5, make:function(L){ post(L, 23.5, 0, 4, 'stone', 1); var a = frame(L, 28, 0, 'stone', 5); var b = frame(L, 33, 0, 'stone', 5); head(L, 28, 0); head(L, 33, 0); plank(L, 30.5, a, 10, 'wood'); var c = frame(L, 28, a + .5, 'glass'); frame(L, 33, a + .5, 'glass'); head(L, 28, a + .5); head(L, 33, a + .5); var d = frame(L, 30.5, c, 'wood', 5); head(L, 30.5, c); cube(L, 30.5, d, 1, 'glass'); head(L, 30.5, d + 1); } }
+  ];
+
+  function make(li){
+    var world = new pl.World({ gravity:V(0, -10) });
+    world.createBody().createFixture(new pl.Edge(V(-20, 0), V(80, 0)), { friction:.9 });
+    world.createBody().createFixture(new pl.Edge(V(39.5, 0), V(39.5, 40)), { friction:.5 });
+    var parts = []; LEVELS[li].make(parts);
+    var S = { world:world, bodies:[], heads:0, reels:LEVELS[li].reels, reel:null, t:0, broken:[], flying:false };
+    parts.forEach(function(p){
+      var m = MAT[p[5]], b = world.createDynamicBody({ position:V(p[1], p[2] + p[4] / 2), allowSleep:true });
+      b.createFixture(new pl.Box(p[3] / 2, p[4] / 2), { density:m.d, friction:m.f, restitution:m.r });
+      b.setUserData({ kind:p[0] === 'h' ? 'head' : 'block', mat:p[5], w:p[3], h:p[4], hp:m.hp, dmg:0, dead:false });
+      S.bodies.push(b); if(p[0] === 'h') S.heads++;
+    });
+    // knocks: every contact's impulse adds damage, after the tower has had a moment to settle
+    world.on('post-solve', function(c, imp){
+      if(S.t < 1) return;
+      var n = 0; for(var i = 0; i < imp.normalImpulses.length; i++) n = Math.max(n, imp.normalImpulses[i]);
+      [c.getFixtureA().getBody(), c.getFixtureB().getBody()].forEach(function(b){
+        var u = b.getUserData(); if(!u || u.dead || u.kind === 'reel') return;
+        if(n > 1.2) u.dmg += n;
+        if(u.dmg > u.hp) { u.dead = true; S.broken.push(b); }
+      });
+    });
+    return S;
+  }
+  function fire(S, pull){
+    var r = S.world.createDynamicBody({ position:V(SLING.x + pull.x, SLING.y + pull.y), bullet:true, angularDamping:.6 });
+    r.createFixture(new pl.Circle(REEL_R), { density:5, friction:.6, restitution:.25 });
+    r.setUserData({ kind:'reel' });
+    r.setLinearVelocity(V(-pull.x * POWER, -pull.y * POWER));
+    S.reel = r; S.reels--; S.flying = true; S.shotT = 0;
+    return r;
+  }
+  function step(S, dt){
+    S.world.step(dt, 8, 3); S.t += dt; if(S.flying) S.shotT += dt;
+    var out = S.broken; S.broken = [];
+    out.forEach(function(b){ var u = b.getUserData(); if(u.kind === 'head') S.heads--; S.world.destroyBody(b); S.bodies.splice(S.bodies.indexOf(b), 1); });
+    // anything knocked off the world is gone too
+    S.bodies.slice().forEach(function(b){ var p = b.getPosition(), u = b.getUserData(); if(p.y < -3 || p.x > 60){ if(u.kind === 'head') S.heads--; S.world.destroyBody(b); S.bodies.splice(S.bodies.indexOf(b), 1); out.push(b); } });
+    return out;
+  }
+  // a shot is over when everything has stopped moving, or after 7 seconds
+  function settled(S){
+    if(!S.flying) return false;
+    if(S.shotT > 7) return true;
+    if(S.shotT < 1.2) return false;
+    var moving = S.bodies.concat(S.reel ? [S.reel] : []).some(function(b){ return b.isAwake() && b.getLinearVelocity().length() > .15; });
+    return !moving;
+  }
+  return { pl:pl, V:V, MAT:MAT, SLING:SLING, MAXPULL:MAXPULL, POWER:POWER, REEL_R:REEL_R, LEVELS:LEVELS, make:make, fire:fire, step:step, settled:settled };
+})();
+/*ENDCORE*/
+
+var IC = {"pause": "M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z", "play": "M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z", "spk": "M160,32.25V223.69a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.57-51A4,4,0,0,1,80,176.16V79.84a4,4,0,0,1,1.55-3.15l65.57-51a8,8,0,0,1,10,.16A8.27,8.27,0,0,1,160,32.25ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm126.77,20.84a8,8,0,0,0-.72,11.3,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88A8,8,0,0,0,186.74,100.84Zm40.89-26.17a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66Z", "mute": "M213.92,210.62a8,8,0,1,1-11.84,10.76L160,175.09v48.6a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.55-51A4,4,0,0,1,80,176.18V87.09L42.08,45.38A8,8,0,1,1,53.92,34.62Zm-27.21-55.46a8,8,0,0,0,11.29-.7,40,40,0,0,0,0-52.88,8,8,0,1,0-12,10.57,24,24,0,0,1,0,31.72A8,8,0,0,0,186.71,155.16Zm40.92-80.49a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66ZM153,119.87a4,4,0,0,0,7-2.7V32.25a8.27,8.27,0,0,0-2.88-6.4,8,8,0,0,0-10-.16L103.83,59.33a4,4,0,0,0-.5,5.85ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Z", "lock": "M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96Z", "back": "M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z", "check": "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z", "x": "M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z", "redo": "M228,128a100,100,0,0,1-98.66,100H128a99.39,99.39,0,0,1-68.62-27.29,12,12,0,0,1,16.48-17.45,76,76,0,1,0-1.57-109c-.13.13-.25.25-.39.37L54.89,92H72a12,12,0,0,1,0,24H24a12,12,0,0,1-12-12V56a12,12,0,0,1,24,0V76.72L57.48,57.06A100,100,0,0,1,228,128Z", "list": "M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z", "hand": "M64,64a48,48,0,0,1,96,0,8,8,0,0,1-16,0,32,32,0,0,0-64,0,8,8,0,0,1-16,0Zm143.23,56c-8.61.4-15.23,7.82-15.23,16.43v7.28a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V120.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,144,120v15.73a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V64.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,96,64V183.74a8.19,8.19,0,0,1-6.72,8.16l-.12,0a6.09,6.09,0,0,1-6-3.09l-21-36.44c-4.3-7.46-13.74-10.57-21.4-6.62A16,16,0,0,0,34.15,168L65.1,228.05A8,8,0,0,0,72,232H208a8,8,0,0,0,7.16-4.42c.36-.72,8.84-15.06,8.84-40.65V136A16,16,0,0,0,207.23,120Z", "flag": "M232,56V176a8,8,0,0,1-2.76,6c-15.28,13.23-29.89,18-43.82,18-18.91,0-36.57-8.74-53-16.85C105.87,170,82.79,158.61,56,179.77V224a8,8,0,0,1-16,0V56a8,8,0,0,1,2.77-6h0c36-31.18,68.31-15.21,96.79-1.12C167,62.46,190.79,74.2,218.76,50A8,8,0,0,1,232,56Z", "star": "M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z", "restart": "M228,128a100,100,0,0,1-98.66,100H128a99.39,99.39,0,0,1-68.62-27.29,12,12,0,0,1,16.48-17.45,76,76,0,1,0-1.57-109c-.13.13-.25.25-.39.37L54.89,92H72a12,12,0,0,1,0,24H24a12,12,0,0,1-12-12V56a12,12,0,0,1,24,0V76.72L57.48,57.06A100,100,0,0,1,228,128Z", "next": "M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"};
+[].forEach.call(document.querySelectorAll('[data-ic]'), function(p){ p.setAttribute('d', IC[p.getAttribute('data-ic')]); });
+function ic(n){ return '<svg class="i" viewBox="0 0 256 256"><path d="' + IC[n] + '"/></svg>'; }
+function $(id){ return document.getElementById(id); }
+
+var QS = [
+  ['What is an animation?', 'Lots of pictures shown quickly, one after another', ['One picture that moves by itself', 'A photo of something moving', 'One drawing on paper'], 'Lots of pictures shown quickly look like they are moving.'],
+  ['What do we call one picture in an animation?', 'A frame', ['A page', 'A film', 'A clip'], 'Each picture in an animation is a frame.'],
+  ['Can one picture on its own ever move?', 'No, never', ['Yes, if it is bright', 'Yes, if it is big', 'Only on an iPad'], 'One picture can never move. You need lots of frames.'],
+  ['Our bouncing ball in Lesson 1 had how many frames?', '8', ['2', '20', '100'], 'The bouncing ball had eight frames.'],
+  ['What happens if the frames are in a mixed-up order?', 'It looks like a muddle', ['It plays faster', 'The screen goes black', 'Nothing changes'], 'The order matters. Mixed-up frames make a muddle.'],
+  ['A ball has 8 frames, shown 4 every second. How long does one bounce take?', '2 seconds', ['4 seconds', '8 seconds', '1 second'], 'Four frames each second, so eight frames take two seconds.'],
+  ['What is a thaumatrope?', 'Two pictures on a spinning card', ['A little book you flick', 'A plasticine model', 'A kind of camera'], 'A thaumatrope is a card with a picture on each side.'],
+  ['What do you see when a thaumatrope spins fast?', 'Both pictures together', ['Only one picture', 'Nothing at all', 'A new colour'], 'Spin it fast and your eyes put the two pictures together.'],
+  ['On a thaumatrope, where should each picture go?', 'In the middle', ['Near the edge', 'On the straw', 'In a corner'], 'If a picture is too near the edge, the two pictures don’t line up.'],
+  ['Which pair would make a good thaumatrope?', 'A fish and a bowl', ['A car and a cat', 'A shoe and a star', 'A cake and a bus'], 'Together they make one picture: a fish in its bowl.'],
+  ['Which of these is the oldest?', 'The thaumatrope', ['The flipbook', 'Morph', 'Toys on film'], 'The thaumatrope came first, in 1825.'],
+  ['What was the first zoetrope?', 'A spinning drum with slits to peep through', ['A little book', 'A television', 'A tablet'], 'You looked through the slits as the drum spun round.'],
+  ['What is a flipbook?', 'A little book you flick with your thumb', ['A spinning card', 'A cartoon on TV', 'A photo album'], 'Each page is one frame. Flick it and it moves.'],
+  ['What is Morph made from?', 'Plasticine', ['Paper', 'Wood', 'Metal'], 'Morph is a plasticine man.'],
+  ['Stop motion uses what instead of drawings?', 'Photographs', ['Paint', 'Music', 'Words'], 'Stop motion is made from photos of models.'],
+  ['In stop motion, what do you do before each photo?', 'Move the model a tiny bit', ['Move it a long way', 'Change the background', 'Switch the light off'], 'A tiny move each time makes it look smooth.'],
+  ['Where was Morph made?', 'Bristol', ['London', 'Paris', 'New York'], 'Morph was made in Bristol.'],
+
+  ['A thaumatrope has 2 frames. About how many does a flipbook usually have?', 'Lots, 12 or more', ['Just 1', 'Just 2', 'None'], 'A flipbook has lots of frames, each a tiny bit different.'],
+  ['Why does a flipbook need tiny changes from page to page?', 'So the movement looks smooth', ['So it uses less paper', 'So it is quicker to draw', 'So it is heavier'], 'Big jumps look jerky. Tiny changes look smooth.'],
+  ['What does sequence mean?', 'Things in the right order', ['A kind of camera', 'A big jump', 'A bright colour'], 'Frame 1, then frame 2, then frame 3 is a sequence.'],
+  ['What does consistent mean?', 'Kept the same every time', ['Always changing', 'Very fast', 'Very small'], 'Keep the size of the ball and the ground the same every time.'],
+  ['Ball C was wobbly. What changed when it shouldn’t have?', 'Its size and the ground', ['Its colour', 'The music', 'Its name'], 'The ball grew and shrank, and the ground moved.'],
+  ['Ball B looked jerky. Why?', 'It only had four frames', ['It had too many frames', 'It was too big', 'It was the wrong colour'], 'With only four frames, the ball jumps a long way each time.'],
+  ['How can you see your last drawing when you draw a flipbook page?', 'Hold the pages up to a bright window', ['Close your eyes', 'Turn the page upside down', 'Use a ruler'], 'The light shows the drawing underneath, so you can trace it.'],
+  ['A falling ball gets faster. What happens to the gaps between frames?', 'They get bigger', ['They get smaller', 'They stay the same', 'They disappear'], 'Faster means it moves further each frame.'],
+  ['Which kind of gap makes something look slow?', 'A small gap', ['A big gap', 'No gap', 'A wobbly gap'], 'Small gap, slow. Big gap, fast.'],
+  ['What happens to the ball’s shape when it lands?', 'It squashes', ['It stretches up tall', 'It disappears', 'It turns round'], 'It squashes wide and short when it hits the ground.'],
+  ['The ball is moving fast. What do you do to its shape?', 'Stretch it', ['Squash it', 'Colour it in', 'Rub it out'], 'Stretch it when it’s fast, squash it when it lands.'],
+  ['Why number your flipbook pages?', 'So they never get muddled', ['To make them pretty', 'To count the pencils', 'To make it longer'], 'Numbers keep the frames in order.'],
+  ['A stick person waves. What moves in each frame?', 'Only the arm', ['The whole body', 'The ground', 'Nothing'], 'Trace the body every time. Only the arm moves.'],
+  ['In the UFO flipbook, why trace the UFO every time?', 'So it stays the same', ['So it gets bigger', 'So it vanishes', 'So it changes colour'], 'Tracing keeps it consistent.'],
+
+  ['What is a storyboard?', 'A plan for a film, drawn as a row of pictures', ['A board to stand on', 'A list of names', 'The last frame'], 'A storyboard plans what happens before you start.'],
+  ['What does frame rate mean?', 'How many photos play every second', ['How big a frame is', 'How long a film is', 'The colour of a frame'], 'We use 10 photos every second.'],
+  ['Our films play 10 photos a second. How many photos for 5 seconds?', '50', ['15', '5', '500'], '5 × 10 = 50 photos.'],
+  ['A film is 7 seconds long. How many photos does it need?', '70', ['17', '7', '700'], '7 × 10 = 70 photos.'],
+  ['A film is 6 seconds long. How many photos does it need?', '60', ['16', '6', '600'], '6 × 10 = 60 photos.'],
+  ['A film is 12 seconds long. How many photos does it need?', '120', ['22', '12', '1,200'], '12 × 10 = 120 photos.'],
+  ['What does achievable mean?', 'Something you can really finish in the time', ['Something very hard', 'Something very long', 'Something already finished'], 'Plan a film you can really finish.'],
+  ['A whole army builds a fort in 200 photos. What is the problem?', 'Too many photos to finish', ['It is too short', 'There are no characters', 'Nothing is wrong'], 'Two hundred photos is far too many to finish.'],
+  ['Two armies with 12 soldiers fight. What is the problem?', 'Too many things move in every photo', ['It is too short', 'There are no characters', 'It is too easy'], 'Twelve things to move in every photo is too fiddly.'],
+  ['What goes in each storyboard panel?', 'What moves, what stays the same and how many photos', ['Only the title', 'Only your name', 'The weather'], 'Each panel says what moves, what stays and how many photos.'],
+  ['What can go wrong with no plan?', 'Nobody remembers what happens next', ['Nothing ever goes wrong', 'The film gets better', 'The iPad breaks'], 'A plan keeps everyone on the same film.'],
+  ['A big move needs...', 'More photos to look smooth', ['Fewer photos', 'No photos', 'A new background'], 'A bigger move needs more photos to look smooth.'],
+
+  ['In the app, what does the grey picture show?', 'Your last frame', ['Your next frame', 'A mistake', 'The background'], 'The grey frame helps you keep things the same size.'],
+  ['At the top of a bounce, the ball is...', 'Slow, with tiny gaps', ['Fast, with big gaps', 'Squashed flat', 'Gone'], 'At the top the ball is slow, so the gaps are tiny.'],
+  ['On easy, what shows you where to draw?', 'A faint blue marker', ['A red arrow', 'A sound', 'Nothing at all'], 'Easy shows a faint blue marker. Hard does not.'],
+  ['20 frames play at 10 frames a second. How long is it?', '2 seconds', ['20 seconds', '10 seconds', '1 second'], '20 ÷ 10 = 2 seconds.'],
+  ['A face blinks. What changes in each frame?', 'Only the eyes', ['The whole face', 'The background', 'The hair'], 'Only draw again the part that moves.'],
+  ['A flower grows. What do you add in each frame?', 'A little more', ['A lot more', 'Nothing', 'A new flower'], 'Add a little more each frame so it grows smoothly.'],
+  ['A rocket takes off. How should the gaps change?', 'Small at the start, big by the end', ['Big at the start, small at the end', 'All the same', 'No gaps at all'], 'It starts slow, then speeds up.'],
+  ['In the app, what is the Stays layer for?', 'The part that stays the same in every frame', ['The part that moves', 'The sound', 'The title'], 'Draw it once on Stays and it shows in every frame.']
+];
+
+/* ---------- saving ---------- */
+var NL = SMASH.LEVELS.length;
+var SAVE = { stars:[], qi:0, order:null };
+try{ var sv = JSON.parse(localStorage.getItem('hbsmash34') || 'null'); if(sv && sv.stars) SAVE = sv; }catch(e){}
+function save(){ try{ localStorage.setItem('hbsmash34', JSON.stringify(SAVE)); }catch(e){} }
+function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+if(!SAVE.order || SAVE.order.length !== QS.length){ SAVE.order = shuffle(QS.map(function(_, i){ return i; })); SAVE.qi = 0; }
+function nextQ(){
+  if(SAVE.qi >= SAVE.order.length){ var lastQ = SAVE.order[SAVE.order.length - 1]; SAVE.order = shuffle(SAVE.order.slice()); if(SAVE.order[0] === lastQ) SAVE.order.push(SAVE.order.shift()); SAVE.qi = 0; }
+  var q = QS[SAVE.order[SAVE.qi++]]; save(); return q;
+}
+
+/* ---------- Mr White-bot's head ---------- */
+var FACES = {};
+function loadFace(name){
+  return new Promise(function(res){
+    var im = new Image();
+    im.onload = function(){
+      var n = 128, c = document.createElement('canvas'); c.width = c.height = n;
+      var x = c.getContext('2d'), s = Math.min(im.width, im.height);
+      x.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, n, n);
+      try{
+        var d = x.getImageData(0, 0, n, n), p = d.data;
+        for(var i = 0; i < p.length; i += 4){
+          var row = (i / 4 / n) | 0, l = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / 255;
+          l = Math.min(1, l * 1.15) * (row % 3 === 2 ? .55 : 1);
+          p[i] = 6 + 71 * l; p[i + 1] = 20 + 228 * l; p[i + 2] = 12 + 143 * l; p[i + 3] = 255;
+        }
+        x.putImageData(d, 0, 0);
+      }catch(e){}
+      FACES[name] = c; res();
+    };
+    im.onerror = function(){ res(); };
+    im.src = 'whiteflix/img/face_' + name + '.webp';
+  });
+}
+function rr(x, X, Y, W, H, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+// draws the head as a square of side s with its top-left at 0,0
+function drawHead(x, s, face){
+  var g = x.createLinearGradient(0, 0, s * .6, s);
+  g.addColorStop(0, '#f5f7fc'); g.addColorStop(1, '#c4cad6');
+  rr(x, 0, 0, s, s, s * .16); x.fillStyle = g; x.fill();
+  x.lineWidth = s * .045; x.strokeStyle = '#757b88'; x.stroke();
+  x.fillStyle = '#8a909c';
+  [[.1, .1], [.9, .1], [.1, .9], [.9, .9]].forEach(function(b){ x.beginPath(); x.arc(s * b[0], s * b[1], s * .04, 0, 7); x.fill(); });
+  var m = s * .17, w = s - 2 * m;
+  rr(x, m - s * .03, m - s * .03, w + s * .06, w + s * .06, s * .1); x.fillStyle = '#171a20'; x.fill();
+  x.save(); rr(x, m, m, w, w, s * .07); x.clip();
+  x.fillStyle = '#06140c'; x.fillRect(m, m, w, w);
+  if(FACES[face]) x.drawImage(FACES[face], m, m, w, w);
+  var v = x.createRadialGradient(s / 2, s / 2, w * .3, s / 2, s / 2, w * .75);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)');
+  x.fillStyle = v; x.fillRect(m, m, w, w);
+  x.restore();
+}
+var SPR = {};
+function makeSprites(){
+  ['smile', 'shock', 'stare'].forEach(function(f){
+    var c = document.createElement('canvas'), n = 192; c.width = c.height = n;
+    drawHead(c.getContext('2d'), n, f); SPR[f] = c;
+  });
+}
+function paintFace(cv, f){ var x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(SPR[f], 0, 0, cv.width, cv.height); }
+
+
+/* ---------- screen and world ---------- */
+var cv = $('cv'), cx = cv.getContext('2d'), W = 0, H = 0, DPR = 1, K = 20, GY = 0, OX = 0;
+var VX0 = 9.4, WORLD_W = 30.3, WORLD_H = 13;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  K = Math.min(W / WORLD_W, (H - 70) / WORLD_H); GY = H - 60; OX = (W - WORLD_W * K) / 2 - VX0 * K;
+}
+addEventListener('resize', resize); resize();
+function sx(x){ return OX + x * K; }
+function sy(y){ return GY - y * K; }
+function wx(px){ return (px - OX) / K; }
+function wy(py){ return (GY - py) / K; }
+
+var G = null, FX = [];
+function startLevel(li){
+  G = { li:li, s:SMASH.make(li), state:'aim', pull:null, acc:0, last:performance.now(), qRight:0, qAll:0, extra:0 };
+  FX = []; show(null); hud();
+}
+function show(id){ ['menu', 'q', 'pause', 'done'].forEach(function(k){ $(k).hidden = k !== id; }); $('hud').hidden = !!id || !G; }
+function hud(){
+  if(!G) return;
+  $('lvName').textContent = 'LEVEL ' + (G.li + 1);
+  $('hHeads').textContent = G.s.heads + ' to go';
+  var h = ''; for(var i = 0; i < G.s.reels; i++) h += '<i></i>'; $('hReels').innerHTML = h;
+}
+
+/* ---------- aiming: drag back from the slingshot and let go ---------- */
+var aimId = null;
+function pullFrom(e){
+  var x = wx(e.clientX) - SMASH.SLING.x, y = wy(e.clientY) - SMASH.SLING.y, d = Math.hypot(x, y);
+  if(d > SMASH.MAXPULL){ x *= SMASH.MAXPULL / d; y *= SMASH.MAXPULL / d; }
+  return { x:x, y:y };
+}
+cv.addEventListener('pointerdown', function(e){
+  e.preventDefault();
+  if(!G || G.state !== 'aim' || aimId !== null || G.s.reels < 1) return;
+  if(Math.hypot(wx(e.clientX) - SMASH.SLING.x, wy(e.clientY) - SMASH.SLING.y) > 6 && wx(e.clientX) > SMASH.SLING.x + 6) return;
+  aimId = e.pointerId; try{ cv.setPointerCapture(aimId); }catch(x){}
+  G.pull = pullFrom(e);
+});
+cv.addEventListener('pointermove', function(e){ if(e.pointerId === aimId && G) G.pull = pullFrom(e); });
+function letGo(e){
+  if(e.pointerId !== aimId) return; aimId = null;
+  if(!G || G.state !== 'aim' || !G.pull) return;
+  var p = G.pull; G.pull = null;
+  if(Math.hypot(p.x, p.y) < .5) return;   // a tiny pull is a slip, not a shot
+  SMASH.fire(G.s, p); G.state = 'fly'; hud();
+}
+cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo);
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+document.addEventListener('touchmove', function(e){ e.preventDefault(); }, { passive:false });
+document.addEventListener('visibilitychange', function(){ if(document.hidden && G && (G.state === 'aim' || G.state === 'fly')) pause(); });
+
+function pause(){ if(!G) return; G.was = G.state; G.state = 'pause'; show('pause'); }
+$('bPause').addEventListener('click', pause);
+$('pGo').addEventListener('click', function(){ G.state = G.was; G.last = performance.now(); show(null); });
+$('pRestart').addEventListener('click', function(){ startLevel(G.li); });
+$('pMenu').addEventListener('click', toMenu);
+$('dMenu').addEventListener('click', toMenu);
+function toMenu(){ G = null; renderMenu(); show('menu'); }
+
+/* ---------- the loop: a fixed physics step, so every iPad gets the same game ---------- */
+var STEP = 1 / 60;
+function frame(now){
+  requestAnimationFrame(frame);
+  if(G && (G.state === 'fly' || G.state === 'aim')){
+    var dt = Math.min(.1, (now - G.last) / 1000); G.last = now; G.acc += dt;
+    while(G.acc >= STEP){
+      G.acc -= STEP;
+      var gone = SMASH.step(G.s, STEP);
+      gone.forEach(burst);
+      if(gone.length) hud();
+      if(G.state === 'fly' && SMASH.settled(G.s)){ endShot(); break; }
+    }
+  } else if(G) G.last = now;
+  FX = FX.filter(function(f){ f.t += 1 / 60; f.x += f.vx / 60; f.y += f.vy / 60; f.vy -= 14 / 60; return f.t < f.life; });
+  if(G) draw(now);
+}
+function burst(b){
+  var u = b.getUserData(), p = b.getPosition(), col = u.kind === 'head' ? '#4df89b' : u.mat === 'glass' ? '#9fdcff' : u.mat === 'stone' ? '#9aa3b8' : '#c58a4e';
+  for(var i = 0; i < 14; i++) FX.push({ x:p.x, y:p.y, vx:(Math.random() - .5) * 10, vy:Math.random() * 9, t:0, life:.6 + Math.random() * .5, c:col, s:.12 + Math.random() * .22 });
+}
+function endShot(){
+  var s = G.s; s.flying = false;
+  if(s.reel){ s.world.destroyBody(s.reel); s.reel = null; }
+  if(s.heads <= 0){ win(); return; }
+  if(s.reels <= 0){ G.state = 'q'; setTimeout(ask, 500); return; }
+  G.state = 'aim'; hud();
+}
+
+/* ---------- questions ---------- */
+function ask(){
+  if(!G) return; G.qAll++;
+  var q = nextQ(), opts = shuffle([q[1]].concat(q[2]));
+  paintFace($('qFace'), 'shock');
+  $('qTag').textContent = 'OUT OF REELS, ' + G.s.heads + ' TO GO';
+  $('qText').textContent = q[0];
+  $('qMsg').innerHTML = '<strong>Right:</strong> two more reels. <strong>Wrong:</strong> wait, then start the level again.';
+  $('qGo').hidden = true;
+  var box = $('qAns'); box.className = 'ans hold'; box.innerHTML = '';
+  clearTimeout(G.holdT); G.holdT = setTimeout(function(){ box.classList.remove('hold'); }, 1500);
+  opts.forEach(function(o, i){
+    var b = document.createElement('button'); b.innerHTML = '<span>' + 'ABCD'[i] + '</span>'; b.appendChild(document.createTextNode(o));
+    b.addEventListener('click', function(){ answer(b, o === q[1], q); });
+    box.appendChild(b);
+  });
+  show('q');
+}
+function answer(b, ok, q){
+  var box = $('qAns'), go = $('qGo'); box.classList.add('locked');
+  [].forEach.call(box.children, function(x){ if(x.textContent.slice(1) === q[1]) x.classList.add('right'); });
+  if(ok){
+    G.qRight++; paintFace($('qFace'), 'smile');
+    $('qMsg').innerHTML = '<strong>Right.</strong> ' + q[3];
+    go.innerHTML = ic('play') + 'Two more reels'; go.disabled = false;
+    go.onclick = function(){ G.s.reels += 2; G.extra += 2; G.state = 'aim'; G.last = performance.now(); show(null); hud(); };
+  } else {
+    b.classList.add('wrong'); paintFace($('qFace'), 'stare');
+    $('qMsg').innerHTML = '<strong>Not this time.</strong> ' + q[3];
+    var n = 10, li = G.li; go.disabled = true; go.onclick = function(){ startLevel(li); };
+    go.innerHTML = ic('redo') + 'Start again in ' + n;
+    clearInterval(G.waitT);
+    G.waitT = setInterval(function(){ n--; if(n > 0) go.innerHTML = ic('redo') + 'Start again in ' + n; else { clearInterval(G.waitT); go.disabled = false; go.innerHTML = ic('redo') + 'Start again'; } }, 1000);
+  }
+  go.hidden = false;
+}
+
+function win(){
+  G.state = 'won';
+  // stars: 3 for two or more reels left, 2 for one, 1 for none; extra reels from questions don't count
+  var left = Math.max(0, G.s.reels - G.extra), st = left >= 2 ? 3 : left === 1 ? 2 : 1;
+  if(G.extra) st = 1;
+  SAVE.stars[G.li] = Math.max(SAVE.stars[G.li] || 0, st); save();
+  paintFace($('dFace'), 'shock');
+  $('dTitle').textContent = 'Level ' + (G.li + 1) + ' smashed';
+  $('dStars').innerHTML = [1, 2, 3].map(function(k){ return '<span class="' + (k <= st ? 'on' : '') + '">' + ic('star') + '</span>'; }).join('');
+  $('dSub').textContent = st === 3 ? 'Smashed with reels to spare.' : 'Play it again using fewer reels for more stars.';
+  var nb = $('dNext'), li = G.li;
+  if(li < NL - 1){ nb.innerHTML = ic('next') + 'Level ' + (li + 2); nb.onclick = function(){ startLevel(li + 1); }; }
+  else { nb.innerHTML = ic('restart') + 'Play again'; nb.onclick = function(){ startLevel(li); }; }
+  setTimeout(function(){ if(G && G.state === 'won') show('done'); }, 700);
+}
+
+/* ---------- drawing ---------- */
+var MATC = { wood:['#A46A35', '#6B4423'], stone:['#7C8596', '#4A5160'], glass:['rgba(110,193,242,.28)', '#6EC1F2'] };
+function draw(now){
+  var x = cx; x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  var sky = x.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#121730'); sky.addColorStop(1, '#25335a');
+  x.fillStyle = sky; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,.04)';
+  for(var i = 0; i < 9; i++){ var bx = ((i * 211) % 1000) / 1000 * W, bh = (60 + (i * 97) % 160) * (H / 800); x.fillRect(bx, GY - bh, 70 * K / 20, bh); }
+  x.fillStyle = '#0b0c0f'; x.fillRect(0, GY, W, H - GY);
+  x.fillStyle = '#ffd23f'; x.fillRect(0, GY - 2, W, 4);
+  var s = G.s, SL = SMASH.SLING;
+  // the slingshot, back half
+  x.lineCap = 'round'; x.strokeStyle = '#6B4423'; x.lineWidth = K * .38;
+  x.beginPath(); x.moveTo(sx(SL.x), sy(0)); x.lineTo(sx(SL.x), sy(SL.y - 1)); x.lineTo(sx(SL.x - .6), sy(SL.y + .3)); x.moveTo(sx(SL.x), sy(SL.y - 1)); x.lineTo(sx(SL.x + .6), sy(SL.y + .3)); x.stroke();
+  var aiming = G.state === 'aim' && s.reels > 0, rp = aiming ? { x:SL.x + (G.pull ? G.pull.x : 0), y:SL.y + (G.pull ? G.pull.y : 0) } : null;
+  if(rp){ x.strokeStyle = '#ffd23f'; x.lineWidth = K * .14; x.beginPath(); x.moveTo(sx(SL.x - .6), sy(SL.y + .3)); x.lineTo(sx(rp.x), sy(rp.y)); x.lineTo(sx(SL.x + .6), sy(SL.y + .3)); x.stroke(); }
+  // where it will go: dots for the first part of the flight
+  if(rp && G.pull && Math.hypot(G.pull.x, G.pull.y) > .5){
+    var vx = -G.pull.x * SMASH.POWER, vy = -G.pull.y * SMASH.POWER;
+    x.fillStyle = 'rgba(255,255,255,.75)';
+    for(var t = .08; t < .9; t += .08){ var px = rp.x + vx * t, py = rp.y + vy * t - 5 * t * t; x.beginPath(); x.arc(sx(px), sy(py), Math.max(2, K * .09 * (1 - t * .6)), 0, 7); x.fill(); }
+  }
+  // blocks and heads
+  s.bodies.forEach(function(b){
+    var u = b.getUserData(), p = b.getPosition(), a = b.getAngle(), w = u.w * K, h = u.h * K;
+    x.save(); x.translate(sx(p.x), sy(p.y)); x.rotate(-a);
+    if(u.kind === 'head'){
+      x.drawImage(u.dmg > 0 ? SPR.shock : SPR.smile, -w / 2, -h / 2, w, h);
+    } else {
+      var c = MATC[u.mat]; x.fillStyle = c[0]; x.fillRect(-w / 2, -h / 2, w, h); x.lineWidth = Math.max(2, K * .07); x.strokeStyle = c[1]; x.strokeRect(-w / 2, -h / 2, w, h);
+      if(u.mat === 'wood'){ x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 1; for(var g = 1; g < 3; g++){ if(w > h){ x.beginPath(); x.moveTo(-w / 2 + 3, -h / 2 + g * h / 3); x.lineTo(w / 2 - 3, -h / 2 + g * h / 3); x.stroke(); } else { x.beginPath(); x.moveTo(-w / 2 + g * w / 3, -h / 2 + 3); x.lineTo(-w / 2 + g * w / 3, h / 2 - 3); x.stroke(); } } }
+      var dmg = Math.min(1, u.dmg / u.hp);
+      if(dmg > .25){ x.strokeStyle = 'rgba(11,12,15,' + (dmg * .8).toFixed(2) + ')'; x.lineWidth = 2; x.beginPath(); x.moveTo(-w * .3, -h * .4); x.lineTo(0, 0); x.lineTo(w * .2, -h * .1); x.moveTo(0, 0); x.lineTo(-w * .05, h * .4); x.stroke(); }
+    }
+    x.restore();
+  });
+  // the reel in flight, or waiting in the sling
+  function reel(px, py, ang){
+    var r = SMASH.REEL_R * K; x.save(); x.translate(sx(px), sy(py)); x.rotate(-ang);
+    x.fillStyle = '#1c1f26'; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); x.lineWidth = Math.max(2, r * .22); x.strokeStyle = '#ffd23f'; x.stroke();
+    x.fillStyle = '#ffd23f'; for(var k = 0; k < 5; k++){ var q = k * Math.PI * 2 / 5; x.beginPath(); x.arc(Math.cos(q) * r * .5, Math.sin(q) * r * .5, r * .16, 0, 7); x.fill(); }
+    x.beginPath(); x.arc(0, 0, r * .12, 0, 7); x.fill(); x.restore();
+  }
+  if(s.reel){ var rq = s.reel.getPosition(); reel(rq.x, rq.y, s.reel.getAngle()); }
+  else if(rp) reel(rp.x, rp.y, 0);
+  // front half of the slingshot
+  x.strokeStyle = '#8A5A2B'; x.lineWidth = K * .3; x.beginPath(); x.moveTo(sx(SL.x), sy(SL.y - 1)); x.lineTo(sx(SL.x + .6), sy(SL.y + .3)); x.stroke();
+  FX.forEach(function(f){ x.globalAlpha = Math.max(0, 1 - f.t / f.life); x.fillStyle = f.c; x.fillRect(sx(f.x) - f.s * K / 2, sy(f.y) - f.s * K / 2, f.s * K, f.s * K); }); x.globalAlpha = 1;
+  if(G.state === 'aim' && !G.pull && s.reels > 0 && !G.hinted){ x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '600 ' + Math.round(K * .7) + 'px ' + getComputedStyle(document.body).fontFamily; x.textAlign = 'center'; x.fillText('Drag back to aim', sx(SL.x + 2), sy(SL.y + 3)); x.textAlign = 'left'; }
+  if(s.reel) G.hinted = true;
+}
+
+/* ---------- menu ---------- */
+function renderMenu(){
+  var h = '';
+  for(var i = 0; i < NL; i++){
+    var open = i === 0 || SAVE.stars[i - 1], st = SAVE.stars[i] || 0;
+    h += '<button class="lvb" type="button" data-li="' + i + '"' + (open ? '' : ' disabled') + '>' + (open ? '<span class="n">' + (i + 1) + '</span><span class="stars">' + [1, 2, 3].map(function(k){ return '<span class="' + (k <= st ? 'on' : '') + '">' + ic('star') + '</span>'; }).join('') + '</span>' : '<span class="n">' + ic('lock') + '</span>') + '</button>';
+  }
+  $('levels').innerHTML = h;
+  [].forEach.call(document.querySelectorAll('.lvb[data-li]'), function(b){ b.addEventListener('click', function(){ startLevel(+b.getAttribute('data-li')); }); });
+}
+function heroLoop(t){
+  if(!$('menu').hidden && SPR.smile){
+    var c = $('heroCv'), h = c.getContext('2d'); h.clearRect(0, 0, 300, 300);
+    var ph = (t / 1600) % 1, fall = Math.min(1, ph * 2.2);
+    h.save(); h.translate(150, 190 + fall * fall * 40); h.rotate(fall * .5);
+    h.drawImage(ph > .45 && ph < .7 ? SPR.shock : SPR.smile, -70, -70, 140, 140); h.restore();
+  }
+  requestAnimationFrame(heroLoop);
+}
+Promise.all(['smile', 'shock', 'stare'].map(loadFace)).then(function(){ makeSprites(); renderMenu(); requestAnimationFrame(frame); requestAnimationFrame(heroLoop); });
+</script>
+</body>
+</html>
