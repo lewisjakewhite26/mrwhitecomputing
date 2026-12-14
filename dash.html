@@ -155,8 +155,8 @@ var CORE = (function(){
   // # block   ^ spike   p jump pad   o jump ring
   var T = {
     s1:['^'], s2:['^^'], b1:['#'], b3:['###'], st:['..##','####'], hop:['#...#'],
-    pd:['p^^^^'], s1s1:['^....^'], bsp:['###..^'],
-    s3:['^^^'], ps:['...^...','#######'], ring:['..o...','......','^^^^^^'],
+    pd:['p^^^'], s1s1:['^....^'], bsp:['###..^'],
+    s3:['^^^'], ps:['...^...','#######'], ring:['..o..','.....','^^^^^'],
     st3:['....##','..####','######'], bb:['#^#^#'], high:['.....######','...........','p....^^^^^^'],
     s2s1:['^^...^'], plat:['##^^##^^##'],
     ring2:['..o...o....','...........','^^^^^^^^^^^'], ps2:['..^....^..','##########'],
@@ -165,15 +165,15 @@ var CORE = (function(){
   };
   var POOLS = [
     ['s1','s2','b1','b3','st','hop','s1s1','bsp','pd'],
-    ['s2','s3','b3','st','ps','bb','pd','high','s2s1','ring','st3'],
-    ['s3','ps','ring','st3','bb','high','plat','ring2','ps2','s2s2','bs3','s2s1'],
+    ['s2','b3','st','ps','bb','pd','high','s2s1','ring','st3'],
+    ['ps','ring','st3','bb','high','plat','ps2','s2s2','s2s1','pd'],
     ['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb']
   ];
   var LEVELS = [
-    { name:'Take 1', speed:8.6, len:620, gap:[5,8], seed:11, sky:'#2b1d4d', cps:2 },
-    { name:'Take 2', speed:9.4, len:700, gap:[4,7], seed:23, sky:'#14284d', cps:2 },
+    { name:'Take 1', speed:8.2, len:610, gap:[5,8], seed:11, sky:'#2b1d4d', cps:2 },
+    { name:'Take 2', speed:9.0, len:680, gap:[4,7], seed:23, sky:'#14284d', cps:2 },
     { name:'Take 3', speed:10.2, len:780, gap:[4,6], seed:37, sky:'#43162b', cps:2 },
-    { name:'Final cut', speed:10.8, len:820, gap:[3,6], seed:53, sky:'#0f3534', cps:0 }
+    { name:'Final cut', speed:10.8, len:820, gap:[4,6], seed:53, sky:'#0f3534', cps:0 }
   ];
 
   function rng(seed){ var s = seed >>> 0; return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -190,8 +190,11 @@ var CORE = (function(){
     while(x < L.len){
       var k; do { k = only || pool[Math.floor(r() * pool.length)]; } while(!only && k === last && pool.length > 1);
       last = k;
+      // a pad needs a long run-up, or a late jump carries you straight over it
+      var rows = T[k]; if(rows[rows.length - 1][0] === 'p' && gaps.length && gaps[gaps.length - 1].w < 7){ x += 7 - gaps[gaps.length - 1].w; gaps[gaps.length - 1].w = 7; }
       var w = stamp(T[k], x, objs);
       var g = L.gap[0] + Math.floor(r() * (L.gap[1] - L.gap[0] + 1));
+      if(T[k].join('').indexOf('o') >= 0) g = Math.max(g, 6); // time to land after a ring
       gaps.push({ x:x + w, w:g });
       x += w + g;
     }
@@ -221,7 +224,7 @@ var CORE = (function(){
   // strict widens every hazard, so a level that passes strict has room for error
   function step(w, s, held, strict){
     if(s.dead || s.won) return;
-    var m = strict ? 0.08 : 0, py0 = s.y;
+    var m = strict ? (typeof strict === 'number' ? strict : 0.08) : 0, mb = Math.min(m, 0.08), py0 = s.y;
     s.x += w.speed * DT;
     if(s.fresh > 0) s.fresh -= DT;
     if(held && s.g){ s.vy = V0; s.g = false; s.fresh = 0; }
@@ -235,8 +238,8 @@ var CORE = (function(){
         var o = col[i];
         if(o.t === '#'){
           if(!hit(s.x, s.y, 1, 1, o.x, o.y, 1, 1)) continue;
-          if(s.vy <= 0 && py0 >= o.y + 1 - 0.3 + m){ s.y = o.y + 1; s.vy = 0; g = true; }
-          else if(hit(s.x + .1 - m, s.y + .1 - m, .8 + 2 * m, .8 + 2 * m, o.x, o.y, 1, 1)){ s.dead = true; return; }
+          if(s.vy <= 0 && py0 >= o.y + 1 - 0.3 + mb){ s.y = o.y + 1; s.vy = 0; g = true; }
+          else if(hit(s.x + .1 - mb, s.y + .1 - mb, .8 + 2 * mb, .8 + 2 * mb, o.x, o.y, 1, 1)){ s.dead = true; return; }
         } else if(o.t === '^'){
           if(hit(s.x + .12, s.y + .1, .76, .8, o.x + .38 - m, o.y, .24 + 2 * m, .5 + m)){ s.dead = true; return; }
         } else if(o.t === 'p'){
