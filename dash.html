@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0c0f">
+<title>Mr White-bot Dash</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--bg:#0b0c0f;--panel:#15171c;--panel2:#1c1f26;--edge:#2c303a;--tx:#f4f5f7;--mut:#b9bfcb;--yel:#ffd23f;--red:#ff5b4f;--ok:#3ddc84;
+    --font:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;--mono:ui-monospace,Menlo,"SF Mono",Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--font);overflow:hidden;overscroll-behavior:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;position:fixed;inset:0}
+  [hidden]{display:none!important}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+  .i{width:1em;height:1em;fill:currentColor;flex:none}
+  canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+  /* in-game controls */
+  .hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 18px) 0 calc(env(safe-area-inset-left) + 18px);display:flex;align-items:flex-start;gap:16px;pointer-events:none}
+  .hud button{pointer-events:auto;width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:26px}
+  .prog{flex:1;max-width:560px;margin:8px auto 0;text-align:center}
+  .bar{height:14px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--yel)}
+  .pct{font:700 20px/1 var(--mono);margin-top:9px}
+
+  /* screens */
+  .scr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px calc(env(safe-area-inset-right) + 40px) 24px calc(env(safe-area-inset-left) + 40px)}
+  .dim{background:rgba(11,12,15,.88)}
+
+  #menu{background:var(--bg);align-items:stretch;padding-top:calc(env(safe-area-inset-top) + 22px)}
+  .mwrap{width:100%;max-width:1060px;margin:0 auto;display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+  .backl{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:calc(env(safe-area-inset-left) + 24px);display:flex;align-items:center;gap:10px;color:var(--mut);font-size:17px;font-weight:600;text-decoration:none;padding:10px 4px;min-height:44px}
+  .hero canvas{width:150px;height:150px;display:block;margin-bottom:26px}
+  h1{font-size:52px;line-height:1.02;font-weight:800;letter-spacing:-.02em}
+  .lead{color:var(--mut);font-size:19px;line-height:1.45;margin-top:16px;max-width:420px}
+  .how{margin-top:26px;display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center;font-size:17px;color:var(--tx)}
+  .how .k{width:40px;height:40px;display:grid;place-items:center}
+  .how svg.sw{width:34px;height:34px}
+  .lv{display:flex;flex-direction:column;border-top:1px solid var(--edge)}
+  .row{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:18px;min-height:96px;padding:10px 6px;border-bottom:1px solid var(--edge);text-align:left;width:100%}
+  .row .n{font:700 30px/1 var(--mono);color:var(--yel)}
+  .row b{display:block;font-size:24px;font-weight:800}
+  .row span{display:block;color:var(--mut);font-size:16px;margin-top:5px;line-height:1.35}
+  .row .st{font:700 17px/1 var(--mono);color:var(--mut);display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .row .st.done{color:var(--ok)}
+  .row .go{width:48px;height:48px;border-radius:50%;background:var(--yel);color:#111;display:grid;place-items:center;font-size:22px}
+  .row.locked{opacity:.42}
+  .row.locked .n{color:var(--mut)}
+
+  /* question */
+  .card{width:100%;max-width:900px}
+  .card canvas{width:96px;height:96px;display:block;margin-bottom:20px}
+  .tag{font:700 16px/1 var(--mono);color:var(--yel);letter-spacing:.06em}
+  .card h2{font-size:36px;line-height:1.2;margin:12px 0 24px;font-weight:800}
+  .ans{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .ans button{min-height:100px;background:var(--panel);border:3px solid var(--edge);border-radius:18px;display:flex;align-items:center;gap:18px;padding:14px 24px;font-size:24px;font-weight:700;text-align:left;line-height:1.2}
+  .ans button span{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.08);display:grid;place-items:center;font:700 20px var(--mono);color:var(--yel);flex:none}
+  .ans button.right{border-color:var(--ok);background:#12301f}
+  .ans button.right span{background:var(--ok);color:#0b0c0f}
+  .ans button.wrong{border-color:var(--red);background:#3a1614}
+  .ans button.wrong span{background:var(--red);color:#0b0c0f}
+  .ans.locked button{pointer-events:none}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:22px;min-height:64px}
+  .foot p{color:var(--mut);font-size:19px;line-height:1.4;max-width:560px}
+  .foot p strong{color:var(--tx)}
+  .btn{min-height:64px;padding:0 30px;border-radius:18px;background:var(--yel);color:#111;font-size:22px;font-weight:800;display:inline-flex;align-items:center;gap:12px;flex:none}
+  .btn.ghost{background:rgba(255,255,255,.1);color:var(--tx)}
+
+  /* level done and pause */
+  .end{text-align:center;max-width:720px}
+  .end canvas{width:120px;height:120px;margin:0 auto 22px;display:block}
+  .end h2{font-size:48px;font-weight:800;line-height:1.05}
+  .end .sub{color:var(--mut);font-size:20px;margin-top:12px}
+  .nums{display:flex;justify-content:center;gap:64px;margin:34px 0 38px}
+  .nums b{display:block;font:700 54px/1 var(--mono);color:var(--yel)}
+  .nums span{display:block;color:var(--mut);font-size:17px;margin-top:10px}
+  .btns{display:flex;justify-content:center;gap:16px}
+
+  #rot{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;text-align:center;padding:40px;z-index:9;font-size:24px;font-weight:700;line-height:1.4}
+  @media (orientation:portrait){ #rot{display:flex} }
+  @media (max-height:640px){ h1{font-size:42px} .row{min-height:80px} .card h2{font-size:30px;margin-bottom:18px} .ans button{min-height:84px} .card canvas{display:none} }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div class="hud" id="hud" hidden>
+  <button id="bPause" aria-label="Pause"><svg class="i" viewBox="0 0 256 256"><path data-ic="pause"/></svg></button>
+  <div class="prog"><div class="bar"><i id="pbar"></i></div><div class="pct" id="pct">0%</div></div>
+  <button id="bMute" aria-label="Music on or off"><svg class="i" viewBox="0 0 256 256"><path id="muteIc" data-ic="spk"/></svg></button>
+</div>
+
+<div class="scr" id="menu">
+  <a class="backl" href="video-production.html"><svg class="i" viewBox="0 0 256 256"><path data-ic="back"/></svg>Video production</a>
+  <div class="mwrap">
+    <div class="hero">
+      <canvas id="heroCv" width="300" height="300"></canvas>
+      <h1>Mr White-bot Dash</h1>
+      <p class="lead">Get Mr White-bot to the end of each take. Every time he crashes, answer a question about making videos to get him running again.</p>
+      <div class="how">
+        <div class="k"><svg class="i" viewBox="0 0 256 256" style="font-size:32px;color:var(--yel)"><path data-ic="hand"/></svg></div><div>Tap to jump. Hold to keep jumping.</div>
+        <div class="k"><svg class="sw" viewBox="0 0 40 40"><path d="M6 34a14 14 0 0 1 28 0z" fill="#ffd23f"/></svg></div><div>Yellow pads throw you high.</div>
+        <div class="k"><svg class="sw" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="none" stroke="#ffd23f" stroke-width="5"/></svg></div><div>Tap while you touch a yellow ring to jump again.</div>
+      </div>
+    </div>
+    <div class="lv" id="levels"></div>
+  </div>
+</div>
+
+<div class="scr dim" id="q" hidden>
+  <div class="card">
+    <canvas id="qFace" width="192" height="192"></canvas>
+    <div class="tag" id="qTag"></div>
+    <h2 id="qText"></h2>
+    <div class="ans" id="qAns"></div>
+    <div class="foot"><p id="qMsg"></p><button class="btn" id="qGo" hidden></button></div>
+  </div>
+</div>
+
+<div class="scr dim" id="pause" hidden>
+  <div class="end">
+    <h2>Paused</h2>
+    <div class="btns" style="margin-top:34px">
+      <button class="btn ghost" id="pLevels"><svg class="i" viewBox="0 0 256 256"><path data-ic="list"/></svg>Levels</button>
+      <button class="btn" id="pGo"><svg class="i" viewBox="0 0 256 256"><path data-ic="play"/></svg>Carry on</button>
+    </div>
+  </div>
+</div>
+
+<div class="scr dim" id="done" hidden>
+  <div class="end">
+    <canvas id="dFace" width="240" height="240"></canvas>
+    <h2 id="dTitle"></h2>
+    <p class="sub" id="dSub"></p>
+    <div class="nums"><div><b id="dAtt"></b><span>Attempts</span></div><div><b id="dQ"></b><span>Questions right</span></div></div>
+    <div class="btns">
+      <button class="btn ghost" id="dLevels"><svg class="i" viewBox="0 0 256 256"><path data-ic="list"/></svg>Levels</button>
+      <button class="btn" id="dNext"></button>
+    </div>
+  </div>
+</div>
+
+<div id="rot">Turn your iPad on its side to play.</div>
+
+<script>
+/*CORE*/
+var CORE = (function(){
+  // units are blocks; y is up from the ground; the cube is one block
+  var DT = 1/240, G = 95, V0 = 20.2, PADV = 27.5, ORBV = 19.5, BUF = 0.12;
+
+  // templates: rows top to bottom, bottom row sits on the ground
+  // # block   ^ spike   p jump pad   o jump ring
+  var T = {
+    s1:['^'], s2:['^^'], b1:['#'], b3:['###'], st:['..##','####'], hop:['#...#'],
+    pd:['p^^^^'], s1s1:['^....^'], bsp:['###..^'],
+    s3:['^^^'], ps:['...^...','#######'], ring:['..o...','......','^^^^^^'],
+    st3:['....##','..####','######'], bb:['#^#^#'], high:['.....######','...........','p....^^^^^^'],
+    s2s1:['^^...^'], plat:['##^^##^^##'],
+    ring2:['..o...o....','...........','^^^^^^^^^^^'], ps2:['..^....^..','##########'],
+    bs3:['#...^^^'], s2s2:['^^..^^'], hring:['......o..#####','.........#####','p...^^^^^^^^^^'],
+    tower:['......##','....##..','..##....','##......']
+  };
+  var POOLS = [
+    ['s1','s2','b1','b3','st','hop','s1s1','bsp','pd'],
+    ['s2','s3','b3','st','ps','bb','pd','high','s2s1','ring','st3'],
+    ['s3','ps','ring','st3','bb','high','plat','ring2','ps2','s2s2','bs3','s2s1'],
+    ['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb']
+  ];
+  var LEVELS = [
+    { name:'Take 1', speed:8.6, len:620, gap:[5,8], seed:11, sky:'#2b1d4d', cps:2 },
+    { name:'Take 2', speed:9.4, len:700, gap:[4,7], seed:23, sky:'#14284d', cps:2 },
+    { name:'Take 3', speed:10.2, len:780, gap:[4,6], seed:37, sky:'#43162b', cps:2 },
+    { name:'Final cut', speed:10.8, len:820, gap:[3,6], seed:53, sky:'#0f3534', cps:0 }
+  ];
+
+  function rng(seed){ var s = seed >>> 0; return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+  function stamp(rows, x0, out){
+    var h = rows.length, w = 0;
+    rows.forEach(function(r, i){ w = Math.max(w, r.length); for(var c = 0; c < r.length; c++){ var ch = r[c]; if(ch !== '.') out.push({ t:ch, x:x0 + c, y:h - 1 - i }); } });
+    return w;
+  }
+
+  function build(li, only){
+    var L = LEVELS[li], r = rng(L.seed), objs = [], gaps = [], x = 14, last = '';
+    var pool = POOLS[li];
+    while(x < L.len){
+      var k; do { k = only || pool[Math.floor(r() * pool.length)]; } while(!only && k === last && pool.length > 1);
+      last = k;
+      var w = stamp(T[k], x, objs);
+      var g = L.gap[0] + Math.floor(r() * (L.gap[1] - L.gap[0] + 1));
+      gaps.push({ x:x + w, w:g });
+      x += w + g;
+    }
+    var len = x + 4;
+    var cps = [];
+    for(var c = 1; c <= L.cps; c++){
+      var want = len * c / (L.cps + 1), best = gaps[0];
+      gaps.forEach(function(gp){ if(gp.w >= 4 && Math.abs(gp.x - want) < Math.abs(best.x - want)) best = gp; });
+      cps.push(best.x + 1);
+    }
+    objs.forEach(function(o, i){ o.id = i + 1; });
+    return world(objs, len, L.speed, cps);
+  }
+
+  function world(objs, len, speed, cps){
+    var grid = {};
+    objs.forEach(function(o){ (grid[o.x] = grid[o.x] || []).push(o); });
+    var solid = {};
+    objs.forEach(function(o){ if(o.t === '#') solid[o.x + ',' + o.y] = 1; });
+    return { objs:objs, grid:grid, solid:solid, len:len, speed:speed, cps:cps || [] };
+  }
+
+  function spawn(x){ return { x:x || 0, y:0, vy:0, g:true, dead:false, won:false, used:0, fresh:0, rot:0, air:0 }; }
+
+  function hit(ax, ay, aw, ah, bx, by, bw, bh){ return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by; }
+
+  // strict widens every hazard, so a level that passes strict has room for error
+  function step(w, s, held, strict){
+    if(s.dead || s.won) return;
+    var m = strict ? 0.08 : 0, py0 = s.y;
+    s.x += w.speed * DT;
+    if(s.fresh > 0) s.fresh -= DT;
+    if(held && s.g){ s.vy = V0; s.g = false; s.fresh = 0; }
+    s.vy -= G * DT; s.y += s.vy * DT;
+    var g = false;
+    if(s.y <= 0){ s.y = 0; s.vy = 0; g = true; }
+    var cx = Math.floor(s.x);
+    for(var gx = cx - 1; gx <= cx + 2; gx++){
+      var col = w.grid[gx]; if(!col) continue;
+      for(var i = 0; i < col.length; i++){
+        var o = col[i];
+        if(o.t === '#'){
+          if(!hit(s.x, s.y, 1, 1, o.x, o.y, 1, 1)) continue;
+          if(s.vy <= 0 && py0 >= o.y + 1 - 0.3 + m){ s.y = o.y + 1; s.vy = 0; g = true; }
+          else if(hit(s.x + .1 - m, s.y + .1 - m, .8 + 2 * m, .8 + 2 * m, o.x, o.y, 1, 1)){ s.dead = true; return; }
+        } else if(o.t === '^'){
+          if(hit(s.x + .12, s.y + .1, .76, .8, o.x + .38 - m, o.y, .24 + 2 * m, .5 + m)){ s.dead = true; return; }
+        } else if(o.t === 'p'){
+          if(s.used !== o.id && hit(s.x, s.y, 1, 1, o.x + .1, o.y, .8, .3)){ s.vy = PADV; g = false; s.used = o.id; }
+        } else if(o.t === 'o'){
+          if(s.used !== o.id && s.fresh > 0 && hit(s.x, s.y, 1, 1, o.x - .15 + m, o.y - .15 + m, 1.3 - 2 * m, 1.3 - 2 * m)){ s.vy = ORBV; g = false; s.used = o.id; s.fresh = 0; }
+        }
+      }
+    }
+    s.g = g;
+    if(g){ s.air = 0; } else s.air += DT;
+    if(s.x >= w.len) s.won = true;
+  }
+
+  function nearRing(w, s){
+    var cx = Math.floor(s.x);
+    for(var gx = cx - 1; gx <= cx + 2; gx++){ var col = w.grid[gx]; if(!col) continue;
+      for(var i = 0; i < col.length; i++){ var o = col[i]; if(o.t === 'o' && s.used !== o.id && hit(s.x, s.y, 1, 1, o.x - .15, o.y - .15, 1.3, 1.3)) return true; } }
+    return false;
+  }
+
+  // breadth-first search over taps at 60 per second: can a perfect player finish?
+  function solve(w, strict, from){
+    var front = [spawn(from || 0)], tick = 0, best = 0;
+    while(front.length){
+      var next = [], seen = {};
+      for(var f = 0; f < front.length; f++){
+        var s0 = front[f], acts = (s0.g || nearRing(w, s0)) ? [0, 1] : [0];
+        for(var a = 0; a < acts.length; a++){
+          var s = Object.assign({}, s0);
+          if(acts[a] && !s.g) s.fresh = BUF;
+          for(var k = 0; k < 4; k++) step(w, s, acts[a] && k === 0 ? true : false, strict);
+          if(s.won) return { ok:true };
+          if(s.dead){ best = Math.max(best, s.x); continue; }
+          var key = s.y.toFixed(2) + '|' + s.vy.toFixed(1) + '|' + s.used;
+          if(!seen[key]){ seen[key] = 1; next.push(s); }
+        }
+      }
+      if(next.length > 600) next.length = 600;
+      front = next; tick++;
+    }
+    return { ok:false, at:best };
+  }
+
+  return { DT:DT, BUF:BUF, T:T, POOLS:POOLS, LEVELS:LEVELS, build:build, world:world, stamp:stamp, spawn:spawn, step:step, solve:solve };
+})();
+/*ENDCORE*/
+
+var IC = {"pause": "M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z", "play": "M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z", "spk": "M160,32.25V223.69a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.57-51A4,4,0,0,1,80,176.16V79.84a4,4,0,0,1,1.55-3.15l65.57-51a8,8,0,0,1,10,.16A8.27,8.27,0,0,1,160,32.25ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm126.77,20.84a8,8,0,0,0-.72,11.3,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88A8,8,0,0,0,186.74,100.84Zm40.89-26.17a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66Z", "mute": "M213.92,210.62a8,8,0,1,1-11.84,10.76L160,175.09v48.6a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.55-51A4,4,0,0,1,80,176.18V87.09L42.08,45.38A8,8,0,1,1,53.92,34.62Zm-27.21-55.46a8,8,0,0,0,11.29-.7,40,40,0,0,0,0-52.88,8,8,0,1,0-12,10.57,24,24,0,0,1,0,31.72A8,8,0,0,0,186.71,155.16Zm40.92-80.49a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66ZM153,119.87a4,4,0,0,0,7-2.7V32.25a8.27,8.27,0,0,0-2.88-6.4,8,8,0,0,0-10-.16L103.83,59.33a4,4,0,0,0-.5,5.85ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Z", "lock": "M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96Z", "back": "M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z", "check": "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z", "x": "M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z", "redo": "M228,128a100,100,0,0,1-98.66,100H128a99.39,99.39,0,0,1-68.62-27.29,12,12,0,0,1,16.48-17.45,76,76,0,1,0-1.57-109c-.13.13-.25.25-.39.37L54.89,92H72a12,12,0,0,1,0,24H24a12,12,0,0,1-12-12V56a12,12,0,0,1,24,0V76.72L57.48,57.06A100,100,0,0,1,228,128Z", "list": "M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z", "hand": "M64,64a48,48,0,0,1,96,0,8,8,0,0,1-16,0,32,32,0,0,0-64,0,8,8,0,0,1-16,0Zm143.23,56c-8.61.4-15.23,7.82-15.23,16.43v7.28a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V120.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,144,120v15.73a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V64.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,96,64V183.74a8.19,8.19,0,0,1-6.72,8.16l-.12,0a6.09,6.09,0,0,1-6-3.09l-21-36.44c-4.3-7.46-13.74-10.57-21.4-6.62A16,16,0,0,0,34.15,168L65.1,228.05A8,8,0,0,0,72,232H208a8,8,0,0,0,7.16-4.42c.36-.72,8.84-15.06,8.84-40.65V136A16,16,0,0,0,207.23,120Z", "flag": "M232,56V176a8,8,0,0,1-2.76,6c-15.28,13.23-29.89,18-43.82,18-18.91,0-36.57-8.74-53-16.85C105.87,170,82.79,158.61,56,179.77V224a8,8,0,0,1-16,0V56a8,8,0,0,1,2.77-6h0c36-31.18,68.31-15.21,96.79-1.12C167,62.46,190.79,74.2,218.76,50A8,8,0,0,1,232,56Z"};
+[].forEach.call(document.querySelectorAll('[data-ic]'), function(p){ p.setAttribute('d', IC[p.getAttribute('data-ic')]); });
+function ic(n){ return '<svg class="i" viewBox="0 0 256 256"><path d="' + IC[n] + '"/></svg>'; }
+function $(id){ return document.getElementById(id); }
+
+/* ---------- questions: everything comes from Video production Lessons 1 to 4 ---------- */
+// [question, right answer, [wrong answers], why]
+var QS = [
+  ['What is video?', 'Moving pictures, usually with sound', ['One photo on a screen', 'A drawing on paper', 'A song with no pictures'], 'Video is moving pictures, usually with sound, recorded so people can watch them later.'],
+  ['The news and the weather do which job?', 'Inform', ['Entertain', 'Promote', 'Document'], 'They tell us things we need to know, so they inform.'],
+  ['Films, cartoons and funny Shorts do which job?', 'Entertain', ['Inform', 'Promote', 'Document'], 'Their main job is to entertain us.'],
+  ['Adverts and film trailers do which job?', 'Promote', ['Inform', 'Entertain', 'Document'], 'They want you to buy something or go and see something, so they promote.'],
+  ['A video of the school play does which job?', 'Document', ['Promote', 'Entertain', 'Inform'], 'It keeps a record of what happened, so it documents.'],
+  ['A music video entertains you. What else does it do?', 'Sells the song', ['Reads the news', 'Records a wedding', 'Teaches a skill'], 'Plenty of videos do two jobs at once. A music video also promotes the song.'],
+  ['The Lion King opening played with different music. What changed?', 'Only the music', ['The pictures', 'The characters', 'The story'], 'The pictures stayed the same, but the new music changed how we felt.'],
+  ['What word means the feeling a video gives you?', 'Mood', ['Genre', 'Pixel', 'Take'], 'Mood is the feeling a video gives you. Filmmakers set it with music, sound and pictures.'],
+  ['About how long was the Cilit Bang advert?', 'About 30 seconds', ['About two hours', 'About ten minutes', 'About two seconds'], 'Adverts are short, and this one was about 30 seconds.'],
+  ['What did the Cilit Bang advert want you to do?', 'Buy the cleaning spray', ['Go to the cinema', 'Watch the next film', 'Learn to cook'], 'An advert promotes something. This one wanted you to buy the spray.'],
+  ['Why would Planet Earth not film an iguana like a pop video?', 'It has a different job to do', ['Iguanas cannot be filmed', 'Pop videos are too long', 'Nature videos have no music'], 'The way a video is filmed depends on the job it has to do.'],
+  ['What do quick cuts do in a trailer?', 'Build up the pace', ['Slow everything down', 'Make it quieter', 'Show the whole place'], 'Quick cuts make the pace build, which adds to the fear or excitement.'],
+
+  ['Which shot shows the whole place, with people small inside it?', 'Wide shot', ['Mid shot', 'Close-up', 'High angle'], 'A wide shot shows the whole place, so we know where we are.'],
+  ['Which shot shows a person from the waist up?', 'Mid shot', ['Wide shot', 'Close-up', 'Low angle'], 'A mid shot shows a person from the waist up: who they are and what they are doing.'],
+  ['Which shot shows just a face, or one small thing?', 'Close-up', ['Mid shot', 'Wide shot', 'Pan'], 'A close-up fills the screen with a face or one small thing.'],
+  ['Which shot is best for showing how someone feels?', 'Close-up', ['Wide shot', 'Mid shot', 'Pan'], 'A close-up on a face lets us see exactly how they feel.'],
+  ['Which shot is best for showing where we are?', 'Wide shot', ['Close-up', 'Mid shot', 'Tilt'], 'Going wide lets the audience see the whole place.'],
+  ['News presenters are usually filmed in which shot?', 'Mid shot', ['Close-up', 'Wide shot', 'High angle'], 'Presenters are usually in a mid shot, from the waist up.'],
+  ['A big crowd fills the stadium before kick-off. Which shot?', 'Wide shot', ['Close-up', 'Mid shot', 'Tilt up'], 'To show the whole stadium and crowd, go wide.'],
+  ['A tear runs down the winner’s cheek. Which shot?', 'Close-up', ['Wide shot', 'Mid shot', 'Pan'], 'A tear is tiny, so you need a close-up.'],
+  ['A tiny boat is lost in a huge stormy sea. Which shot?', 'Wide shot', ['Close-up', 'Mid shot', 'Low angle'], 'Going wide makes the boat look tiny in all that sea.'],
+  ['The weather presenter points at the map. Which shot?', 'Mid shot', ['Close-up', 'Pan', 'Low angle'], 'You see the presenter from the waist up, pointing at the map.'],
+  ['The penalty taker waits to shoot. Which shot shows how nervous he is?', 'Close-up', ['Wide shot', 'Mid shot', 'High angle'], 'In the Leicester penalty, a close-up on his face showed how he felt.'],
+  ['While the ball is moving in a football match, which shot does the camera use?', 'Wide shot', ['Close-up', 'Upside down', 'Black screen'], 'The camera goes wide so we can follow the play.'],
+
+  ['The camera is down low, looking up. What is that called?', 'Low angle', ['High angle', 'Eye level', 'Close-up'], 'A low angle looks up at someone.'],
+  ['The camera is up high, looking down. What is that called?', 'High angle', ['Low angle', 'Eye level', 'Wide shot'], 'A high angle looks down on someone.'],
+  ['The camera is as high as their eyes. What is that called?', 'Eye level', ['Low angle', 'High angle', 'Tilt'], 'Eye level puts the camera at the same height as their eyes.'],
+  ['How does a low angle make someone look?', 'Big and powerful', ['Small and alone', 'Equal, like a friend', 'Far away'], 'Looking up at someone makes them look big and powerful.'],
+  ['How does a high angle make someone look?', 'Small and alone', ['Big and powerful', 'Equal, like a friend', 'Happy'], 'Looking down on someone makes them look small and alone.'],
+  ['How does an eye-level shot make us feel about someone?', 'Equal, like a friend', ['Huge and scary', 'Small and alone', 'Far away'], 'At eye level they feel equal to us.'],
+  ['In Shrek, why does the camera look up at Shrek?', 'To make him look huge and scary', ['To make him look tiny', 'To show the sky', 'To hide his face'], 'A low angle made Shrek look huge and scary.'],
+  ['In Shrek, why does the camera look down on Donkey?', 'To make him look small and helpless', ['To make him look powerful', 'To show his feet', 'To make him funny'], 'A high angle made Donkey look small and helpless.'],
+  ['A villain walks in. Where does the camera go?', 'Low angle', ['High angle', 'Eye level', 'Behind a door'], 'Looking up at the villain makes them look big and powerful.'],
+  ['Your hero looks tiny next to something huge. Which angle?', 'High angle', ['Low angle', 'Eye level', 'Close-up'], 'Looking down on the hero makes them look small.'],
+
+  ['The camera turns from side to side. Which move is that?', 'Pan', ['Tilt', 'Zoom', 'Cut'], 'A pan turns the camera left or right.'],
+  ['The camera points up or down. Which move is that?', 'Tilt', ['Pan', 'Zoom', 'Cut'], 'A tilt points the camera up or down.'],
+  ['You start at the bottom of something tall and reveal the top. Which move?', 'Tilt up', ['Pan', 'Zoom', 'Wide shot'], 'Tilting up reveals the top of something tall.'],
+  ['You follow your hero as they run across the table. Which move?', 'Pan', ['Tilt up', 'High angle', 'Zoom'], 'Panning follows the action from side to side.'],
+  ['A photo is made of tiny squares. What are they called?', 'Pixels', ['Takes', 'Frames', 'Panels'], 'Every photo and video is made of pixels.'],
+  ['Why does pinching to zoom on an iPad look blurry?', 'It just makes each pixel bigger', ['The battery is low', 'The screen is too bright', 'It films too fast'], 'Pinching stretches the pixels, so the picture goes blocky and blurry.'],
+  ['You need a close-up on the iPad. What should you do?', 'Walk closer', ['Pinch to zoom', 'Tilt up', 'Film upside down'], 'Moving closer keeps the picture sharp, so walk instead of pinching.'],
+  ['How should you hold the iPad to film?', 'Sideways', ['Upright', 'Upside down', 'With one hand'], 'Videos are wide, so hold the iPad sideways.'],
+  ['How do you stop the picture wobbling?', 'Two hands, elbows in', ['One hand, arm out', 'Run while filming', 'Pinch to zoom'], 'Tuck your elbows in and use two hands.'],
+  ['How fast should you pan and tilt?', 'Slower than feels right', ['As fast as you can', 'It does not matter', 'Only at the end'], 'Fast moves look messy. Move slower than feels right.'],
+  ['Press record, then count to five before the action. Why?', 'So the editor has spare footage', ['To save the battery', 'To make it louder', 'To make it blurry'], 'Counting five before and after gives spare footage to cut.'],
+  ['How did Planet Earth film so close without scaring the animals?', 'A long lens from far away', ['They used toys', 'They pinched to zoom', 'They hid the animals'], 'A long lens zooms in from far away, so nothing is frightened.'],
+  ['When you film for school, what should you keep out of the shot?', 'People’s faces', ['Toys', 'Hands', 'Tables'], 'Film the toys and hands, and keep people’s faces out.'],
+
+  ['What is a storyboard?', 'A comic strip of your video, drawn before filming', ['A list of names', 'The film’s poster', 'A video of the ending'], 'A storyboard plans every shot before anyone films.'],
+  ['Why draw a storyboard before you film?', 'So nobody has to guess what to film next', ['So the film is longer', 'So you can skip filming', 'To make it colourful'], 'Everyone knows which shot comes next.'],
+  ['What shape should each storyboard panel be?', 'Wide, like the screen', ['Tall and thin', 'A circle', 'A triangle'], 'Draw each panel the same shape as the screen.'],
+  ['How do you show a pan on a storyboard?', 'An arrow across the panel', ['A big X', 'A circle', 'Colour it in'], 'An arrow across the panel shows a pan.'],
+  ['How do you show a tilt on a storyboard?', 'An arrow up or down', ['An arrow across', 'A smiley face', 'A star'], 'An arrow up or down shows a tilt.'],
+  ['A storyboard panel has no arrow. What does that tell you?', 'The camera does not move', ['The shot is a close-up', 'There is no sound', 'Skip that shot'], 'With no arrow, the camera stays still.'],
+  ['Where do the words go on a storyboard?', 'Underneath the panel', ['Inside the picture', 'On the back', 'Nowhere'], 'Labels go underneath so the picture stays clear.'],
+  ['Why number every storyboard panel?', 'So the order cannot get mixed up', ['To make it look neat', 'To count the actors', 'To show the time'], 'Numbers keep the shots in the right order.'],
+  ['Do storyboard drawings need to be brilliant?', 'No, stick people do the job', ['Yes, they get marked', 'Yes, in full colour', 'Only for the title'], 'The camera operator only needs to understand it.'],
+  ['Six panels last 4, 3, 3, 4, 5 and 4 seconds. How long is the video?', '23 seconds', ['20 seconds', '25 seconds', '30 seconds'], '4 + 3 + 3 + 4 + 5 + 4 = 23 seconds.'],
+  ['Which storyboard helps the camera operator most?', 'Drawings and labels', ['Drawings only', 'Words only', 'A blank page'], 'With drawings and labels, nobody has to ask.'],
+  ['A panel says the hero runs, climbs a lamp and jumps off. What is wrong?', 'Too many actions in one panel', ['It needs colour', 'It has no title', 'It is too short'], 'Split it into three panels.'],
+  ['Three close-ups of the same face in a row. What is the problem?', 'The extra shots add nothing new', ['Close-ups are not allowed', 'They are too wide', 'There is no sound'], 'Every shot should add something new.'],
+  ['What six things go on a storyboard panel?', 'Picture, shot, movement, action, sound, time', ['Title, music, actors, price, date, score', 'Only the picture', 'Names of the crew'], 'Each panel shows the picture, the shot, any movement, the action, the sound and the seconds.'],
+
+  ['What comes first in a trailer?', 'The hook', ['The title', 'The credits', 'The ending'], 'The hook makes you look up, with a question or a sudden bang.'],
+  ['Where does a trailer’s title usually go?', 'Near the end, on a black card', ['At the very start', 'In every shot', 'It has no title'], 'The title usually lands on a black card at the end.'],
+  ['In the build part of a trailer, what happens to the shots?', 'They get shorter as the music climbs', ['They get longer', 'They stop', 'They go black and white'], 'Shorter shots and climbing music build excitement.'],
+  ['Why does a trailer not show the ending?', 'Then nobody would need to watch the film', ['Endings are boring', 'Trailers are always silent', 'Endings are secret by law'], 'A trailer gives away just enough.'],
+  ['What are the four parts of a trailer, in order?', 'Hook, story, build, title', ['Title, build, story, hook', 'Story, title, hook, build', 'Build, hook, title, story'], 'A trailer opens with the hook and ends on the title, with the story and the build in between.'],
+  ['Which genre is slow and quiet, then a bang?', 'Spooky', ['Comedy', 'Adventure', 'Superhero'], 'Spooky trailers stay quiet, then make you jump.'],
+  ['Which genre loves low angles to make anyone look powerful?', 'Superhero', ['Comedy', 'Mystery', 'Spooky'], 'Superhero trailers use low angles.'],
+  ['Close-ups, shadows and one clue. Which genre?', 'Mystery', ['Comedy', 'Adventure', 'Sci-fi'], 'Mystery trailers hide things in shadows and close-ups.'],
+  ['Pulled faces, then a big surprise. Which genre?', 'Comedy', ['Spooky', 'Mystery', 'Sci-fi'], 'Comedy trailers go for the laugh.'],
+  ['What does genre mean?', 'The type of film, like comedy or mystery', ['The length of a film', 'The camera you use', 'The person who films'], 'Genre is the type of film.'],
+  ['In a trailer, why might there be silence just before the title?', 'It makes the title land', ['The sound was too quiet to hear', 'To save time', 'So nobody watches'], 'Silence makes the title stand out.'],
+  ['Why group your shot list by place?', 'So you walk to each place once', ['To make it longer', 'So you can skip shots', 'To use more paper'], 'Grouping by place saves walking back and forth.'],
+  ['How many takes should you film of each shot?', 'Three', ['One', 'Ten', 'None'], 'The first go is rarely the best, so film three takes.'],
+  ['What is a take?', 'One go at filming a shot', ['A type of camera', 'The title card', 'A storyboard panel'], 'Each time you film the same shot is a take.'],
+  ['Why count 3, 2, 1 on your fingers, not out loud?', 'A spoken count ends up on the audio', ['Fingers are faster', 'It looks better', 'The sound is too loud'], 'A spoken count gets recorded.'],
+  ['Why keep every take on the iPad?', 'The editing lesson needs the spares', ['To fill up the iPad', 'To delete them later', 'Teachers check them'], 'Spare takes give the editor choices.'],
+  ['On set, who counts down and calls action?', 'The director', ['The actor', 'The camera operator', 'The audience'], 'The director counts down and calls action and cut.'],
+  ['On set, what does the camera operator do?', 'Keeps the iPad steady and films', ['Calls action', 'Plays the part', 'Writes the music'], 'The camera operator holds the iPad and films.'],
+  ['What is raw footage?', 'All the clips before they are edited', ['The finished trailer', 'A storyboard', 'The title card'], 'Raw footage is everything you filmed, before editing.'],
+  ['What is a location?', 'The place where you film', ['A type of shot', 'The film’s title', 'A camera move'], 'A location is where you film.'],
+  ['After filming, what should you check when you play a clip back?', 'You can see the action and hear the words', ['It is in black and white', 'It is very short', 'Nobody is in it'], 'Check every clip before you move on.']
+];
+
+/* ---------- saving ---------- */
+var SAVE = { best:[0, 0, 0, 0], done:[0, 0, 0, 0], qi:0, order:null };
+try{ var sv = JSON.parse(localStorage.getItem('hbdash') || 'null'); if(sv && sv.best) SAVE = sv; }catch(e){}
+function save(){ try{ localStorage.setItem('hbdash', JSON.stringify(SAVE)); }catch(e){} }
+function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+if(!SAVE.order || SAVE.order.length !== QS.length){ SAVE.order = shuffle(QS.map(function(_, i){ return i; })); SAVE.qi = 0; }
+function nextQ(){
+  if(SAVE.qi >= SAVE.order.length){ var lastQ = SAVE.order[SAVE.order.length - 1]; SAVE.order = shuffle(SAVE.order.slice()); if(SAVE.order[0] === lastQ){ SAVE.order.push(SAVE.order.shift()); } SAVE.qi = 0; }
+  var q = QS[SAVE.order[SAVE.qi++]]; save(); return q;
+}
+
+/* ---------- Mr White-bot's head ---------- */
+var FACES = {};
+function loadFace(name){
+  return new Promise(function(res){
+    var im = new Image();
+    im.onload = function(){
+      var n = 128, c = document.createElement('canvas'); c.width = c.height = n;
+      var x = c.getContext('2d'), s = Math.min(im.width, im.height);
+      x.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, n, n);
+      try{
+        var d = x.getImageData(0, 0, n, n), p = d.data;
+        for(var i = 0; i < p.length; i += 4){
+          var row = (i / 4 / n) | 0, l = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / 255;
+          l = Math.min(1, l * 1.15) * (row % 3 === 2 ? .55 : 1);
+          p[i] = 6 + 71 * l; p[i + 1] = 20 + 228 * l; p[i + 2] = 12 + 143 * l; p[i + 3] = 255;
+        }
+        x.putImageData(d, 0, 0);
+      }catch(e){}
+      FACES[name] = c; res();
+    };
+    im.onerror = function(){ res(); };
+    im.src = 'whiteflix/img/face_' + name + '.webp';
+  });
+}
+function rr(x, X, Y, W, H, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+// draws the head as a square of side s with its top-left at 0,0
+function drawHead(x, s, face){
+  var g = x.createLinearGradient(0, 0, s * .6, s);
+  g.addColorStop(0, '#f5f7fc'); g.addColorStop(1, '#c4cad6');
+  rr(x, 0, 0, s, s, s * .16); x.fillStyle = g; x.fill();
+  x.lineWidth = s * .045; x.strokeStyle = '#757b88'; x.stroke();
+  x.fillStyle = '#8a909c';
+  [[.1, .1], [.9, .1], [.1, .9], [.9, .9]].forEach(function(b){ x.beginPath(); x.arc(s * b[0], s * b[1], s * .04, 0, 7); x.fill(); });
+  var m = s * .17, w = s - 2 * m;
+  rr(x, m - s * .03, m - s * .03, w + s * .06, w + s * .06, s * .1); x.fillStyle = '#171a20'; x.fill();
+  x.save(); rr(x, m, m, w, w, s * .07); x.clip();
+  x.fillStyle = '#06140c'; x.fillRect(m, m, w, w);
+  if(FACES[face]) x.drawImage(FACES[face], m, m, w, w);
+  var v = x.createRadialGradient(s / 2, s / 2, w * .3, s / 2, s / 2, w * .75);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)');
+  x.fillStyle = v; x.fillRect(m, m, w, w);
+  x.restore();
+}
+var SPR = {};
+function makeSprites(){
+  ['smile', 'shock', 'stare'].forEach(function(f){
+    var c = document.createElement('canvas'), n = 192; c.width = c.height = n;
+    drawHead(c.getContext('2d'), n, f); SPR[f] = c;
+  });
+}
+function paintFace(cv, f){ var x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(SPR[f], 0, 0, cv.width, cv.height); }
+
+/* ---------- sound: everything is made here, no files ---------- */
+var AC = null, MASTER = null, MUTED = false;
+try{ MUTED = localStorage.getItem('hbdash_mute') === '1'; }catch(e){}
+function audio(){
+  if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); MASTER.gain.value = MUTED ? 0 : .5; MASTER.connect(AC.destination); }catch(e){ return null; } }
+  if(AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function setMute(m){ MUTED = m; if(MASTER) MASTER.gain.setTargetAtTime(m ? 0 : .5, AC.currentTime, .02); $('muteIc').setAttribute('d', IC[m ? 'mute' : 'spk']); try{ localStorage.setItem('hbdash_mute', m ? '1' : '0'); }catch(e){} }
+function tone(t, f, d, type, vol, f2){
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(MASTER); o.start(t); o.stop(t + d + .02);
+}
+var NOISE = null;
+function noise(t, d, vol, hp){
+  if(!NOISE){ NOISE = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate); var ch = NOISE.getChannelData(0); for(var i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
+  var s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = NOISE; f.type = 'highpass'; f.frequency.value = hp;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  s.connect(f); f.connect(g); g.connect(MASTER); s.start(t); s.stop(t + d + .02);
+}
+// a loop in A minor; each level is a little faster
+var MUS = { on:false, next:0, n:0, bpm:128, timer:null };
+var BASS = [45, 45, 57, 45, 41, 41, 53, 41, 43, 43, 55, 43, 40, 40, 52, 44];
+var ARP = [69, 72, 76, 72, 65, 69, 72, 69, 67, 71, 74, 71, 64, 68, 71, 76];
+function mtof(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+function musicStart(bpm){
+  if(!audio()) return; musicStop();
+  MUS.on = true; MUS.bpm = bpm; MUS.n = 0; MUS.next = AC.currentTime + .05;
+  MUS.timer = setInterval(sched, 25); sched();
+}
+function musicStop(){ MUS.on = false; clearInterval(MUS.timer); }
+function sched(){
+  if(!MUS.on) return;
+  var st = 60 / MUS.bpm / 4;
+  while(MUS.next < AC.currentTime + .12){
+    var t = MUS.next, n = MUS.n, bar = Math.floor(n / 16) % 4, s = n % 16;
+    if(s % 4 === 0) tone(t, 150, .22, 'sine', .9, 40);
+    if(s % 4 === 2) noise(t, .05, .25, 7000);
+    if(s === 4 || s === 12) noise(t, .14, .35, 1800);
+    if(s % 2 === 0) tone(t, mtof(BASS[bar * 4 + (s / 4 | 0)]), st * 1.6, 'square', .12);
+    if(Math.floor(n / 64) % 2 === 1 || n >= 128) tone(t, mtof(ARP[bar * 4 + (s % 4)] + (s >= 8 ? 12 : 0)), st * .9, 'triangle', .1);
+    MUS.next += st; MUS.n++;
+  }
+}
+function sfxCrash(){ if(!audio()) return; var t = AC.currentTime; noise(t, .5, .7, 300); tone(t, 220, .4, 'sawtooth', .25, 50); }
+function sfxRight(){ if(!audio()) return; var t = AC.currentTime; tone(t, 660, .12, 'triangle', .3); tone(t + .1, 990, .22, 'triangle', .3); }
+function sfxWrong(){ if(!audio()) return; var t = AC.currentTime; tone(t, 220, .3, 'square', .14, 150); }
+function sfxCheck(){ if(!audio()) return; var t = AC.currentTime; tone(t, 880, .1, 'triangle', .22); tone(t + .08, 1320, .15, 'triangle', .22); }
+function sfxWin(){ if(!audio()) return; var t = AC.currentTime; [69, 73, 76, 81].forEach(function(m, i){ tone(t + i * .12, mtof(m), .35, 'triangle', .3); }); }
+
+/* ---------- game state ---------- */
+var cv = $('cv'), cx = cv.getContext('2d'), W = 0, H = 0, DPR = 1, U = 60;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  U = H / 9;
+}
+addEventListener('resize', resize); resize();
+
+var GAME = null; // { li, w, s, held, cp, cpi, att, qRight, qAll, state, camY, trail, shards, t }
+var BGCOL = [];
+(function(){ var r = Math.random; for(var i = 0; i < 18; i++) BGCOL.push({ x:i * 3.1 + r() * 1.5, h:1.6 + r() * 3.2, w:1 + r() * .8 }); })();
+
+function startLevel(li, keepAtt){
+  var w = CORE.build(li);
+  GAME = { li:li, w:w, s:CORE.spawn(0), held:false, cpi:-1, att:1, qRight:0, qAll:0, state:'play', camY:0, trail:[], shards:[], acc:0, last:performance.now(), tt:0, flash:0, cpFlash:0 };
+  showScreen(null); $('hud').hidden = false;
+  musicStart(118 + li * 6);
+}
+function respawn(fromCp){
+  var g = GAME, x = (fromCp && g.cpi >= 0) ? g.w.cps[g.cpi] : 0;
+  if(!fromCp) g.cpi = -1;
+  g.s = CORE.spawn(x); g.spawnX = x; g.held = false; g.trail = []; g.shards = []; g.att++; g.state = 'play'; g.last = performance.now(); g.acc = 0;
+  showScreen(null); $('hud').hidden = false;
+  musicStart(118 + g.li * 6);
+}
+
+function showScreen(id){ ['menu', 'q', 'pause', 'done'].forEach(function(k){ $(k).hidden = k !== id; }); }
+
+/* ---------- input ---------- */
+function press(){ if(!GAME || GAME.state !== 'play') return; audio(); GAME.held = true; GAME.s.fresh = CORE.BUF; }
+function release(){ if(GAME) GAME.held = false; }
+cv.addEventListener('pointerdown', function(e){ e.preventDefault(); press(); });
+addEventListener('pointerup', release); addEventListener('pointercancel', release);
+addEventListener('keydown', function(e){ if(e.code === 'Space' || e.code === 'ArrowUp'){ e.preventDefault(); if(!e.repeat) press(); } });
+addEventListener('keyup', function(e){ if(e.code === 'Space' || e.code === 'ArrowUp') release(); });
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+document.addEventListener('touchmove', function(e){ e.preventDefault(); }, { passive:false });
+document.addEventListener('visibilitychange', function(){ if(document.hidden && GAME && GAME.state === 'play') pause(); });
+
+function pause(){ if(!GAME || GAME.state !== 'play') return; GAME.state = 'pause'; GAME.held = false; musicStop(); showScreen('pause'); }
+$('bPause').addEventListener('click', pause);
+$('pGo').addEventListener('click', function(){ GAME.state = 'play'; GAME.last = performance.now(); showScreen(null); musicStart(118 + GAME.li * 6); });
+$('pLevels').addEventListener('click', toMenu);
+$('dLevels').addEventListener('click', toMenu);
+$('bMute').addEventListener('click', function(){ audio(); setMute(!MUTED); });
+
+function toMenu(){ musicStop(); if(GAME) GAME.state = 'menu'; $('hud').hidden = true; renderMenu(); showScreen('menu'); }
+
+/* ---------- the loop ---------- */
+function frame(now){
+  requestAnimationFrame(frame);
+  var g = GAME;
+  if(g && g.state === 'play'){
+    var dt = Math.min(.1, (now - g.last) / 1000); g.last = now; g.acc += dt; g.tt += dt;
+    while(g.acc >= CORE.DT){
+      g.acc -= CORE.DT;
+      CORE.step(g.w, g.s, g.held, false);
+      if(g.s.dead){ crash(); break; }
+      if(g.s.won){ win(); break; }
+    }
+    // checkpoints
+    if(g.state === 'play'){
+      for(var c = g.cpi + 1; c < g.w.cps.length; c++){ if(g.s.x >= g.w.cps[c]){ g.cpi = c; g.cpFlash = 1; sfxCheck(); } }
+      // the cube turns half a turn per jump and squares up on landing
+      if(g.s.g){ g.s.rot = Math.round(g.s.rot / (Math.PI / 2)) * (Math.PI / 2); }
+      else g.s.rot += dt * Math.PI * 2.2;
+      if(g.s.g && (g.trail.length === 0 || g.s.x - g.trail[g.trail.length - 1].x > .35)) g.trail.push({ x:g.s.x, y:g.s.y, a:1 });
+      if(!g.s.g && g.s.x - (g.trail.length ? g.trail[g.trail.length - 1].x : -9) > .2) g.trail.push({ x:g.s.x, y:g.s.y, a:1 });
+    }
+  }
+  if(g && g.state === 'dying'){ var d2 = Math.min(.05, (now - g.last) / 1000); g.last = now; g.shards.forEach(function(p){ p.vy -= 40 * d2; p.x += p.vx * d2; p.y += p.vy * d2; p.r += p.vr * d2; }); }
+  if(g) draw(g, now);
+}
+
+function crash(){
+  var g = GAME; g.state = 'dying'; g.held = false; musicStop(); sfxCrash();
+  var p = g.s; g.shards = [];
+  for(var i = 0; i < 4; i++){ var a = (i % 2), b = (i / 2 | 0); g.shards.push({ sx:a, sy:b, x:p.x + a * .5, y:p.y + (1 - b) * .5, vx:(a ? 1 : -1) * (2 + Math.random() * 3) + 2, vy:6 + Math.random() * 6, r:0, vr:(Math.random() - .5) * 12 }); }
+  for(var j = 0; j < 14; j++) g.shards.push({ dot:1, x:p.x + .5, y:p.y + .5, vx:(Math.random() - .5) * 14, vy:Math.random() * 12, r:0, vr:0 });
+  g.flash = 1;
+  setTimeout(function(){ if(GAME === g && g.state === 'dying') ask(); }, 750);
+}
+
+/* ---------- questions ---------- */
+function ask(){
+  var g = GAME; g.state = 'q'; g.qAll++;
+  var q = nextQ(), opts = shuffle([q[1]].concat(q[2]));
+  var pc = Math.min(100, Math.floor(g.s.x / g.w.len * 100));
+  paintFace($('qFace'), 'shock');
+  $('qTag').textContent = 'CRASHED AT ' + pc + '%';
+  $('qText').textContent = q[0];
+  $('qMsg').innerHTML = g.cpi >= 0 ? 'Get it right to go back to checkpoint ' + (g.cpi + 1) + '.' : 'Get it right to try again.';
+  $('qGo').hidden = true;
+  var box = $('qAns'); box.className = 'ans'; box.innerHTML = '';
+  opts.forEach(function(o, i){
+    var b = document.createElement('button'); b.innerHTML = '<span>' + 'ABCD'[i] + '</span>'; b.appendChild(document.createTextNode(o));
+    b.addEventListener('click', function(){ answer(b, o === q[1], q); });
+    box.appendChild(b);
+  });
+  showScreen('q'); $('hud').hidden = true;
+}
+function answer(b, ok, q){
+  var g = GAME, box = $('qAns'); box.classList.add('locked');
+  [].forEach.call(box.children, function(x){ if(x.textContent.slice(1) === q[1]) x.classList.add('right'); });
+  var go = $('qGo');
+  if(ok){
+    g.qRight++; sfxRight(); paintFace($('qFace'), 'smile');
+    $('qMsg').innerHTML = '<strong>Right.</strong> ' + q[3];
+    go.innerHTML = ic('play') + (g.cpi >= 0 ? 'Back to checkpoint ' + (g.cpi + 1) : 'Try again');
+    go.onclick = function(){ respawn(true); };
+  } else {
+    b.classList.add('wrong'); sfxWrong(); paintFace($('qFace'), 'stare');
+    $('qMsg').innerHTML = '<strong>Not this time.</strong> ' + q[3];
+    go.innerHTML = ic('redo') + 'Back to the start';
+    go.onclick = function(){ respawn(false); };
+  }
+  go.hidden = false;
+}
+
+function win(){
+  var g = GAME; g.state = 'won'; musicStop(); sfxWin();
+  SAVE.best[g.li] = 100; SAVE.done[g.li] = 1; save();
+  paintFace($('dFace'), 'smile');
+  var L = CORE.LEVELS;
+  $('dTitle').textContent = L[g.li].name + ' done';
+  $('dSub').textContent = g.li < 3 ? L[g.li + 1].name + ' is unlocked.' : 'That’s a wrap. You finished every take.';
+  $('dAtt').textContent = g.att; $('dQ').textContent = g.qRight + ' of ' + g.qAll;
+  var nb = $('dNext');
+  if(g.li < 3){ nb.innerHTML = ic('play') + 'Play ' + L[g.li + 1].name; nb.onclick = function(){ startLevel(g.li + 1); }; }
+  else { nb.innerHTML = ic('redo') + 'Play again'; nb.onclick = function(){ startLevel(3); }; }
+  $('hud').hidden = true; showScreen('done');
+}
+
+/* ---------- drawing ---------- */
+function shade(hex, k){ var n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; function c(v){ return Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))); } return 'rgb(' + c(r) + ',' + c(g) + ',' + c(b) + ')'; }
+function draw(g, now){
+  var x = cx, s = g.s, L = CORE.LEVELS[g.li];
+  x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  var px = W * .3, gy = H - U * 2.1;
+  var camT = Math.max(0, s.y - 3.2); g.camY += (camT - g.camY) * .12;
+  var cy = g.camY;
+  function sx(wx){ return px + (wx - s.x) * U; }
+  function sy(wy){ return gy - (wy - cy) * U; }
+
+  var sky = x.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, shade(L.sky, -.35)); sky.addColorStop(1, shade(L.sky, .12));
+  x.fillStyle = sky; x.fillRect(0, 0, W, H);
+  // far columns move slowly, like Geometry Dash backgrounds
+  x.fillStyle = shade(L.sky, .06);
+  var span = 56;
+  BGCOL.forEach(function(c){ var wx = ((c.x - s.x * .18) % span + span) % span - 4; x.fillRect(wx * U * .9, gy + cy * U * .3 - c.h * U, c.w * U * .9, c.h * U + 4); });
+
+  // ground
+  var gyy = sy(0);
+  x.fillStyle = '#0b0c0f'; x.fillRect(0, gyy, W, H - gyy + 2);
+  x.fillStyle = '#1c1f26';
+  var off = ((s.x * U) % (U * .9));
+  for(var k = -1; k < W / (U * .9) + 2; k++) x.fillRect(k * U * .9 - off, gyy + U * .22, U * .55, U * .26);
+  x.fillStyle = '#ffd23f'; x.fillRect(0, gyy - 2, W, 4);
+
+  // attempt number sits in the world at the start, like the real game
+  var ax = sx((g.spawnX || 0) + 4);
+  if(ax > -600){ x.fillStyle = 'rgba(255,255,255,.22)'; x.font = '800 ' + (U * .62) + 'px ' + getComputedStyle(document.body).fontFamily; x.fillText('Attempt ' + g.att, ax, sy(4.2)); }
+
+  var x0 = Math.floor(s.x - px / U) - 1, x1 = Math.ceil(s.x + (W - px) / U) + 1;
+  var solid = g.w.solid;
+  for(var gx = x0; gx <= x1; gx++){
+    var col = g.w.grid[gx]; if(!col) continue;
+    col.forEach(function(o){
+      var X = sx(o.x), Y = sy(o.y + 1);
+      if(o.t === '#'){
+        x.fillStyle = '#15171c'; x.fillRect(X, Y, U + .5, U + .5);
+        x.fillStyle = '#ffd23f'; var t = Math.max(3, U * .07);
+        if(!solid[o.x + ',' + (o.y + 1)]) x.fillRect(X, Y, U, t);
+        if(!solid[o.x + ',' + (o.y - 1)] && o.y > 0) x.fillRect(X, Y + U - t, U, t);
+        if(!solid[(o.x - 1) + ',' + o.y]) x.fillRect(X, Y, t, U);
+        if(!solid[(o.x + 1) + ',' + o.y]) x.fillRect(X + U - t, Y, t, U);
+      } else if(o.t === '^'){
+        x.beginPath(); x.moveTo(X + U * .08, Y + U); x.lineTo(X + U * .5, Y + U * .08); x.lineTo(X + U * .92, Y + U); x.closePath();
+        x.fillStyle = '#ff5b4f'; x.fill(); x.lineWidth = Math.max(2, U * .04); x.strokeStyle = '#ffb3ab'; x.stroke();
+      } else if(o.t === 'p'){
+        var gl = x.createRadialGradient(X + U / 2, Y + U, 0, X + U / 2, Y + U, U * .9);
+        gl.addColorStop(0, 'rgba(255,210,63,.55)'); gl.addColorStop(1, 'rgba(255,210,63,0)');
+        x.fillStyle = gl; x.fillRect(X - U * .4, Y, U * 1.8, U);
+        x.beginPath(); x.ellipse(X + U / 2, Y + U, U * .42, U * .22, 0, Math.PI, 0); x.fillStyle = '#ffd23f'; x.fill();
+      } else if(o.t === 'o'){
+        var pu = 1 + Math.sin(now / 160) * .06;
+        var g2 = x.createRadialGradient(X + U / 2, Y + U / 2, 0, X + U / 2, Y + U / 2, U * .8);
+        g2.addColorStop(0, 'rgba(255,210,63,.35)'); g2.addColorStop(1, 'rgba(255,210,63,0)');
+        x.fillStyle = g2; x.fillRect(X - U * .3, Y - U * .3, U * 1.6, U * 1.6);
+        x.beginPath(); x.arc(X + U / 2, Y + U / 2, U * .33 * pu, 0, 7); x.lineWidth = U * .12; x.strokeStyle = s.used === o.id ? 'rgba(255,210,63,.35)' : '#ffd23f'; x.stroke();
+      }
+    });
+  }
+  // checkpoints: a clapperboard on a pole
+  g.w.cps.forEach(function(c, i){
+    var X = sx(c + .5); if(X < -U || X > W + U) return;
+    var on = i <= g.cpi;
+    x.fillStyle = on ? '#3ddc84' : 'rgba(255,255,255,.55)'; x.fillRect(X - U * .04, sy(2.2), U * .08, U * 2.2);
+    x.fillStyle = '#0b0c0f'; x.fillRect(X, sy(2.2), U * .7, U * .45);
+    x.fillStyle = on ? '#3ddc84' : '#f4f5f7';
+    for(var b = 0; b < 3; b++) x.fillRect(X + U * (.06 + b * .22), sy(2.2) + U * .06, U * .12, U * .12);
+  });
+  // finish: a film strip gate
+  var FX = sx(g.w.len - 1);
+  if(FX < W + U){
+    x.fillStyle = '#0b0c0f'; x.fillRect(FX, 0, U * .9, gyy);
+    x.fillStyle = '#ffd23f';
+    for(var hy = (gyy % (U * .5)) - U * .5; hy < gyy; hy += U * .5){ x.fillRect(FX + U * .08, hy + U * .12, U * .16, U * .24); x.fillRect(FX + U * .66, hy + U * .12, U * .16, U * .24); }
+  }
+
+  // trail
+  g.trail = g.trail.filter(function(t){ t.a -= .045; return t.a > 0 && sx(t.x) > -U; });
+  g.trail.forEach(function(t){ x.fillStyle = 'rgba(255,210,63,' + (t.a * .5).toFixed(3) + ')'; var z = U * .28 * t.a; x.fillRect(sx(t.x) + U * .3 - z / 2, sy(t.y) - U * .3 - z / 2, z, z); });
+
+  // the cube
+  if(g.state === 'dying'){
+    g.shards.forEach(function(p){
+      if(p.dot){ x.fillStyle = '#ffd23f'; x.fillRect(sx(p.x) - 4, sy(p.y) - 4, 8, 8); return; }
+      x.save(); x.translate(sx(p.x) + U * .25, sy(p.y) - U * .25); x.rotate(p.r);
+      var sp = SPR.shock; x.drawImage(sp, p.sx * sp.width / 2, p.sy * sp.height / 2, sp.width / 2, sp.height / 2, -U * .25, -U * .25, U * .5, U * .5); x.restore();
+    });
+  } else if(SPR.smile){
+    x.save(); x.translate(sx(s.x + .5), sy(s.y + .5)); x.rotate(s.rot);
+    x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = U * .2; x.shadowOffsetY = U * .06;
+    x.drawImage(SPR.smile, -U / 2, -U / 2, U, U); x.restore();
+  }
+
+  if(g.flash > 0){ x.fillStyle = 'rgba(255,255,255,' + (g.flash * .35).toFixed(3) + ')'; x.fillRect(0, 0, W, H); g.flash = Math.max(0, g.flash - .06); }
+  if(g.cpFlash > 0){
+    x.globalAlpha = Math.min(1, g.cpFlash * 2); x.fillStyle = '#3ddc84'; x.font = '800 ' + (U * .42) + 'px ' + getComputedStyle(document.body).fontFamily;
+    x.textAlign = 'center'; x.fillText('Checkpoint ' + (g.cpi + 1), W / 2, H * .17); x.textAlign = 'left'; x.globalAlpha = 1; g.cpFlash = Math.max(0, g.cpFlash - .012);
+  }
+  var pc = Math.min(100, Math.max(0, Math.floor(s.x / g.w.len * 100)));
+  $('pbar').style.width = pc + '%'; $('pct').textContent = pc + '%';
+  if(g.state === 'play' && pc > SAVE.best[g.li]){ SAVE.best[g.li] = pc; g.bestDirty = 1; }
+  if(g.bestDirty && g.state !== 'play'){ save(); g.bestDirty = 0; }
+}
+
+/* ---------- menu ---------- */
+var DESC = ['Spikes and blocks. Start here.', 'Faster, with more jump pads.', 'Faster again. Tap the yellow rings.', 'The fastest of all, with no checkpoints.'];
+function renderMenu(){
+  var h = '';
+  CORE.LEVELS.forEach(function(L, i){
+    var open = i === 0 || SAVE.done[i - 1], st;
+    if(!open) st = '<span class="st">' + ic('lock') + 'Finish ' + CORE.LEVELS[i - 1].name + '</span>';
+    else if(SAVE.done[i]) st = '<span class="st done">' + ic('check') + 'Done</span>';
+    else st = '<span class="st">' + (SAVE.best[i] ? 'Best ' + SAVE.best[i] + '%' : '') + '<span class="go">' + ic('play') + '</span></span>';
+    h += '<button class="row' + (open ? '' : ' locked') + '" data-li="' + i + '"' + (open ? '' : ' disabled') + '><div class="n">' + (i + 1) + '</div><div><b>' + L.name + '</b><span>' + DESC[i] + '</span></div>' + st + '</button>';
+  });
+  $('levels').innerHTML = h;
+  [].forEach.call(document.querySelectorAll('.row[data-li]'), function(b){ b.addEventListener('click', function(){ audio(); startLevel(+b.getAttribute('data-li')); }); });
+}
+
+function heroLoop(t){
+  if(!$('menu').hidden && SPR.smile){
+    var c = $('heroCv'), x = c.getContext('2d'); x.clearRect(0, 0, 300, 300);
+    var ph = (t / 900) % 1, jump = Math.sin(ph * Math.PI);
+    x.save(); x.translate(150, 210 - jump * 70); x.rotate(Math.PI / 2 * ph);
+    x.drawImage(SPR.smile, -85, -85, 170, 170); x.restore();
+  }
+  requestAnimationFrame(heroLoop);
+}
+
+Promise.all(['smile', 'shock', 'stare'].map(loadFace)).then(function(){
+  makeSprites(); setMute(MUTED); renderMenu(); requestAnimationFrame(frame); requestAnimationFrame(heroLoop);
+});
+</script>
+</body>
+</html>
