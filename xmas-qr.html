@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas trailer: scan to start</title>
+<link rel="icon" href="data:,">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--bg:#0b0c0f;--panel:#15171c;--panel2:#1c1f26;--edge:#2c303a;--tx:#f4f5f7;--mut:#b9bfcb;--yel:#ffd23f;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+  svg.i{width:1em;height:1em;fill:currentColor;flex:none}
+  .back{position:fixed;top:16px;left:20px;display:flex;align-items:center;gap:8px;color:var(--tx);text-decoration:none;font-weight:600;font-size:17px;padding:8px 14px;border:1px solid var(--edge);border-radius:8px;background:var(--panel2)}
+  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 4vw 40px}
+  .kick{font-family:var(--mono);font-size:clamp(14px,1.6vw,18px);letter-spacing:.08em;color:var(--mut)}
+  h1{font-size:clamp(2.2rem,5vw,4rem);font-weight:800;letter-spacing:-.03em;margin-top:8px;text-align:center}
+  .pair{display:flex;gap:clamp(32px,7vw,110px);margin-top:clamp(24px,5vh,48px)}
+  .one{display:flex;flex-direction:column;align-items:center;text-align:center;width:min(40vw,52vh)}
+  .qr{width:100%;aspect-ratio:1;background:#fff;border-radius:20px;padding:6%;display:grid;place-items:center}
+  .qr img,.qr canvas{width:100%!important;height:auto!important}
+  .num{font-family:var(--mono);font-weight:700;color:var(--yel);font-size:clamp(15px,1.7vw,20px);margin-top:22px;letter-spacing:.06em}
+  h2{font-size:clamp(1.6rem,3vw,2.5rem);font-weight:800;margin-top:6px}
+  p{color:var(--mut);font-size:clamp(1rem,1.7vw,1.35rem);margin-top:6px;line-height:1.4}
+  a.open{margin-top:14px;color:var(--mut);font-size:15px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--edge)}
+</style>
+</head>
+<body>
+<a class="back" href="video-production.html"><svg class="i" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>Video production</a>
+<main>
+  <div class="kick">END OF TERM</div>
+  <h1>Scan on your iPad</h1>
+  <div class="pair">
+    <div class="one">
+      <div class="qr" data-qr="trailer.html"></div>
+      <div class="num">FIRST</div>
+      <h2>Trailer Studio</h2>
+      <p>Film and edit your Christmas trailer.</p>
+      <a class="open" href="trailer.html">Open on this screen</a>
+    </div>
+    <div class="one">
+      <div class="qr" data-qr="dash.html"></div>
+      <div class="num">WHEN YOU&rsquo;VE FINISHED</div>
+      <h2>Mr White-bot Dash</h2>
+      <p>Every crash asks a video question.</p>
+      <a class="open" href="dash.html">Open on this screen</a>
+    </div>
+  </div>
+</main>
+<script>
+[].forEach.call(document.querySelectorAll('[data-qr]'), function(e){
+  var url = new URL(e.getAttribute('data-qr'), location.href).href;
+  if(window.QRCode){ try{ new QRCode(e, { text:url, width:512, height:512, correctLevel:QRCode.CorrectLevel.M }); return; }catch(err){} }
+  e.style.color = '#111'; e.style.fontSize = '16px'; e.textContent = url;
+});
+</script>
+</body>
+</html>
