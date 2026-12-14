@@ -188,14 +188,14 @@
     <div class="hero">
       <canvas id="heroCv" width="300" height="300"></canvas>
       <h1>Mr White-bot Smash</h1>
-      <p class="lead">Knock every Mr White-bot off his tower. Each level hands you a set of film reels, and most of them have a trick you set off by tapping the screen while they fly.</p>
-      <p class="lead">Everything you smash scores points. Spend 2,000 points on a question about making videos; get it right and you pick a power-up, but get it wrong and the points are gone.</p>
+      <p class="lead">Fire balls at the towers. Knock every Mr White-bot down.</p>
+      <p class="lead">Everything you break gets you points. A question about making videos costs 2,000 points. Answer it right and you choose a power-up. Answer it wrong and you lose the points.</p>
       <div class="reelkey">
-        <i style="border-color:#ffd23f"></i><div><b>Classic</b> has no trick.</div>
-        <i style="border-color:#6EC1F2"></i><div><b>Triple</b> splits into three when you tap.</div>
-        <i style="border-color:#ff9f1c"></i><div><b>Zoom</b> shoots forward when you tap.</div>
-        <i style="border-color:#ff5b4f;background:#3a1614"></i><div><b>Boom</b> blows up when you tap, or soon after it lands.</div>
-        <i style="border-color:#9aa3b8;background:#4A5160"></i><div><b>Heavy</b> is big enough to crack stone.</div>
+        <i style="border-color:#ffd23f"></i><div><b>Classic:</b> a normal ball.</div>
+        <i style="border-color:#6EC1F2"></i><div><b>Triple:</b> tap and it turns into three.</div>
+        <i style="border-color:#ff9f1c"></i><div><b>Zoom:</b> tap and it speeds up.</div>
+        <i style="border-color:#ff5b4f;background:#3a1614"></i><div><b>Boom:</b> tap and it explodes.</div>
+        <i style="border-color:#9aa3b8;background:#4A5160"></i><div><b>Heavy:</b> smashes stone.</div>
       </div>
       <div class="bank" id="mBank"></div>
     </div>
@@ -580,11 +580,11 @@ function paintFace(cv, f){ var x = cv.getContext('2d'); x.clearRect(0, 0, cv.wid
 /* ---------- reels ---------- */
 var RC = { classic:'#ffd23f', triple:'#6EC1F2', zoom:'#ff9f1c', boom:'#ff5b4f', heavy:'#9aa3b8' };
 var TIP = {
-  classic:'<b>Classic reel.</b> No trick with this one, so aim carefully.',
-  triple:'<b>Triple reel.</b> Tap the screen while it flies and it splits into three.',
-  zoom:'<b>Zoom reel.</b> Tap the screen while it flies and it shoots forward.',
-  boom:'<b>Boom reel.</b> Tap to blow it up, or it goes off just after it lands.',
-  heavy:'<b>Heavy reel.</b> It weighs enough to crack stone.'
+  classic:'<b>Classic ball.</b>',
+  triple:'<b>Triple ball:</b> tap the screen to split it.',
+  zoom:'<b>Zoom ball:</b> tap the screen to speed it up.',
+  boom:'<b>Boom ball:</b> tap the screen to explode it.',
+  heavy:'<b>Heavy ball:</b> smashes stone.'
 };
 
 /* ---------- screen and camera: the whole level always fits ---------- */
@@ -642,7 +642,7 @@ function tip(){
   if(!r){ t.hidden = true; return; }
   t.style.setProperty('--k', RC[r]); t.innerHTML = txt; t.hidden = false;
 }
-var TAP = { triple:'<b>Tap now</b> to split it into three.', zoom:'<b>Tap now</b> to shoot forward.', boom:'<b>Tap now</b> to blow it up.' };
+var TAP = { triple:'<b>Tap now</b>', zoom:'<b>Tap now</b>', boom:'<b>Tap now</b>' };
 
 /* ---------- aiming: put a finger down anywhere on the left, pull back, let go ---------- */
 var aimId = null, aimStart = null;
@@ -729,7 +729,7 @@ function ask(){
   paintFace($('qFace'), 'stare');
   $('qTag').textContent = 'QUESTION FOR ' + fmt(COST) + ' POINTS';
   $('qText').textContent = q[0];
-  $('qMsg').innerHTML = '<strong>Right:</strong> you pick a power-up. <strong>Wrong:</strong> the points are gone.';
+  $('qMsg').innerHTML = '<strong>Right:</strong> choose a power-up. <strong>Wrong:</strong> you lose the points.';
   $('qGo').hidden = true;
   var box = $('qAns'); box.className = 'ans hold'; box.innerHTML = '';
   clearTimeout(G.holdT); G.holdT = setTimeout(function(){ box.classList.remove('hold'); }, 1500);
@@ -763,12 +763,12 @@ function back(){
   G.state = 'aim'; G.last = performance.now(); show(null); hud();
 }
 var POWS = [
-  { k:'boom', ic:'bomb', name:'Boom reel', txt:'Blows up whatever is near it.' },
-  { k:'heavy', ic:'weight', name:'Heavy reel', txt:'Big enough to crack stone.' },
-  { k:'triple', ic:'split', name:'Triple reel', txt:'Splits into three when you tap.' },
-  { k:'zoom', ic:'bolt', name:'Zoom reel', txt:'Shoots forward when you tap.' },
-  { k:'quake', ic:'quake', name:'Quake', txt:'Shakes the whole level once.' },
-  { k:'aim', ic:'aim', name:'Long aim line', txt:'Shows the path each shot will take.' }
+  { k:'boom', ic:'bomb', name:'Boom ball', txt:'Explodes.' },
+  { k:'heavy', ic:'weight', name:'Heavy ball', txt:'Smashes stone.' },
+  { k:'triple', ic:'split', name:'Triple ball', txt:'Turns into three.' },
+  { k:'zoom', ic:'bolt', name:'Zoom ball', txt:'Speeds up.' },
+  { k:'quake', ic:'quake', name:'Quake', txt:'Shakes everything.' },
+  { k:'aim', ic:'aim', name:'Aim line', txt:'Shows the whole path.' }
 ];
 function powers(){
   var box = $('pows'), noReels = !G.s.reels.length;
@@ -792,9 +792,9 @@ function outOfReels(){
   if(!G) return; G.state = 'out';
   paintFace($('dFace'), 'smile');
   var n = G.s.heads;
-  $('dTitle').textContent = 'Out of reels';
+  $('dTitle').textContent = 'Out of balls';
   $('dStars').innerHTML = '';
-  $('dSub').textContent = n + ' Mr White-bot' + (n === 1 ? ' is' : 's are') + ' still standing. ' + (SAVE.pts >= COST ? 'Answer a question for a power-up and keep going, or start the level again.' : 'You need ' + fmt(COST) + ' points for a question, so start the level again.');
+  $('dSub').textContent = n + ' Mr White-bot' + (n === 1 ? '' : 's') + ' left.' + (SAVE.pts >= COST ? '' : ' A question costs ' + fmt(COST) + ' points.');
   $('dBank').innerHTML = ic('coins') + fmt(SAVE.pts) + ' points';
   var alt = $('dAlt'), nb = $('dNext'), li = G.li;
   alt.hidden = false; alt.innerHTML = ic('restart') + 'Start again'; alt.onclick = function(){ startLevel(li); };
@@ -810,9 +810,9 @@ function win(){
   SAVE.stars[G.li] = Math.max(SAVE.stars[G.li] || 0, st);
   SAVE.best[G.li] = Math.max(SAVE.best[G.li] || 0, G.s.score); save();
   paintFace($('dFace'), 'shock');
-  $('dTitle').textContent = 'Level ' + (G.li + 1) + ' smashed';
+  $('dTitle').textContent = 'Level ' + (G.li + 1) + ' done';
   $('dStars').innerHTML = [1, 2, 3].map(function(k){ return '<span class="' + (k <= st ? 'on' : '') + '">' + ic('star') + '</span>'; }).join('');
-  $('dSub').textContent = 'You scored ' + fmt(G.s.score) + (bonus ? ', including ' + fmt(bonus) + ' for the reels you had left.' : '.');
+  $('dSub').textContent = fmt(G.s.score) + ' points.';
   $('dBank').innerHTML = ic('coins') + fmt(SAVE.pts) + ' points';
   $('dAlt').hidden = true;
   var nb = $('dNext'), li = G.li;
