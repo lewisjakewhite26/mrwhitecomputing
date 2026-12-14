@@ -102,11 +102,11 @@
     <div class="hero">
       <canvas id="heroCv" width="300" height="300"></canvas>
       <h1>Mr White-bot Dash</h1>
-      <p class="lead">Get Mr White-bot to the end of each take. Every crash asks a question about making videos. Get it right and you carry on from where you crashed. Get it wrong and you wait, then go back to the start.</p>
+      <p class="lead">Get Mr White-bot to the end of each take without crashing. When he does crash you&rsquo;ll get a question about making videos: a right answer lets you carry on from that spot, but a wrong one means a ten-second wait and a trip back to the start.</p>
       <div class="how">
-        <div class="k"><svg class="i" viewBox="0 0 256 256" style="font-size:32px;color:var(--yel)"><path data-ic="hand"/></svg></div><div>Tap to jump. Hold to keep jumping.</div>
-        <div class="k"><svg class="sw" viewBox="0 0 40 40"><path d="M6 34a14 14 0 0 1 28 0z" fill="#ffd23f"/></svg></div><div>Yellow pads throw you high.</div>
-        <div class="k"><svg class="sw" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="none" stroke="#ffd23f" stroke-width="5"/></svg></div><div>Tap while you touch a yellow ring to jump again.</div>
+        <div class="k"><svg class="i" viewBox="0 0 256 256" style="font-size:32px;color:var(--yel)"><path data-ic="hand"/></svg></div><div>Tap to jump, or hold to keep jumping.</div>
+        <div class="k"><svg class="sw" viewBox="0 0 40 40"><path d="M6 34a14 14 0 0 1 28 0z" fill="#ffd23f"/></svg></div><div>Yellow pads launch you up high.</div>
+        <div class="k"><svg class="sw" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="none" stroke="#ffd23f" stroke-width="5"/></svg></div><div>Touching a yellow ring? Tap and you&rsquo;ll jump again in mid-air.</div>
       </div>
     </div>
     <div class="lv" id="levels"></div>
@@ -167,13 +167,13 @@ var CORE = (function(){
     tower:['......##','....##..','..##....','##......']
   };
   var LEVELS = [
-    { name:'Take 1', speed:8.2, len:610, gap:[5,8], seed:11, sky:'#2b1d4d', cps:0, pool:['s1','s2','b1','b3','st','hop','s1s1','bsp','pd'], desc:'Spikes and blocks.' },
-    { name:'Take 2', speed:9.0, len:680, gap:[4,7], seed:23, sky:'#14284d', cps:0, pool:['s2','b3','st','ps','bb','pd','high','s2s1','ring','st3'], desc:'Faster, with more jump pads.' },
-    { name:'Take 3', speed:10.2, len:780, gap:[4,6], seed:37, sky:'#43162b', cps:0, pool:['ps','ring','st3','bb','high','plat','ps2','s2s2','s2s1','pd'], desc:'Faster again. Tap the yellow rings.' },
-    { name:'Final cut', speed:10.8, len:820, gap:[4,6], seed:53, sky:'#0f3534', cps:0, pool:['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb'], desc:'The fastest of all.' }
+    { name:'Take 1', speed:8.2, len:610, gap:[5,8], seed:11, sky:'#2b1d4d', cps:0, pool:['s1','s2','b1','b3','st','hop','s1s1','bsp','pd'], desc:'Spikes and blocks to jump' },
+    { name:'Take 2', speed:9.0, len:680, gap:[4,7], seed:23, sky:'#14284d', cps:0, pool:['s2','b3','st','ps','bb','pd','high','s2s1','ring','st3'], desc:'Faster, and the jump pads start turning up' },
+    { name:'Take 3', speed:10.2, len:780, gap:[4,6], seed:37, sky:'#43162b', cps:0, pool:['ps','ring','st3','bb','high','plat','ps2','s2s2','s2s1','pd'], desc:'Faster again, with yellow rings to tap in mid-air' },
+    { name:'Final cut', speed:10.8, len:820, gap:[4,6], seed:53, sky:'#0f3534', cps:0, pool:['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb'], desc:'The quickest of the lot' }
   ];
   // the Year 3/4 game starts with a very gentle level
-  if(typeof DASH_WARMUP !== 'undefined' && DASH_WARMUP) LEVELS.unshift({ name:'Warm up', speed:7.2, len:430, gap:[7,10], seed:5, sky:'#14392f', cps:0, pool:['s1','b1','b3','st','hop','s1s1'], desc:'Slow, with lots of space. Start here.' });
+  if(typeof DASH_WARMUP !== 'undefined' && DASH_WARMUP) LEVELS.unshift({ name:'Warm up', speed:7.2, len:430, gap:[7,10], seed:5, sky:'#14392f', cps:0, pool:['s1','b1','b3','st','hop','s1s1'], desc:'Slow and roomy, a good one to start on' });
 
   function rng(seed){ var s = seed >>> 0; return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
@@ -577,7 +577,7 @@ function win(){
   paintFace($('dFace'), 'smile');
   var L = CORE.LEVELS;
   $('dTitle').textContent = L[g.li].name + ' done';
-  $('dSub').textContent = g.li < NL - 1 ? L[g.li + 1].name + ' is unlocked.' : 'That’s a wrap. You finished every take.';
+  $('dSub').textContent = g.li < NL - 1 ? L[g.li + 1].name + ' is unlocked.' : 'You\u2019ve finished every take.';
   $('dAtt').textContent = g.att; $('dQ').textContent = g.qRight + ' of ' + g.qAll;
   var nb = $('dNext');
   if(g.li < NL - 1){ nb.innerHTML = ic('play') + 'Play ' + L[g.li + 1].name; nb.onclick = function(){ startLevel(g.li + 1); }; }

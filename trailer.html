@@ -1084,7 +1084,7 @@
       [].forEach.call(document.querySelectorAll('#nList [data-rm]'), function(b){ b.addEventListener('click', function(){ keepTeam(); names.splice(+b.getAttribute('data-rm'), 1); draw(); }); });
       var add = $('nAdd'); if(add) add.addEventListener('click', function(){ keepTeam(); names.push(''); draw(); });
       $('nDone').addEventListener('click', function(){
-        var clean = names.map(function(x){ return x.trim(); }).filter(Boolean); if(!clean.length){ toast('Add at least one name'); return; }
+        var clean = names.map(function(x){ return x.trim(); }).filter(Boolean); if(!clean.length){ toast('Type at least one name'); return; }
         var oldTeam = P.team; P.team = $('nT').value.trim(); P.names = clean;
         if(P.credits.auto){ P.credits.starring = joinNames(clean); P.credits.crew = joinNames(clean); P.credits.team = P.team; }
         else if(P.credits.team === oldTeam) P.credits.team = P.team;

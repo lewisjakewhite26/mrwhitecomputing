@@ -117,10 +117,10 @@
     <div class="hero">
       <canvas id="heroCv" width="300" height="300"></canvas>
       <h1>Mr White-bot Smash</h1>
-      <p class="lead">Fling film reels to knock down every Mr White-bot. Run out of reels and you get a question about making videos. Get it right for two more reels. Get it wrong and you wait, then start the level again.</p>
+      <p class="lead">Knock every Mr White-bot off his tower using as few film reels as you can. If the reels run out first you&rsquo;ll get a question about making videos: a right answer earns two more reels, while a wrong one means a ten-second wait and the level starts from scratch.</p>
       <div class="how">
-        <div class="k"><svg class="i" viewBox="0 0 256 256" style="font-size:32px;color:var(--yel)"><path data-ic="hand"/></svg></div><div>Drag back from the slingshot, aim, then let go.</div>
-        <div class="k"><svg class="sw" viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="3" fill="rgba(110,193,242,.35)" stroke="#6EC1F2" stroke-width="3"/></svg></div><div>Glass breaks easily. Wood takes a few hits. Stone is tough.</div>
+        <div class="k"><svg class="i" viewBox="0 0 256 256" style="font-size:32px;color:var(--yel)"><path data-ic="hand"/></svg></div><div>Drag back from the slingshot and let go to fire; the dots show where the reel&rsquo;s heading.</div>
+        <div class="k"><svg class="sw" viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="3" fill="rgba(110,193,242,.35)" stroke="#6EC1F2" stroke-width="3"/></svg></div><div>Glass shatters at the first knock, wood needs a couple of good hits and stone hardly budges.</div>
       </div>
     </div>
     <div class="grid" id="levels"></div>
@@ -544,7 +544,7 @@ function win(){
   paintFace($('dFace'), 'shock');
   $('dTitle').textContent = 'Level ' + (G.li + 1) + ' smashed';
   $('dStars').innerHTML = [1, 2, 3].map(function(k){ return '<span class="' + (k <= st ? 'on' : '') + '">' + ic('star') + '</span>'; }).join('');
-  $('dSub').textContent = st === 3 ? 'Smashed with reels to spare.' : 'Play it again using fewer reels for more stars.';
+  $('dSub').textContent = st === 3 ? 'You did it with reels to spare.' : 'Use fewer reels next time and you\u2019ll get more stars.';
   var nb = $('dNext'), li = G.li;
   if(li < NL - 1){ nb.innerHTML = ic('next') + 'Level ' + (li + 2); nb.onclick = function(){ startLevel(li + 1); }; }
   else { nb.innerHTML = ic('restart') + 'Play again'; nb.onclick = function(){ startLevel(li); }; }
