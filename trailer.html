@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0E0F12">
 <title>Trailer Studio</title>
+<link rel="icon" href="data:,">
 <style>
   :root{--bg:#141414;--well:#0b0b0b;--panel:#1d1d1d;--ctl:#2a2a2a;--ctl2:#3a3a3a;--line:rgba(255,255,255,.09);--tx:#f2f2f2;--mut:#9b9b9b;--sel:#f5c518;--rec:#ff3b30;
     --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif;--hand:"Marker Felt","Chalkboard SE","Bradley Hand","Comic Sans MS",cursive}
@@ -66,7 +67,7 @@
   .row small{font-size:14px;color:var(--mut);display:block;margin-top:1px}
   .row .ck{margin-left:auto;color:var(--sel);font-size:20px;visibility:hidden;flex:none}
   .row.on .ck{visibility:visible}
-  .row .x{margin-left:auto;color:var(--mut);font-size:20px;width:44px;height:44px;display:grid;place-items:center;flex:none}
+  .row .x{margin-left:auto;color:var(--mut);font-size:20px;width:44px;height:36px;display:grid;place-items:center;flex:none;margin-right:-10px}
   .row input{flex:1;min-width:0;height:36px;background:none;border:0;color:var(--tx);font-size:17px;outline:none}
 
   /* home */
@@ -262,11 +263,11 @@
     <div>
       <div class="sec"><h3>Who is making it</h3><div class="list" id="sNames"></div><p class="note">On your own, in a pair or in a bigger group. Up to six names.</p></div>
       <div class="sec"><h3>Team name</h3><input class="inp" id="sTeam" maxlength="28" placeholder="Optional, for the credits" autocomplete="off"></div>
+      <div class="sec"><h3>Film name</h3><input class="inp" id="sTitle" maxlength="40" autocomplete="off"><p class="note" id="sPlan"></p></div>
     </div>
     <div>
       <div class="sec"><h3>Genre</h3><div class="list" id="sGenres"></div></div>
       <div class="sec"><h3>Story</h3><div class="list" id="sIdeas"></div></div>
-      <div class="sec"><h3>Film name</h3><input class="inp" id="sTitle" maxlength="40" autocomplete="off"><p class="note" id="sPlan"></p></div>
     </div>
   </div>
 </section>
@@ -857,7 +858,7 @@
   /* ================= new trailer ================= */
   var SET = null;
   var GDESC = { horror:'Creepy and quiet, then a scare', action:'Fast, loud and a race against time', comedy:'Something goes wrong, then worse', mystery:'A clue, a detective and a suspect', festive:'Someone sad gets a happy ending' };
-  function teamFilm(p){ var who = p.team || (p.names.length === 1 ? p.names[0] : p.names.length ? p.names[0] + '’s team' : ''); return (who ? who + '’s ' : '') + GEN[p.genre].name.toLowerCase() + ' film'; }
+  function teamFilm(p){ var g = GEN[p.genre].name.toLowerCase(); if(p.team) return p.team + '’s ' + g + ' film'; var a = /^[aeiou]/.test(g) ? 'An ' : 'A '; return a + g + ' film by ' + joinNames(p.names); }
   function setupRender(){
     var nm = $('sNames');
     nm.innerHTML = SET.names.map(function(n, i){ return '<div class="row"><input data-n="' + i + '" maxlength="20" autocomplete="off" placeholder="Name ' + (i + 1) + '" value="' + esc(n) + '">' + (SET.names.length > 1 ? '<button class="x" data-rm="' + i + '" type="button" aria-label="Remove">' + ic('X') + '</button>' : '') + '</div>'; }).join('') +
