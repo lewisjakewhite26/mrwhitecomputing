@@ -90,7 +90,7 @@
 <div class="hud" id="hud" hidden>
   <button id="bPause" aria-label="Pause"><svg class="i" viewBox="0 0 256 256"><path data-ic="pause"/></svg></button>
   <div class="prog"><div class="bar"><i id="pbar"></i></div><div class="pct" id="pct">0%</div></div>
-  <button id="bMute" aria-label="Music on or off"><svg class="i" viewBox="0 0 256 256"><path id="muteIc" data-ic="spk"/></svg></button>
+  <span style="width:56px;flex:none"></span>
 </div>
 
 <div class="scr" id="menu">
@@ -445,59 +445,6 @@ function makeSprites(){
 }
 function paintFace(cv, f){ var x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(SPR[f], 0, 0, cv.width, cv.height); }
 
-/* ---------- sound: everything is made here, no files ---------- */
-var AC = null, MASTER = null, MUTED = false;
-try{ MUTED = localStorage.getItem('hbdash_mute') === '1'; }catch(e){}
-function audio(){
-  if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); MASTER.gain.value = MUTED ? 0 : .5; MASTER.connect(AC.destination); }catch(e){ return null; } }
-  if(AC.state === 'suspended') AC.resume();
-  return AC;
-}
-function setMute(m){ MUTED = m; if(MASTER) MASTER.gain.setTargetAtTime(m ? 0 : .5, AC.currentTime, .02); $('muteIc').setAttribute('d', IC[m ? 'mute' : 'spk']); try{ localStorage.setItem('hbdash_mute', m ? '1' : '0'); }catch(e){} }
-function tone(t, f, d, type, vol, f2){
-  var o = AC.createOscillator(), g = AC.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-  o.connect(g); g.connect(MASTER); o.start(t); o.stop(t + d + .02);
-}
-var NOISE = null;
-function noise(t, d, vol, hp){
-  if(!NOISE){ NOISE = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate); var ch = NOISE.getChannelData(0); for(var i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
-  var s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
-  s.buffer = NOISE; f.type = 'highpass'; f.frequency.value = hp;
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-  s.connect(f); f.connect(g); g.connect(MASTER); s.start(t); s.stop(t + d + .02);
-}
-// a loop in A minor; each level is a little faster
-var MUS = { on:false, next:0, n:0, bpm:128, timer:null };
-var BASS = [45, 45, 57, 45, 41, 41, 53, 41, 43, 43, 55, 43, 40, 40, 52, 44];
-var ARP = [69, 72, 76, 72, 65, 69, 72, 69, 67, 71, 74, 71, 64, 68, 71, 76];
-function mtof(m){ return 440 * Math.pow(2, (m - 69) / 12); }
-function musicStart(bpm){
-  if(!audio()) return; musicStop();
-  MUS.on = true; MUS.bpm = bpm; MUS.n = 0; MUS.next = AC.currentTime + .05;
-  MUS.timer = setInterval(sched, 25); sched();
-}
-function musicStop(){ MUS.on = false; clearInterval(MUS.timer); }
-function sched(){
-  if(!MUS.on) return;
-  var st = 60 / MUS.bpm / 4;
-  while(MUS.next < AC.currentTime + .12){
-    var t = MUS.next, n = MUS.n, bar = Math.floor(n / 16) % 4, s = n % 16;
-    if(s % 4 === 0) tone(t, 150, .22, 'sine', .9, 40);
-    if(s % 4 === 2) noise(t, .05, .25, 7000);
-    if(s === 4 || s === 12) noise(t, .14, .35, 1800);
-    if(s % 2 === 0) tone(t, mtof(BASS[bar * 4 + (s / 4 | 0)]), st * 1.6, 'square', .12);
-    if(Math.floor(n / 64) % 2 === 1 || n >= 128) tone(t, mtof(ARP[bar * 4 + (s % 4)] + (s >= 8 ? 12 : 0)), st * .9, 'triangle', .1);
-    MUS.next += st; MUS.n++;
-  }
-}
-function sfxCrash(){ if(!audio()) return; var t = AC.currentTime; noise(t, .5, .7, 300); tone(t, 220, .4, 'sawtooth', .25, 50); }
-function sfxRight(){ if(!audio()) return; var t = AC.currentTime; tone(t, 660, .12, 'triangle', .3); tone(t + .1, 990, .22, 'triangle', .3); }
-function sfxWrong(){ if(!audio()) return; var t = AC.currentTime; tone(t, 220, .3, 'square', .14, 150); }
-function sfxCheck(){ if(!audio()) return; var t = AC.currentTime; tone(t, 880, .1, 'triangle', .22); tone(t + .08, 1320, .15, 'triangle', .22); }
-function sfxWin(){ if(!audio()) return; var t = AC.currentTime; [69, 73, 76, 81].forEach(function(m, i){ tone(t + i * .12, mtof(m), .35, 'triangle', .3); }); }
-
 /* ---------- game state ---------- */
 var cv = $('cv'), cx = cv.getContext('2d'), W = 0, H = 0, DPR = 1, U = 60;
 function resize(){
@@ -515,20 +462,18 @@ function startLevel(li, keepAtt){
   var w = CORE.build(li);
   GAME = { li:li, w:w, s:CORE.spawn(0), held:false, cpi:-1, att:1, qRight:0, qAll:0, state:'play', camY:0, trail:[], shards:[], acc:0, last:performance.now(), tt:0, flash:0, cpFlash:0 };
   showScreen(null); $('hud').hidden = false;
-  musicStart(118 + li * 6);
 }
 function respawn(fromCp){
   var g = GAME, x = (fromCp && g.cpi >= 0) ? g.w.cps[g.cpi] : 0;
   if(!fromCp) g.cpi = -1;
   g.s = CORE.spawn(x); g.spawnX = x; g.held = false; g.trail = []; g.shards = []; g.att++; g.state = 'play'; g.last = performance.now(); g.acc = 0;
   showScreen(null); $('hud').hidden = false;
-  musicStart(118 + g.li * 6);
 }
 
 function showScreen(id){ ['menu', 'q', 'pause', 'done'].forEach(function(k){ $(k).hidden = k !== id; }); }
 
 /* ---------- input ---------- */
-function press(){ if(!GAME || GAME.state !== 'play') return; audio(); GAME.held = true; GAME.s.fresh = CORE.BUF; }
+function press(){ if(!GAME || GAME.state !== 'play') return; GAME.held = true; GAME.s.fresh = CORE.BUF; }
 function release(){ if(GAME) GAME.held = false; }
 cv.addEventListener('pointerdown', function(e){ e.preventDefault(); press(); });
 addEventListener('pointerup', release); addEventListener('pointercancel', release);
@@ -538,14 +483,13 @@ document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
 document.addEventListener('touchmove', function(e){ e.preventDefault(); }, { passive:false });
 document.addEventListener('visibilitychange', function(){ if(document.hidden && GAME && GAME.state === 'play') pause(); });
 
-function pause(){ if(!GAME || GAME.state !== 'play') return; GAME.state = 'pause'; GAME.held = false; musicStop(); showScreen('pause'); }
+function pause(){ if(!GAME || GAME.state !== 'play') return; GAME.state = 'pause'; GAME.held = false; showScreen('pause'); }
 $('bPause').addEventListener('click', pause);
-$('pGo').addEventListener('click', function(){ GAME.state = 'play'; GAME.last = performance.now(); showScreen(null); musicStart(118 + GAME.li * 6); });
+$('pGo').addEventListener('click', function(){ GAME.state = 'play'; GAME.last = performance.now(); showScreen(null); });
 $('pLevels').addEventListener('click', toMenu);
 $('dLevels').addEventListener('click', toMenu);
-$('bMute').addEventListener('click', function(){ audio(); setMute(!MUTED); });
 
-function toMenu(){ musicStop(); if(GAME) GAME.state = 'menu'; $('hud').hidden = true; renderMenu(); showScreen('menu'); }
+function toMenu(){ if(GAME) GAME.state = 'menu'; $('hud').hidden = true; renderMenu(); showScreen('menu'); }
 
 /* ---------- the loop ---------- */
 function frame(now){
@@ -561,7 +505,7 @@ function frame(now){
     }
     // checkpoints
     if(g.state === 'play'){
-      for(var c = g.cpi + 1; c < g.w.cps.length; c++){ if(g.s.x >= g.w.cps[c]){ g.cpi = c; g.cpFlash = 1; sfxCheck(); } }
+      for(var c = g.cpi + 1; c < g.w.cps.length; c++){ if(g.s.x >= g.w.cps[c]){ g.cpi = c; g.cpFlash = 1; } }
       // the cube turns half a turn per jump and squares up on landing
       if(g.s.g){ g.s.rot = Math.round(g.s.rot / (Math.PI / 2)) * (Math.PI / 2); }
       else g.s.rot += dt * Math.PI * 2.2;
@@ -574,7 +518,7 @@ function frame(now){
 }
 
 function crash(){
-  var g = GAME; g.state = 'dying'; g.held = false; musicStop(); sfxCrash();
+  var g = GAME; g.state = 'dying'; g.held = false;
   var p = g.s; g.shards = [];
   for(var i = 0; i < 4; i++){ var a = (i % 2), b = (i / 2 | 0); g.shards.push({ sx:a, sy:b, x:p.x + a * .5, y:p.y + (1 - b) * .5, vx:(a ? 1 : -1) * (2 + Math.random() * 3) + 2, vy:6 + Math.random() * 6, r:0, vr:(Math.random() - .5) * 12 }); }
   for(var j = 0; j < 14; j++) g.shards.push({ dot:1, x:p.x + .5, y:p.y + .5, vx:(Math.random() - .5) * 14, vy:Math.random() * 12, r:0, vr:0 });
@@ -605,12 +549,12 @@ function answer(b, ok, q){
   [].forEach.call(box.children, function(x){ if(x.textContent.slice(1) === q[1]) x.classList.add('right'); });
   var go = $('qGo');
   if(ok){
-    g.qRight++; sfxRight(); paintFace($('qFace'), 'smile');
+    g.qRight++; paintFace($('qFace'), 'smile');
     $('qMsg').innerHTML = '<strong>Right.</strong> ' + q[3];
     go.innerHTML = ic('play') + (g.cpi >= 0 ? 'Back to checkpoint ' + (g.cpi + 1) : 'Try again');
     go.onclick = function(){ respawn(true); };
   } else {
-    b.classList.add('wrong'); sfxWrong(); paintFace($('qFace'), 'stare');
+    b.classList.add('wrong'); paintFace($('qFace'), 'stare');
     $('qMsg').innerHTML = '<strong>Not this time.</strong> ' + q[3];
     go.innerHTML = ic('redo') + 'Back to the start';
     go.onclick = function(){ respawn(false); };
@@ -619,7 +563,7 @@ function answer(b, ok, q){
 }
 
 function win(){
-  var g = GAME; g.state = 'won'; musicStop(); sfxWin();
+  var g = GAME; g.state = 'won';
   SAVE.best[g.li] = 100; SAVE.done[g.li] = 1; save();
   paintFace($('dFace'), 'smile');
   var L = CORE.LEVELS;
@@ -750,7 +694,7 @@ function renderMenu(){
     h += '<button class="row' + (open ? '' : ' locked') + '" data-li="' + i + '"' + (open ? '' : ' disabled') + '><div class="n">' + (i + 1) + '</div><div><b>' + L.name + '</b><span>' + DESC[i] + '</span></div>' + st + '</button>';
   });
   $('levels').innerHTML = h;
-  [].forEach.call(document.querySelectorAll('.row[data-li]'), function(b){ b.addEventListener('click', function(){ audio(); startLevel(+b.getAttribute('data-li')); }); });
+  [].forEach.call(document.querySelectorAll('.row[data-li]'), function(b){ b.addEventListener('click', function(){ startLevel(+b.getAttribute('data-li')); }); });
 }
 
 function heroLoop(t){
@@ -764,7 +708,7 @@ function heroLoop(t){
 }
 
 Promise.all(['smile', 'shock', 'stare'].map(loadFace)).then(function(){
-  makeSprites(); setMute(MUTED); renderMenu(); requestAnimationFrame(frame); requestAnimationFrame(heroLoop);
+  makeSprites(); renderMenu(); requestAnimationFrame(frame); requestAnimationFrame(heroLoop);
 });
 </script>
 </body>
