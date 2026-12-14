@@ -57,7 +57,7 @@
     { t:'Filming techniques', d:'Shot size, camera angle, pan, tilt and zoom, with Shrek, Troy Deeney&rsquo;s last-minute goal and Planet Earth II behind the scenes. Then groups film a six-shot toy trailer.', href:'video-l2.html', sheets:'video-l2-sheets.html', ic:'video-camera' },
     { t:'Using a storyboard', d:'What goes on a storyboard panel, a storyboard of the toy trailer, and spotting what is wrong with four panels. Then each group plans its own six-shot video.', href:'video-l3.html', sheets:'video-l3-sheets.html', ic:'film-strip' },
     { t:'Make a film trailer', d:'Groups choose a genre and plan with a rough storyboard and a shot list, then spend most of the lesson filming the raw footage for their trailer.', href:'video-l4.html', sheets:'video-l4-sheets.html', ic:'check-square' },
-    { x:true, t:'Christmas trailer', d:'A one-off for the end of term. Opens with the QR codes for Trailer Studio and Mr White-bot Dash. Groups pick a genre and a story, film five shots on the iPad, then add a title card, credits, a soundtrack and transitions. The lesson ends with a premiere of every trailer.', href:'xmas-qr.html', ic:'popcorn' },
+    { x:true, t:'Christmas trailer', d:'A one-off for the end of term. Opens with the QR codes for Trailer Studio and Mr White-bot Dash. Groups pick a genre and a story, film five shots on the iPad, then add a title card, credits, a soundtrack and transitions. The lesson ends with a premiere of every trailer.', href:'xmas-qr.html', ic:'popcorn', inbox:'trailers-inbox.html' },
     { t:'Importing and editing video', ic:'scissors' },
     { t:'Video evaluation', ic:'eye' }
   ];
@@ -68,7 +68,8 @@
       '<div class="thumb">' + ph(l.ic) + '<span class="tcode">' + (l.x ? 'XMAS' : 'L' + (i + 1)) + '</span></div>' +
       '<div><h2>' + (l.x ? 'End of term: ' : 'Lesson ' + (i + 1) + ': ') + l.t + '</h2>' + (l.d ? '<p>' + l.d + '</p>' : '') + '</div>' +
       '<span class="st ' + (live ? 'live' : 'soon') + '">' + (live ? 'OPEN' : 'COMING') + '</span></' + tag + '>' +
-      (l.sheets ? '<div class="links"><a href="' + l.sheets + '">' + ph('printer') + 'Lesson ' + (i + 1) + ' sheets</a></div>' : '');
+      (l.sheets ? '<div class="links"><a href="' + l.sheets + '">' + ph('printer') + 'Lesson ' + (i + 1) + ' sheets</a></div>' : '') +
+      (l.inbox ? '<div class="links"><a href="' + l.inbox + '">' + ph('film-strip') + 'Trailers sent by the class</a></div>' : '');
   }).join('');
   [].forEach.call(document.querySelectorAll('[data-ph]'), function(e){ e.insertAdjacentHTML('afterbegin', ph(e.getAttribute('data-ph'))); });
 })();

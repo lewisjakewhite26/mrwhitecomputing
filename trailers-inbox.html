@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Class trailers</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--bg:#0b0c0f;--panel:#15171c;--panel2:#1c1f26;--edge:#2c303a;--tx:#f4f5f7;--mut:#b9bfcb;--yel:#ffd23f;--red:#ff5b4f;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+  *{box-sizing:border-box;margin:0}
+  html,body{background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+  [hidden]{display:none!important}
+  svg.i{width:1em;height:1em;fill:currentColor;flex:none}
+  button,input{font:inherit;color:inherit}
+  .top{height:60px;background:var(--panel);border-bottom:1px solid var(--edge);display:flex;align-items:center;gap:16px;padding:0 clamp(16px,3vw,28px)}
+  .top a{display:flex;align-items:center;gap:8px;color:var(--tx);text-decoration:none;font-weight:600;font-size:17px;padding:8px 14px;border:1px solid var(--edge);border-radius:8px;background:var(--panel2)}
+  main{max-width:1200px;margin:0 auto;padding:clamp(28px,5vw,48px) clamp(16px,4vw,40px) 80px}
+  .kick{font-family:var(--mono);font-size:15px;letter-spacing:.08em;color:var(--mut)}
+  .head{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+  h1{font-size:clamp(2.2rem,5vw,3.4rem);font-weight:800;letter-spacing:-.03em;margin-top:8px}
+  .head .acts{margin-left:auto;display:flex;gap:10px}
+  .btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--edge);background:var(--panel2);font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;color:var(--tx)}
+  .btn.y{background:var(--yel);border-color:var(--yel);color:#111}
+  .btn.r{color:var(--red)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .lock{max-width:440px;margin-top:34px}
+  .lock p{color:var(--mut);font-size:17px;line-height:1.5}
+  .lock label{display:block;font-weight:700;margin:22px 0 8px}
+  .lock input{width:100%;height:52px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);padding:0 16px;font-size:18px}
+  .lock .btn{margin-top:20px}
+  .err{color:var(--red);font-weight:600;margin-top:14px;min-height:1.4em}
+  .count{color:var(--mut);font-size:17px;margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:28px 22px;margin-top:30px}
+  .tr video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;display:block}
+  .tr h2{font-size:20px;font-weight:800;margin-top:12px}
+  .tr .by{color:var(--mut);font-size:15px;margin-top:4px;line-height:1.4}
+  .tr .row{display:flex;gap:8px;margin-top:12px}
+  .tr .row .btn{min-height:40px;font-size:15px;padding:0 14px}
+  .empty{margin-top:34px;color:var(--mut);font-size:18px;line-height:1.5;max-width:560px}
+  #show{position:fixed;inset:0;background:#000;z-index:5;display:flex;align-items:center;justify-content:center}
+  #show video{width:100%;height:100%;object-fit:contain}
+  #show .cap{position:absolute;left:28px;bottom:24px;font-family:var(--mono);font-size:15px;color:rgba(255,255,255,.6)}
+  #show .x{position:absolute;top:18px;right:18px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);border:0;display:grid;place-items:center;font-size:22px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top"><a href="video-production.html"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>Video production</a></div>
+<main>
+  <div class="kick">YEAR 5 AND 6 &middot; CHRISTMAS TRAILER</div>
+  <div class="head">
+    <h1>Class trailers</h1>
+    <div class="acts" id="acts" hidden>
+      <button class="btn" id="refresh" type="button"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M244,56v48a12,12,0,0,1-12,12H184a12,12,0,1,1,0-24H201.1l-19-17.38c-.13-.12-.26-.24-.38-.37A76,76,0,1,0,127,204h1a75.53,75.53,0,0,0,52.15-20.72,12,12,0,0,1,16.49,17.45A99.45,99.45,0,0,1,128,228h-1.37A100,100,0,1,1,198.51,57.06L220,76.72V56a12,12,0,0,1,24,0Z"/></svg>Refresh</button>
+      <button class="btn y" id="playAll" type="button"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg>Play them all</button>
+    </div>
+  </div>
+
+  <div class="lock" id="setup" hidden>
+    <p>Choose a teacher code. You&rsquo;ll type it each time you open this page, and nobody can see the trailers without it.</p>
+    <label for="c1">Teacher code</label><input id="c1" type="password" autocomplete="new-password" minlength="6">
+    <label for="c2">Type it again</label><input id="c2" type="password" autocomplete="new-password">
+    <button class="btn y" id="setBtn" type="button">Save code</button>
+    <div class="err" id="setErr"></div>
+  </div>
+
+  <div class="lock" id="login" hidden>
+    <p>Type your teacher code to see the trailers your class has sent.</p>
+    <label for="code">Teacher code</label><input id="code" type="password" autocomplete="current-password">
+    <button class="btn y" id="goBtn" type="button">Open</button>
+    <div class="err" id="goErr"></div>
+  </div>
+
+  <div id="list" hidden>
+    <p class="count" id="count"></p>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>Nothing yet. When a group taps Send to Mr White on their finished trailer, it appears here.</p>
+  </div>
+</main>
+<div id="show" hidden><video id="showV" playsinline></video><div class="cap" id="showCap"></div><button class="x" id="showX" type="button" aria-label="Close"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></button></div>
+
+<script>
+(function(){
+  var FN = 'https://jpbehlvbrbalrrvmxsnn.supabase.co/functions/v1/trailers', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwYmVobHZicmJhbHJydm14c25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODUxNjAsImV4cCI6MjA5NzA2MTE2MH0.g5feQT5m9sQcKMK_R98nHxIpwMc5w27PdvCkx8PzvMg';
+  var CODE = null, FILES = [];
+  function $(id){ return document.getElementById(id); }
+  function call(o){
+    return fetch(FN, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:KEY, Authorization:'Bearer ' + KEY }, body:JSON.stringify(o) })
+      .then(function(r){ return r.json().then(function(j){ j._status = r.status; return j; }); });
+  }
+  function show(id){ ['setup', 'login', 'list'].forEach(function(k){ $(k).hidden = k !== id; }); $('acts').hidden = id !== 'list'; }
+  function words(s){ return s.split('-').filter(Boolean).map(function(w){ return w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); }
+  function list(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function parse(f){
+    var base = f.name.replace(/\.(mp4|webm)$/, ''), p = base.split('--');
+    return { title:words(p[1] || 'Trailer'), by:list((p[2] || '').split('_').filter(Boolean).map(words)), when:new Date(f.created || +p[0]) };
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function time(d){ return d.toLocaleDateString('en-GB', { day:'numeric', month:'short' }) + ' at ' + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }); }
+
+  function load(){
+    $('refresh').disabled = true;
+    return call({ action:'list', code:CODE }).then(function(j){
+      $('refresh').disabled = false;
+      if(j._status === 401){ CODE = null; try{ sessionStorage.removeItem('hbtc'); }catch(e){} show('login'); return; }
+      FILES = (j.files || []).filter(function(f){ return f.url; });
+      $('count').textContent = FILES.length === 1 ? '1 trailer' : FILES.length + ' trailers';
+      $('empty').hidden = FILES.length > 0; $('playAll').disabled = !FILES.length;
+      $('grid').innerHTML = FILES.map(function(f, i){
+        var m = parse(f);
+        return '<div class="tr"><video controls playsinline preload="metadata" src="' + esc(f.url) + '#t=0.5"></video><h2>' + esc(m.title) + '</h2><p class="by">' + (m.by ? 'By ' + esc(m.by) + '. ' : '') + 'Sent ' + time(m.when) + '.</p>' +
+          '<div class="row"><a class="btn" href="' + esc(f.url) + '" download="' + esc(f.name.split('--').slice(1).join('-')) + '"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"/></svg>Download</a><button class="btn r" type="button" data-del="' + i + '"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,48H180V36A28,28,0,0,0,152,8H104A28,28,0,0,0,76,36V48H40a12,12,0,0,0,0,24h4V208a20,20,0,0,0,20,20H192a20,20,0,0,0,20-20V72h4a12,12,0,0,0,0-24ZM100,36a4,4,0,0,1,4-4h48a4,4,0,0,1,4,4V48H100Zm88,168H68V72H188ZM116,104v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Zm48,0v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Z"/></svg>Delete</button></div></div>';
+      }).join('');
+      [].forEach.call(document.querySelectorAll('[data-del]'), function(b){ b.addEventListener('click', function(){
+        var f = FILES[+b.getAttribute('data-del')];
+        if(!confirm('Delete "' + parse(f).title + '"? It can’t be brought back.')) return;
+        b.disabled = true; call({ action:'delete', code:CODE, name:f.name }).then(load);
+      }); });
+      show('list');
+    }).catch(function(){ $('refresh').disabled = false; $('goErr').textContent = 'Couldn’t reach the trailers. Check the internet connection.'; });
+  }
+
+  $('setBtn').addEventListener('click', function(){
+    var a = $('c1').value, b = $('c2').value;
+    if(a.length < 6){ $('setErr').textContent = 'Use at least 6 characters.'; return; }
+    if(a !== b){ $('setErr').textContent = 'The two codes don’t match.'; return; }
+    call({ action:'setcode', code:a }).then(function(j){
+      if(j.ok){ CODE = a; try{ sessionStorage.setItem('hbtc', a); }catch(e){} load(); }
+      else if(j._status === 409){ show('login'); }
+      else $('setErr').textContent = 'That didn’t save. Try again.';
+    });
+  });
+  function go(){
+    var c = $('code').value; if(!c) return;
+    $('goBtn').disabled = true; $('goErr').textContent = '';
+    call({ action:'list', code:c }).then(function(j){
+      $('goBtn').disabled = false;
+      if(j._status === 401){ $('goErr').textContent = 'That code isn’t right.'; return; }
+      CODE = c; try{ sessionStorage.setItem('hbtc', c); }catch(e){} load();
+    }).catch(function(){ $('goBtn').disabled = false; $('goErr').textContent = 'Couldn’t reach the trailers. Check the internet connection.'; });
+  }
+  $('goBtn').addEventListener('click', go);
+  $('code').addEventListener('keydown', function(e){ if(e.key === 'Enter') go(); });
+  $('refresh').addEventListener('click', load);
+
+  // premiere: every trailer, oldest first, full screen
+  var SHOW = { i:0, order:[] };
+  function playNext(){
+    if(SHOW.i >= SHOW.order.length){ closeShow(); return; }
+    var f = SHOW.order[SHOW.i], m = parse(f), v = $('showV');
+    $('showCap').textContent = (SHOW.i + 1) + ' of ' + SHOW.order.length + ': ' + m.title + (m.by ? ', by ' + m.by : '');
+    v.src = f.url; v.play().catch(function(){});
+  }
+  function closeShow(){ var v = $('showV'); v.pause(); v.removeAttribute('src'); $('show').hidden = true; if(document.fullscreenElement) document.exitFullscreen().catch(function(){}); }
+  $('showV').addEventListener('ended', function(){ SHOW.i++; setTimeout(playNext, 1200); });
+  $('playAll').addEventListener('click', function(){
+    SHOW.order = FILES.slice().reverse(); SHOW.i = 0; $('show').hidden = false;
+    var el = $('show'); if(el.requestFullscreen) el.requestFullscreen().catch(function(){});
+    playNext();
+  });
+  $('showX').addEventListener('click', closeShow);
+  addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('show').hidden) closeShow(); });
+
+  try{ CODE = sessionStorage.getItem('hbtc'); }catch(e){}
+  if(CODE) load();
+  else call({ action:'status' }).then(function(j){ show(j.set ? 'login' : 'setup'); }).catch(function(){ show('login'); $('goErr').textContent = 'Couldn’t reach the trailers. Check the internet connection.'; });
+})();
+</script>
+</body>
+</html>
