@@ -118,11 +118,17 @@
   /* playback + dialogs */
   #play{position:absolute;inset:0;z-index:30;background:rgba(27,37,64,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
   #play.on{display:flex}
-  #pcv{max-width:100%;max-height:calc(100% - 150px);border-radius:12px;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+  #pcv{max-width:100%;max-height:calc(100% - 220px);border-radius:12px;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
   .pctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;color:#fff}
   .pctl .lab{font-size:15px;color:#cfd6e6;margin-right:4px}
   .pctl .bt{min-height:48px}
   .pinfo{font-size:17px;color:#fff}
+  .vo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;color:#fff;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);min-height:62px}
+  .vo .lab{font-size:15px;color:#cfd6e6}
+  .vo .bt{min-height:48px}
+  .vo .live{display:inline-flex;align-items:center;gap:10px;font-size:19px;font-weight:700}
+  .vo .dot{width:14px;height:14px;border-radius:50%;background:#e5484d;animation:vblink 1s infinite}
+  @keyframes vblink{50%{opacity:.25}}
   .speed{display:flex;gap:6px}
   .speed .bt{min-height:46px;padding:8px 14px;font-size:16px}
   #play .bt.on{background:var(--sun);border-color:var(--sun);color:var(--ink)}
@@ -243,6 +249,7 @@
     <button class="bt" id="ploop" type="button"><span data-ph="repeat"></span>Loop on</button>
     <button class="bt sun" id="pclose" type="button"><span data-ph="x"></span>Close</button>
   </div>
+  <div class="vo" id="vo"></div>
 </div>
 
 <div id="dlg"><div class="card" id="card"></div></div>
@@ -259,6 +266,7 @@
     download:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M128 40v120M84 118l44 44 44-44M40 168v32a8 8 0 0 0 8 8h160a8 8 0 0 0 8-8v-32"/></g>',
     moving:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><circle cx="88" cy="128" r="40"/><path d="M168 128h56M200 100l28 28-28 28"/></g>',
     stop:'<rect x="56" y="56" width="144" height="144" rx="16"/>',
+    microphone:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="88" y="24" width="80" height="136" rx="40"/><path d="M56 120a72 72 0 0 0 144 0M128 192v40"/></g>',
     marker:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="128" cy="128" rx="84" ry="84" stroke-dasharray="22 22"/></g>'
   };
   function ph(n){ return '<svg class="i" viewBox="0 0 256 256" aria-hidden="true">' + (EXTRA[n] || PH[n] || '') + '</svg>'; }
@@ -425,7 +433,7 @@
   function save(){
     if(!S.frames.length) return Promise.resolve();
     commit();
-    var rec = { id:recId(), pair:S.pair, kind:S.kind, level:S.level, bg:S.bg, back:(S.backUrl || (S.backUrl = S.back.toDataURL('image/png'))), fps:S.fps, ts:Date.now(), frames:S.frames.map(function(f){ return f.url || (f.url = f.c.toDataURL('image/png')); }) };
+    var rec = { id:recId(), pair:S.pair, kind:S.kind, level:S.level, bg:S.bg, back:(S.backUrl || (S.backUrl = S.back.toDataURL('image/png'))), fps:S.fps, vo:S.vo || null, ts:Date.now(), frames:S.frames.map(function(f){ return f.url || (f.url = f.c.toDataURL('image/png')); }) };
     return dbPut(rec).then(function(ok){
       S.dirty = false;
       $('st').textContent = ok ? '' : 'Could not save here';
@@ -510,7 +518,7 @@
       $('st').textContent = ''; $('st').className = 'st'; $('ed').classList.toggle('free', !t.steps); $('ghost').classList.toggle('on', S.ghost); $('ghostlab').textContent = S.ghost ? 'Grey on' : 'Grey off';
       $('ttl').innerHTML = t.title + ' <span>' + (t.steps ? ' &middot; ' + S.level : '') + '</span>';
     };
-    S.layer = 'move'; S.backUndo = []; S.backUrl = null;
+    S.layer = 'move'; S.backUndo = []; S.backUrl = null; S.vo = rec && rec.vo ? rec.vo : null;
     if(rec) Promise.all([loadFrames(rec), loadBack(rec)]).then(function(r){ S.back = r[1]; go(r[0]); }); else { S.back = newFrame().c; go(null); }
   }
   $('home').addEventListener('click', function(){
@@ -666,7 +674,7 @@
       var n = S.frames.length;
       side.innerHTML = '<div class="coach"><div class="n">' + n + ' <small>frame' + (n === 1 ? '' : 's') + '</small></div><p>' + (S.layer === 'back' ? 'You are drawing the part that <b>stays</b>. It shows in every frame.' : 'Draw the part that <b>moves</b>, press <b>Next frame</b>, then move it a little.') + '</p></div>' +
         '<button class="bt big" id="bgBtn" type="button"><span data-ph="image"></span>Backgrounds</button>' +
-        '<button class="bt go big" id="sPlay" type="button"><span data-ph="play"></span>Play it</button><button class="bt big" id="sDown" type="button"><span data-ph="download"></span>Save and download</button>';
+        '<button class="bt go big" id="sPlay" type="button"><span data-ph="play"></span>Play it</button><button class="bt big" id="sVo" type="button"><span data-ph="microphone"></span>Voiceover</button><button class="bt big" id="sDown" type="button"><span data-ph="download"></span>Save and download</button>';
       $('bgBtn').addEventListener('click', bgLibrary);
     } else {
       var N = t.steps.length, i = S.cur, st = t.steps[i], filled = S.frames.length, haveInk = !blank(S.frames[i]);
@@ -680,6 +688,7 @@
     inject(side);
     var p = $('sPlay'); if(p) p.addEventListener('click', openPlay);
     var d = $('sDown'); if(d) d.addEventListener('click', downloadDialog);
+    var vb = $('sVo'); if(vb) vb.addEventListener('click', openPlay);
   }
   var BGS = [['white','White'],['grid','Squares'],['sky','Sky'],['sea','Sea'],['under','Underwater'],['forest','Forest'],['snow','Snow'],['desert','Desert'],['sunset','Sunset'],['city','City'],['night','Night'],['space','Space']];
   function bgLibrary(){
@@ -725,12 +734,75 @@
     function speedBtns(){ var nearest = SPEEDS.slice().sort(function(a, b){ return Math.abs(a[1] - S.fps) - Math.abs(b[1] - S.fps); })[0]; $('speed').innerHTML = SPEEDS.map(function(s){ return '<button class="bt' + (s === nearest ? ' on' : '') + '" data-f="' + s[1] + '" type="button">' + s[0] + ' (' + s[1] + ')</button>'; }).join(''); [].forEach.call($('speed').children, function(b){ b.addEventListener('click', function(){ S.fps = +b.getAttribute('data-f'); speedBtns(); info(); run(); markDirty(); }); }); }
     function info(){ $('pinfo').textContent = fr.length + ' frames at ' + S.fps + ' a second = ' + (Math.round(fr.length / S.fps * 10) / 10) + ' seconds'; }
     function draw(){ cx.drawImage(bgc, 0, 0); cx.drawImage(fr[i].c, 0, 0); }
-    function run(){ clearInterval(playT); i = 0; draw(); playT = setInterval(function(){ i++; if(i >= fr.length){ if(S.loop) i = 0; else { i = fr.length - 1; clearInterval(playT); draw(); return; } } draw(); }, 1000 / S.fps); }
+    function run(){ clearInterval(playT); i = 0; draw(); playT = setInterval(function(){ i++; if(i >= fr.length){ if(S.loop || PLAY.force) i = 0; else { i = fr.length - 1; clearInterval(playT); draw(); return; } } draw(); }, 1000 / S.fps); }
+    PLAY.run = run; PLAY.hold = function(){ clearInterval(playT); i = 0; draw(); };
     $('ploop').lastChild.textContent = S.loop ? 'Loop on' : 'Loop off';
-    speedBtns(); info(); run();
+    speedBtns(); info(); run(); voUI();
   }
+
+  /* ---------- voiceover: talk over the animation while it plays ---------- */
+  var PLAY = { run:null, hold:null, force:false }, VO = { rec:null, stream:null, timer:null, audio:null, n:0 }, VO_MAX = 30;
+  function audioType(){
+    if(!window.MediaRecorder) return null;
+    var l = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
+    for(var k = 0; k < l.length; k++){ try{ if(MediaRecorder.isTypeSupported(l[k])) return l[k]; }catch(e){} }
+    return '';
+  }
+  function mmss(t){ t = Math.floor(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  function voUI(state){
+    var v = $('vo');
+    if(audioType() === null){ v.innerHTML = '<span class="lab">This iPad can\u2019t record a voiceover.</span>'; return; }
+    if(state === 'count') v.innerHTML = '<span class="live">Get ready to talk. Starting in <b id="vN">3</b></span>';
+    else if(state === 'rec') v.innerHTML = '<span class="live"><span class="dot"></span>Recording <b id="vT">0:00</b></span><button class="bt sun" id="vStop" type="button"><span data-ph="stop"></span>Stop</button>';
+    else if(state === 'play') v.innerHTML = '<span class="live">Playing your voiceover</span><button class="bt" id="vHalt" type="button"><span data-ph="stop"></span>Stop</button>';
+    else if(S.vo) v.innerHTML = '<span class="lab">Voiceover, ' + mmss(S.vo.dur) + '</span><button class="bt go" id="vPlay" type="button"><span data-ph="play"></span>Play with voiceover</button><button class="bt" id="vRec" type="button"><span data-ph="microphone"></span>Record again</button><button class="bt" id="vDel" type="button"><span data-ph="trash"></span>Delete</button>';
+    else v.innerHTML = '<button class="bt go" id="vRec" type="button"><span data-ph="microphone"></span>Record a voiceover</button><span class="lab">Your animation plays while you talk. Up to ' + VO_MAX + ' seconds.</span>';
+    inject(v);
+    var b;
+    if((b = $('vRec'))) b.addEventListener('click', voRecord);
+    if((b = $('vStop'))) b.addEventListener('click', voStop);
+    if((b = $('vPlay'))) b.addEventListener('click', voPlay);
+    if((b = $('vHalt'))) b.addEventListener('click', voHalt);
+    if((b = $('vDel'))) b.addEventListener('click', function(){ ask('Delete the voiceover?', 'Your animation stays. Only the recording goes.', [['Delete', 'go', function(){ S.vo = null; markDirty(); voUI(); }], ['Keep it', '', null]]); });
+  }
+  function voRecord(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('This iPad can\u2019t use the microphone here'); return; }
+    navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+      VO.stream = stream; PLAY.hold(); voUI('count');
+      var n = 3, c = setInterval(function(){
+        n--; if(!$('play').classList.contains('on')){ clearInterval(c); voDrop(); return; }
+        if(n > 0){ $('vN').textContent = n; return; }
+        clearInterval(c);
+        var type = audioType(), chunks = [], rec;
+        try{ rec = type ? new MediaRecorder(stream, { mimeType:type }) : new MediaRecorder(stream); }catch(e){ voDrop(); toast('The voiceover could not start'); voUI(); return; }
+        VO.rec = rec;
+        rec.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function(){
+          var dur = (Date.now() - VO.t0) / 1000; voDrop();
+          var blob = new Blob(chunks, { type:(rec.mimeType || type || 'audio/mp4').split(';')[0] });
+          if(blob.size < 500 || dur < 0.5){ toast('Nothing was recorded. Try again.'); voUI(); return; }
+          var fr = new FileReader();
+          fr.onload = function(){ S.vo = { url:fr.result, dur:Math.min(dur, VO_MAX) }; markDirty(); PLAY.force = false; PLAY.run(); voUI(); };
+          fr.readAsDataURL(blob);
+        };
+        rec.start(); VO.t0 = Date.now(); PLAY.force = true; PLAY.run(); voUI('rec');
+        VO.timer = setInterval(function(){ var t = (Date.now() - VO.t0) / 1000; var el = $('vT'); if(el) el.textContent = mmss(t); if(t >= VO_MAX) voStop(); }, 250);
+      }, 1000);
+    }).catch(function(){ toast('The microphone isn\u2019t allowed. Ask your teacher.'); });
+  }
+  function voStop(){ clearInterval(VO.timer); if(VO.rec && VO.rec.state !== 'inactive'){ try{ VO.rec.stop(); }catch(e){ voDrop(); } } }
+  function voDrop(){ clearInterval(VO.timer); if(VO.stream) VO.stream.getTracks().forEach(function(t){ t.stop(); }); VO.stream = null; VO.rec = null; PLAY.force = false; }
+  function voPlay(){
+    if(!S.vo) return;
+    voHalt(true);
+    var a = new Audio(S.vo.url); VO.audio = a;
+    PLAY.force = true; PLAY.run(); voUI('play');
+    a.onended = function(){ voHalt(); };
+    a.play().catch(function(){ voHalt(); toast('The sound could not play'); });
+  }
+  function voHalt(quiet){ if(VO.audio){ VO.audio.onended = null; VO.audio.pause(); VO.audio = null; } PLAY.force = false; if(!quiet){ PLAY.hold(); voUI(); } }
   $('ploop').addEventListener('click', function(){ S.loop = !S.loop; this.lastChild.textContent = S.loop ? 'Loop on' : 'Loop off'; var b = $('speed').querySelector('.on'); if(b) b.click(); });
-  $('pclose').addEventListener('click', function(){ clearInterval(playT); $('play').classList.remove('on'); });
+  $('pclose').addEventListener('click', function(){ voStop(); voHalt(true); clearInterval(playT); $('play').classList.remove('on'); });
   $('playb').addEventListener('click', openPlay);
 
   /* ---------- GIF: written by hand, so it needs nothing from the internet ---------- */
@@ -826,9 +898,20 @@
     var c = document.createElement('canvas'); c.width = W; c.height = H; var cx = c.getContext('2d');
     var bgc = baseOf(S.bg, S.back);
     function draw(i){ cx.drawImage(bgc, 0, 0); cx.drawImage(fr[i].c, 0, 0); }
-    ask('Recording your video', 'Keep this page open. It takes about ' + Math.max(2, Math.ceil(fr.length / S.fps)) + ' seconds.', []);
+    var stream = c.captureStream(S.fps), voice = null;
+    if(S.vo){
+      try{
+        var actx = new (window.AudioContext || window.webkitAudioContext)();
+        voice = new Audio(S.vo.url);
+        var src = actx.createMediaElementSource(voice), dst = actx.createMediaStreamDestination();
+        src.connect(dst);
+        stream = new MediaStream(stream.getVideoTracks().concat(dst.stream.getAudioTracks()));
+      }catch(e){ voice = null; }
+    }
+    var secs = Math.max(2 * fr.length / S.fps, voice ? S.vo.dur : 0);
+    ask('Recording your video', 'Keep this page open. It takes about ' + Math.max(2, Math.ceil(secs)) + ' seconds.', []);
     var chunks = [], rec, kind = S.kind, pair = S.pair;
-    try{ rec = new MediaRecorder(c.captureStream(S.fps), { mimeType:type }); }catch(e){ ask('No video here', 'This iPad could not record video. Use the GIF instead.', [['Close', '', null]]); return; }
+    try{ rec = new MediaRecorder(stream, { mimeType:type }); }catch(e){ ask('No video here', 'This iPad could not record video. Use the GIF instead.', [['Close', '', null]]); return; }
     rec.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
     rec.onstop = function(){
       var blob = new Blob(chunks, { type:type.split(';')[0] });
@@ -837,13 +920,20 @@
       ask('Your video is ready', 'It should download now.', [['Done', 'go', null]]);
     };
     draw(0); rec.start();
-    var i = 0, pass = 0, tm = setInterval(function(){ i++; if(i >= fr.length){ pass++; i = 0; if(pass >= 2){ clearInterval(tm); setTimeout(function(){ try{ rec.stop(); }catch(e){} }, 300); return; } } draw(i); }, 1000 / S.fps);
+    if(voice) voice.play().catch(function(){});
+    var i = 0, pass = 0, t0 = Date.now(), tm = setInterval(function(){
+      i++;
+      if(i >= fr.length){ pass++; i = 0; }
+      var talking = voice && !voice.ended && Date.now() - t0 < (VO_MAX + 2) * 1000;
+      if(pass >= 2 && !talking){ clearInterval(tm); setTimeout(function(){ try{ rec.stop(); }catch(e){} }, 300); return; }
+      draw(i);
+    }, 1000 / S.fps);
   }
   function downloadDialog(){
     save().then(function(){
       var fr = S.frames.filter(function(f){ return !blank(f); });
       if(fr.length < 2){ toast('Draw at least two frames first'); return; }
-      var c = $('card'); c.innerHTML = '<h2>Save and download</h2><p>Your frames are already saved on this iPad. These make a file you can keep.</p><div class="row"><button class="bt go" id="dg" type="button"><span data-ph="download"></span>GIF picture</button>' + (videoType() ? '<button class="bt" id="dv" type="button"><span data-ph="film-strip"></span>Video file</button>' : '') + '<button class="bt" id="dx" type="button">Close</button></div>' + (videoType() ? '<p>The video file does not work on every iPad. If it comes out empty, use the GIF.</p>' : '');
+      var c = $('card'); c.innerHTML = '<h2>Save and download</h2><p>Your frames are already saved on this iPad. These make a file you can keep.</p><div class="row"><button class="bt' + (S.vo && videoType() ? '' : ' go') + '" id="dg" type="button"><span data-ph="download"></span>GIF picture</button>' + (videoType() ? '<button class="bt' + (S.vo ? ' go' : '') + '" id="dv" type="button"><span data-ph="film-strip"></span>Video file</button>' : '') + '<button class="bt" id="dx" type="button">Close</button></div>' + (videoType() ? '<p>The video file does not work on every iPad. If it comes out empty, use the GIF.</p>' : '') + (S.vo ? '<p>' + (videoType() ? 'Your voiceover is only in the video file. A GIF picture has no sound.' : 'A GIF picture has no sound, so your voiceover stays in the app.') + '</p>' : '');
       inject(c);
       $('dg').addEventListener('click', function(){ exportGif(S.frames.filter(function(f){ return !blank(f); }), S.bg, S.fps, S.kind, S.pair, S.back); });
       var dv = $('dv'); if(dv) dv.addEventListener('click', exportVideo);
