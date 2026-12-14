@@ -37,6 +37,7 @@
   .btn.g{background:var(--ctl);color:var(--tx)}
   .btn.r{background:var(--rec);color:#fff}
   .btn:disabled{opacity:.35;pointer-events:none}
+  .btn.wait{opacity:.45}
   .btn:active{filter:brightness(.88)}
   .link{color:var(--sel);font-size:15px;font-weight:500;display:inline-flex;gap:6px;align-items:center;min-height:44px}
   .link .i{font-size:18px}
@@ -258,7 +259,7 @@
 
 <!-- ============ NEW TRAILER ============ -->
 <section class="screen" id="setup">
-  <div class="nav"><button class="back" id="setCancel" type="button"><i data-i="CaretLeft"></i>Trailers</button><div class="ttl"><b>New trailer</b></div><button class="btn y" id="setGo" type="button" disabled>Start</button></div>
+  <div class="nav"><button class="back" id="setCancel" type="button"><i data-i="CaretLeft"></i>Trailers</button><div class="ttl"><b>New trailer</b></div><button class="btn y wait" id="setGo" type="button">Start</button></div>
   <div class="setup">
     <div>
       <div class="sec"><h3>Who is making it</h3><div class="list" id="sNames"></div><p class="note">On your own, in a pair or in a bigger group. Up to six names.</p></div>
@@ -880,18 +881,26 @@
     setupValid();
   }
   function setupNames(){ return SET.names.map(function(n){ return n.trim(); }).filter(Boolean); }
-  function setupValid(){ $('setGo').disabled = !(setupNames().length && $('sTitle').value.trim() && (SET.i >= 0 || SET.own.trim())); }
+  function setupMissing(){
+    if(!setupNames().length) return ['Type at least one name first.', function(){ var f = $('sNames').querySelector('[data-n]'); if(f) f.focus(); }];
+    if(!$('sTitle').value.trim()) return ['Give your film a name first.', function(){ $('sTitle').focus(); }];
+    if(!(SET.i >= 0 || SET.own.trim())) return ['Pick a story, or type your own idea.', function(){ $('sOwn').focus(); }];
+    return null;
+  }
+  function setupValid(){ $('setGo').classList.toggle('wait', !!setupMissing()); }
   $('sTitle').addEventListener('input', function(){ SET.title = this.value; SET.titleEdited = true; setupValid(); });
   $('newBtn').addEventListener('click', function(){ SET = { names:[''], g:'horror', i:0, own:'', title:GEN.horror.ideas[0][1], titleEdited:false }; $('sTeam').value = ''; setupRender(); show('setup'); });
   $('setCancel').addEventListener('click', function(){ show('home'); });
   $('setGo').addEventListener('click', function(){
+    var miss = setupMissing(); if(miss){ toast(miss[0]); miss[1](); return; }
+    $('toast').classList.remove('on');
     var names = setupNames(), team = $('sTeam').value.trim(), G = GEN[SET.g], premise = SET.i >= 0 ? G.ideas[SET.i][0] : SET.own.trim();
     var p = { id:uid('p'), team:team, names:names, genre:SET.g, premise:premise, created:Date.now(), updated:Date.now(),
       shots:G.shots.map(function(s){ return { clip:null, dur:0, in:0, out:0, fx:G.fx, trans:s[5], thumb:null, takes:0 }; }),
       title:{ style:G.style, name:$('sTitle').value.trim(), tag:G.tag, release:'Coming this Christmas', auto:true },
       credits:{ team:team, starring:joinNames(names), crew:joinNames(names), auto:true },
       music:{ track:G.track, vol:.8 }, clipVol:1 };
-    dbPut('projects', p).then(function(){ openProject(p, 0); });
+    dbPut('projects', p).catch(function(){ toast('This iPad is full. The trailer couldn’t be saved.'); }).then(function(){ openProject(p, 0); });
   });
 
   /* ================= storyboard ================= */
