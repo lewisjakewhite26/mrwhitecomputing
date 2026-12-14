@@ -62,7 +62,7 @@
     { t:'Make a flipbook', d:'Four bouncing balls, one smooth and three that go wrong, then children draw and flick their own flipbook.', href:'animation-l2.html', sheets:'animation-l2-sheets.html', sheetsLabel:'Flipbook pages to print', ic:'book-open' },
     { t:'Planning an animation', d:'How many photos a film needs, a Roman storyboard, and which plans are really achievable. Then each pair plans its own animation.', href:'animation-l3.html', sheets:'animation-l3-sheets.html', sheetsLabel:'Storyboard, characters and backgrounds to print', ic:'pencil-simple' },
     { t:'Draw your own animation', d:'Pupils draw a bouncing ball and then a UFO, frame by frame, in our own app, with the previous frame showing faintly underneath. Easy mode adds dashed markers to follow and hard mode leaves them out. Once they finish both tutorials, they draw something of their own and download it as a GIF.', href:'animation-l4.html', ic:'pencil-simple' },
-    { x:'xmas', t:'Christmas animation', d:'Pupils make their own animation in the app. They draw a Christmas scene once on the Stays layer, then press Next frame and redraw only the part that moves, such as falling snow or a sleigh crossing the sky.', href:'animate.html?start=free', ic:'snowflake' },
+    { x:'xmas', t:'Christmas animation', d:'Opens with the QR codes for the stop frame studio and Mr White-bot Dash. Pupils make their own animation in the app. They pick a Christmas background, add Christmas stickers or draw their own, then move them a little on each frame. They can record a voiceover and send the finished animation to Mr White.', href:'xmas-qr34.html', ic:'snowflake', inbox:'animations-inbox.html' },
     { t:'Improve it, then add a title and sound', ic:'scissors' },
     { t:'Voiceover and review', ic:'eye' },
     { x:1, t:'Flipbook practice', d:'Four practice flipbooks with less help each time: a wave, a bouncing ball and a UFO, then your own idea. For anyone who found the flipbook hard.', href:'animation-ext.html', sheets:'animation-ext-sheets.html', sheetsLabel:'Practice flipbooks to print', ic:'book-open' }
@@ -74,7 +74,8 @@
       '<div class="thumb">' + ph(l.ic) + '<span class="tcode">' + (l.x === 'xmas' ? 'XMAS' : l.x ? '+' : 'L' + n) + '</span></div>' +
       '<div><h2>' + (l.x === 'xmas' ? 'End of term: ' : l.x ? 'Extra: ' : 'Lesson ' + n + ': ') + l.t + '</h2>' + (l.d ? '<p>' + l.d + '</p>' : '') + '</div>' +
       '<span class="st ' + (live ? 'live' : 'soon') + '">' + (live ? 'OPEN' : 'COMING') + '</span></' + tag + '>' +
-      (l.sheets ? '<div class="links"><a href="' + l.sheets + '">' + ph('printer') + (l.sheetsLabel || 'Sheets to print') + '</a></div>' : '');
+      (l.sheets ? '<div class="links"><a href="' + l.sheets + '">' + ph('printer') + (l.sheetsLabel || 'Sheets to print') + '</a></div>' : '') +
+      (l.inbox ? '<div class="links"><a href="' + l.inbox + '">' + ph('film-strip') + 'Animations sent by the class</a></div>' : '');
   }).join('');
   [].forEach.call(document.querySelectorAll('[data-ph]'), function(e){ e.insertAdjacentHTML('afterbegin', ph(e.getAttribute('data-ph'))); });
 })();

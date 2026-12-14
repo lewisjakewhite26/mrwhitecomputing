@@ -32,7 +32,8 @@
   .err{color:var(--red);font-weight:600;margin-top:14px;min-height:1.4em}
   .count{color:var(--mut);font-size:17px;margin-top:10px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:28px 22px;margin-top:30px}
-  .tr video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;display:block}
+  .tr video,.tr img.gif{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;display:block;object-fit:contain}
+  #show img{width:100%;height:100%;object-fit:contain}
   .tr h2{font-size:20px;font-weight:800;margin-top:12px}
   .tr .by{color:var(--mut);font-size:15px;margin-top:4px;line-height:1.4}
   .tr .row{display:flex;gap:8px;margin-top:12px}
@@ -52,12 +53,13 @@
     <h1>Class trailers</h1>
     <div class="acts" id="acts" hidden>
       <button class="btn" id="refresh" type="button"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M244,56v48a12,12,0,0,1-12,12H184a12,12,0,1,1,0-24H201.1l-19-17.38c-.13-.12-.26-.24-.38-.37A76,76,0,1,0,127,204h1a75.53,75.53,0,0,0,52.15-20.72,12,12,0,0,1,16.49,17.45A99.45,99.45,0,0,1,128,228h-1.37A100,100,0,1,1,198.51,57.06L220,76.72V56a12,12,0,0,1,24,0Z"/></svg>Refresh</button>
+      <button class="btn" id="dlAll" type="button"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"/></svg>Download all</button>
       <button class="btn y" id="playAll" type="button"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg>Play them all</button>
     </div>
   </div>
 
   <div class="lock" id="setup" hidden>
-    <p>Choose a teacher code. You&rsquo;ll type it each time you open this page, and nobody can see the trailers without it.</p>
+    <p>Choose a teacher code. You&rsquo;ll type it each time you open this page, and nobody can see what the class sends without it.</p>
     <label for="c1">Teacher code</label><input id="c1" type="password" autocomplete="new-password" minlength="6">
     <label for="c2">Type it again</label><input id="c2" type="password" autocomplete="new-password">
     <button class="btn y" id="setBtn" type="button">Save code</button>
@@ -65,7 +67,7 @@
   </div>
 
   <div class="lock" id="login" hidden>
-    <p>Type your teacher code to see the trailers your class has sent.</p>
+    <p>Type your teacher code to see what your class has sent.</p>
     <label for="code">Teacher code</label><input id="code" type="password" autocomplete="current-password">
     <button class="btn y" id="goBtn" type="button">Open</button>
     <div class="err" id="goErr"></div>
@@ -77,23 +79,23 @@
     <p class="empty" id="empty" hidden>Nothing yet. When a group taps Send to Mr White on their finished trailer, it appears here.</p>
   </div>
 </main>
-<div id="show" hidden><video id="showV" playsinline></video><div class="cap" id="showCap"></div><button class="x" id="showX" type="button" aria-label="Close"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></button></div>
+<div id="show" hidden><video id="showV" playsinline></video><img id="showI" alt="" hidden><div class="cap" id="showCap"></div><button class="x" id="showX" type="button" aria-label="Close"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></button></div>
 
 <script>
 (function(){
-  var FN = 'https://jpbehlvbrbalrrvmxsnn.supabase.co/functions/v1/trailers', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwYmVobHZicmJhbHJydm14c25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODUxNjAsImV4cCI6MjA5NzA2MTE2MH0.g5feQT5m9sQcKMK_R98nHxIpwMc5w27PdvCkx8PzvMg';
+  var FN = 'https://jpbehlvbrbalrrvmxsnn.supabase.co/functions/v1/trailers', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwYmVobHZicmJhbHJydm14c25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODUxNjAsImV4cCI6MjA5NzA2MTE2MH0.g5feQT5m9sQcKMK_R98nHxIpwMc5w27PdvCkx8PzvMg', BUCKET = 'trailers', ONE = 'trailer', MANY = 'trailers';
   var CODE = null, FILES = [];
   function $(id){ return document.getElementById(id); }
   function call(o){
-    return fetch(FN, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:KEY, Authorization:'Bearer ' + KEY }, body:JSON.stringify(o) })
+    return fetch(FN, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:KEY, Authorization:'Bearer ' + KEY }, body:JSON.stringify(Object.assign({ bucket:BUCKET }, o)) })
       .then(function(r){ return r.json().then(function(j){ j._status = r.status; return j; }); });
   }
   function show(id){ ['setup', 'login', 'list'].forEach(function(k){ $(k).hidden = k !== id; }); $('acts').hidden = id !== 'list'; }
   function words(s){ return s.split('-').filter(Boolean).map(function(w){ return w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); }
   function list(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function parse(f){
-    var base = f.name.replace(/\.(mp4|webm)$/, ''), p = base.split('--');
-    return { title:words(p[1] || 'Trailer'), by:list((p[2] || '').split('_').filter(Boolean).map(words)), when:new Date(f.created || +p[0]) };
+    var base = f.name.replace(/\.(mp4|webm|gif)$/, ''), p = base.split('--');
+    return { gif:/\.gif$/.test(f.name), title:words(p[1] || 'Untitled'), by:list((p[2] || '').split('_').filter(Boolean).map(words)), when:new Date(f.created || +p[0]) };
   }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
   function time(d){ return d.toLocaleDateString('en-GB', { day:'numeric', month:'short' }) + ' at ' + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }); }
@@ -104,11 +106,11 @@
       $('refresh').disabled = false;
       if(j._status === 401){ CODE = null; try{ sessionStorage.removeItem('hbtc'); }catch(e){} show('login'); return; }
       FILES = (j.files || []).filter(function(f){ return f.url; });
-      $('count').textContent = FILES.length === 1 ? '1 trailer' : FILES.length + ' trailers';
-      $('empty').hidden = FILES.length > 0; $('playAll').disabled = !FILES.length;
+      $('count').textContent = FILES.length + ' ' + (FILES.length === 1 ? ONE : MANY);
+      $('empty').hidden = FILES.length > 0; $('playAll').disabled = !FILES.length; $('dlAll').disabled = !FILES.length;
       $('grid').innerHTML = FILES.map(function(f, i){
         var m = parse(f);
-        return '<div class="tr"><video controls playsinline preload="metadata" src="' + esc(f.url) + '#t=0.5"></video><h2>' + esc(m.title) + '</h2><p class="by">' + (m.by ? 'By ' + esc(m.by) + '. ' : '') + 'Sent ' + time(m.when) + '.</p>' +
+        return '<div class="tr">' + (m.gif ? '<img class="gif" alt="" src="' + esc(f.url) + '">' : '<video controls playsinline preload="metadata" src="' + esc(f.url) + '#t=0.5"></video>') + '<h2>' + esc(m.title) + '</h2><p class="by">' + (m.by ? 'By ' + esc(m.by) + '. ' : '') + 'Sent ' + time(m.when) + '.</p>' +
           '<div class="row"><a class="btn" href="' + esc(f.url) + '" download="' + esc(f.name.split('--').slice(1).join('-')) + '"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"/></svg>Download</a><button class="btn r" type="button" data-del="' + i + '"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,48H180V36A28,28,0,0,0,152,8H104A28,28,0,0,0,76,36V48H40a12,12,0,0,0,0,24h4V208a20,20,0,0,0,20,20H192a20,20,0,0,0,20-20V72h4a12,12,0,0,0,0-24ZM100,36a4,4,0,0,1,4-4h48a4,4,0,0,1,4,4V48H100Zm88,168H68V72H188ZM116,104v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Zm48,0v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Z"/></svg>Delete</button></div></div>';
       }).join('');
       [].forEach.call(document.querySelectorAll('[data-del]'), function(b){ b.addEventListener('click', function(){
@@ -117,7 +119,7 @@
         b.disabled = true; call({ action:'delete', code:CODE, name:f.name }).then(load);
       }); });
       show('list');
-    }).catch(function(){ $('refresh').disabled = false; $('goErr').textContent = 'Couldn’t reach the trailers. Check the internet connection.'; });
+    }).catch(function(){ $('refresh').disabled = false; $('goErr').textContent = 'Couldn’t reach the inbox. Check the internet connection.'; });
   }
 
   $('setBtn').addEventListener('click', function(){
@@ -137,21 +139,64 @@
       $('goBtn').disabled = false;
       if(j._status === 401){ $('goErr').textContent = 'That code isn’t right.'; return; }
       CODE = c; try{ sessionStorage.setItem('hbtc', c); }catch(e){} load();
-    }).catch(function(){ $('goBtn').disabled = false; $('goErr').textContent = 'Couldn’t reach the trailers. Check the internet connection.'; });
+    }).catch(function(){ $('goBtn').disabled = false; $('goErr').textContent = 'Couldn’t reach the inbox. Check the internet connection.'; });
   }
   $('goBtn').addEventListener('click', go);
   $('code').addEventListener('keydown', function(e){ if(e.key === 'Enter') go(); });
   $('refresh').addEventListener('click', load);
 
-  // premiere: every trailer, oldest first, full screen
+  // download all: one zip file, made here in the browser (stored, not compressed, as videos don't shrink)
+  var CRC = (function(){ var t = []; for(var n = 0; n < 256; n++){ var c = n; for(var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u){ var c = 0xFFFFFFFF; for(var i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files){
+    var parts = [], central = [], off = 0, enc = new TextEncoder();
+    files.forEach(function(f){
+      var name = enc.encode(f.name), d = f.data, crc = crc32(d);
+      var h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, name.length, true);
+      parts.push(h, name, d);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+      central.push(c, name);
+      off += 30 + name.length + d.length;
+    });
+    var size = central.reduce(function(a, x){ return a + x.byteLength; }, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(central, [e]), { type:'application/zip' });
+  }
+  function nice(f){ var m = parse(f), ext = f.name.split('.').pop(); return (m.title + (m.by ? ' - ' + m.by : '')).replace(/[\\\/:*?"<>|]/g, '') + '.' + ext; }
+  $('dlAll').addEventListener('click', function(){
+    var b = $('dlAll'), list = FILES.slice(), out = [], used = {};
+    if(!list.length) return;
+    b.disabled = true;
+    (function next(i){
+      if(i >= list.length){
+        var a = document.createElement('a'), url = URL.createObjectURL(zip(out));
+        a.href = url; a.download = MANY.charAt(0).toUpperCase() + MANY.slice(1) + ' ' + new Date().toLocaleDateString('en-GB').replace(/\//g, '-') + '.zip';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+        b.disabled = false; b.lastChild.textContent = 'Download all'; return;
+      }
+      b.lastChild.textContent = 'Getting ' + (i + 1) + ' of ' + list.length;
+      fetch(list[i].url).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(buf){
+        var n = nice(list[i]), k = n, c = 2; while(used[k]){ k = n.replace(/(\.[a-z0-9]+)$/, ' (' + c++ + ')$1'); } used[k] = 1;
+        out.push({ name:k, data:new Uint8Array(buf) }); next(i + 1);
+      }).catch(function(){ b.disabled = false; b.lastChild.textContent = 'Download all'; alert('One of the files would not download. Tap Refresh, then try again.'); });
+    })(0);
+  });
+
+  // premiere: everything sent, oldest first, full screen
   var SHOW = { i:0, order:[] };
   function playNext(){
     if(SHOW.i >= SHOW.order.length){ closeShow(); return; }
     var f = SHOW.order[SHOW.i], m = parse(f), v = $('showV');
     $('showCap').textContent = (SHOW.i + 1) + ' of ' + SHOW.order.length + ': ' + m.title + (m.by ? ', by ' + m.by : '');
-    v.src = f.url; v.play().catch(function(){});
+    clearTimeout(SHOW.t); var im = $('showI');
+    if(m.gif){ v.pause(); v.hidden = true; im.hidden = false; im.src = f.url; SHOW.t = setTimeout(function(){ SHOW.i++; playNext(); }, 6000); return; }
+    im.hidden = true; v.hidden = false; v.src = f.url; v.play().catch(function(){});
   }
-  function closeShow(){ var v = $('showV'); v.pause(); v.removeAttribute('src'); $('show').hidden = true; if(document.fullscreenElement) document.exitFullscreen().catch(function(){}); }
+  function closeShow(){ clearTimeout(SHOW.t); $('showI').removeAttribute('src'); var v = $('showV'); v.pause(); v.removeAttribute('src'); $('show').hidden = true; if(document.fullscreenElement) document.exitFullscreen().catch(function(){}); }
   $('showV').addEventListener('ended', function(){ SHOW.i++; setTimeout(playNext, 1200); });
   $('playAll').addEventListener('click', function(){
     SHOW.order = FILES.slice().reverse(); SHOW.i = 0; $('show').hidden = false;
@@ -163,7 +208,7 @@
 
   try{ CODE = sessionStorage.getItem('hbtc'); }catch(e){}
   if(CODE) load();
-  else call({ action:'status' }).then(function(j){ show(j.set ? 'login' : 'setup'); }).catch(function(){ show('login'); $('goErr').textContent = 'Couldn’t reach the trailers. Check the internet connection.'; });
+  else call({ action:'status' }).then(function(j){ show(j.set ? 'login' : 'setup'); }).catch(function(){ show('login'); $('goErr').textContent = 'Couldn’t reach the inbox. Check the internet connection.'; });
 })();
 </script>
 </body>

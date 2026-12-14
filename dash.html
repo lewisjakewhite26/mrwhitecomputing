@@ -166,18 +166,14 @@ var CORE = (function(){
     bs3:['#...^^^'], s2s2:['^^..^^'], hring:['......o..#####','.........#####','p...^^^^^^^^^^'],
     tower:['......##','....##..','..##....','##......']
   };
-  var POOLS = [
-    ['s1','s2','b1','b3','st','hop','s1s1','bsp','pd'],
-    ['s2','b3','st','ps','bb','pd','high','s2s1','ring','st3'],
-    ['ps','ring','st3','bb','high','plat','ps2','s2s2','s2s1','pd'],
-    ['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb']
-  ];
   var LEVELS = [
-    { name:'Take 1', speed:8.2, len:610, gap:[5,8], seed:11, sky:'#2b1d4d', cps:0 },
-    { name:'Take 2', speed:9.0, len:680, gap:[4,7], seed:23, sky:'#14284d', cps:0 },
-    { name:'Take 3', speed:10.2, len:780, gap:[4,6], seed:37, sky:'#43162b', cps:0 },
-    { name:'Final cut', speed:10.8, len:820, gap:[4,6], seed:53, sky:'#0f3534', cps:0 }
+    { name:'Take 1', speed:8.2, len:610, gap:[5,8], seed:11, sky:'#2b1d4d', cps:0, pool:['s1','s2','b1','b3','st','hop','s1s1','bsp','pd'], desc:'Spikes and blocks.' },
+    { name:'Take 2', speed:9.0, len:680, gap:[4,7], seed:23, sky:'#14284d', cps:0, pool:['s2','b3','st','ps','bb','pd','high','s2s1','ring','st3'], desc:'Faster, with more jump pads.' },
+    { name:'Take 3', speed:10.2, len:780, gap:[4,6], seed:37, sky:'#43162b', cps:0, pool:['ps','ring','st3','bb','high','plat','ps2','s2s2','s2s1','pd'], desc:'Faster again. Tap the yellow rings.' },
+    { name:'Final cut', speed:10.8, len:820, gap:[4,6], seed:53, sky:'#0f3534', cps:0, pool:['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb'], desc:'The fastest of all.' }
   ];
+  // the Year 3/4 game starts with a very gentle level
+  if(typeof DASH_WARMUP !== 'undefined' && DASH_WARMUP) LEVELS.unshift({ name:'Warm up', speed:7.2, len:430, gap:[7,10], seed:5, sky:'#14392f', cps:0, pool:['s1','b1','b3','st','hop','s1s1'], desc:'Slow, with lots of space. Start here.' });
 
   function rng(seed){ var s = seed >>> 0; return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
@@ -189,7 +185,7 @@ var CORE = (function(){
 
   function build(li, only){
     var L = LEVELS[li], r = rng(L.seed), objs = [], gaps = [], x = 14, last = '';
-    var pool = POOLS[li];
+    var pool = L.pool;
     while(x < L.len){
       var k; do { k = only || pool[Math.floor(r() * pool.length)]; } while(!only && k === last && pool.length > 1);
       last = k;
@@ -289,7 +285,7 @@ var CORE = (function(){
     return { ok:false, at:best };
   }
 
-  return { DT:DT, BUF:BUF, T:T, POOLS:POOLS, LEVELS:LEVELS, build:build, resumeAt:resumeAt, world:world, stamp:stamp, spawn:spawn, step:step, solve:solve };
+  return { DT:DT, BUF:BUF, T:T, LEVELS:LEVELS, build:build, resumeAt:resumeAt, world:world, stamp:stamp, spawn:spawn, step:step, solve:solve };
 })();
 /*ENDCORE*/
 
@@ -391,8 +387,10 @@ var QS = [
 ];
 
 /* ---------- saving ---------- */
-var SAVE = { best:[0, 0, 0, 0], done:[0, 0, 0, 0], qi:0, order:null };
-try{ var sv = JSON.parse(localStorage.getItem('hbdash') || 'null'); if(sv && sv.best) SAVE = sv; }catch(e){}
+var NL = CORE.LEVELS.length;
+function zeros(){ var a = []; for(var i = 0; i < NL; i++) a.push(0); return a; }
+var SAVE = { best:zeros(), done:zeros(), qi:0, order:null };
+try{ var sv = JSON.parse(localStorage.getItem('hbdash') || 'null'); if(sv && sv.best){ SAVE = sv; if(SAVE.best.length !== NL){ SAVE.best = zeros(); SAVE.done = zeros(); } } }catch(e){}
 function save(){ try{ localStorage.setItem('hbdash', JSON.stringify(SAVE)); }catch(e){} }
 function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 if(!SAVE.order || SAVE.order.length !== QS.length){ SAVE.order = shuffle(QS.map(function(_, i){ return i; })); SAVE.qi = 0; }
@@ -579,11 +577,11 @@ function win(){
   paintFace($('dFace'), 'smile');
   var L = CORE.LEVELS;
   $('dTitle').textContent = L[g.li].name + ' done';
-  $('dSub').textContent = g.li < 3 ? L[g.li + 1].name + ' is unlocked.' : 'That’s a wrap. You finished every take.';
+  $('dSub').textContent = g.li < NL - 1 ? L[g.li + 1].name + ' is unlocked.' : 'That’s a wrap. You finished every take.';
   $('dAtt').textContent = g.att; $('dQ').textContent = g.qRight + ' of ' + g.qAll;
   var nb = $('dNext');
-  if(g.li < 3){ nb.innerHTML = ic('play') + 'Play ' + L[g.li + 1].name; nb.onclick = function(){ startLevel(g.li + 1); }; }
-  else { nb.innerHTML = ic('redo') + 'Play again'; nb.onclick = function(){ startLevel(3); }; }
+  if(g.li < NL - 1){ nb.innerHTML = ic('play') + 'Play ' + L[g.li + 1].name; nb.onclick = function(){ startLevel(g.li + 1); }; }
+  else { nb.innerHTML = ic('redo') + 'Play again'; nb.onclick = function(){ startLevel(NL - 1); }; }
   $('hud').hidden = true; showScreen('done');
 }
 
@@ -694,7 +692,6 @@ function draw(g, now){
 }
 
 /* ---------- menu ---------- */
-var DESC = ['Spikes and blocks. Start here.', 'Faster, with more jump pads.', 'Faster again. Tap the yellow rings.', 'The fastest of all.'];
 function renderMenu(){
   var h = '';
   CORE.LEVELS.forEach(function(L, i){
@@ -702,7 +699,7 @@ function renderMenu(){
     if(!open) st = '<span class="st">' + ic('lock') + 'Finish ' + CORE.LEVELS[i - 1].name + '</span>';
     else if(SAVE.done[i]) st = '<span class="st done">' + ic('check') + 'Done</span>';
     else st = '<span class="st">' + (SAVE.best[i] ? 'Best ' + SAVE.best[i] + '%' : '') + '<span class="go">' + ic('play') + '</span></span>';
-    h += '<button class="row' + (open ? '' : ' locked') + '" data-li="' + i + '"' + (open ? '' : ' disabled') + '><div class="n">' + (i + 1) + '</div><div><b>' + L.name + '</b><span>' + DESC[i] + '</span></div>' + st + '</button>';
+    h += '<button class="row' + (open ? '' : ' locked') + '" data-li="' + i + '"' + (open ? '' : ' disabled') + '><div class="n">' + (i + 1) + '</div><div><b>' + L.name + '</b><span>' + L.desc + '</span></div>' + st + '</button>';
   });
   $('levels').innerHTML = h;
   [].forEach.call(document.querySelectorAll('.row[data-li]'), function(b){ b.addEventListener('click', function(){ startLevel(+b.getAttribute('data-li')); }); });

@@ -85,7 +85,15 @@
   .centre::-webkit-scrollbar{display:none}
   #cwrap{margin:auto;flex:none;position:relative;box-shadow:0 0 0 3px var(--edge),0 24px 50px -30px rgba(27,37,64,.55);background:#fff;touch-action:none}
   #cwrap canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-  #guide,#bk{pointer-events:none}
+  #guide,#bk,#stk{pointer-events:none}
+  #ed.grab #ink{cursor:grab}
+  .side .pair .bt{flex:1}
+  .fl{display:block;font-weight:700;font-size:17px;margin:14px 0 6px}
+  .fi{width:100%;box-sizing:border-box;height:52px;border-radius:12px;border:2px solid var(--edge);background:#fff;padding:0 14px;font:inherit;font-size:19px;color:var(--ink)}
+  .err{color:var(--bad);font-weight:600;min-height:1.2em;margin:10px 0 0}
+  .stl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 18px}
+  .stl button{background:#C9D8EE;border:3px solid var(--edge);border-radius:14px;padding:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:16px;font-weight:600;color:var(--ink)}
+  .stl img{height:86px;max-width:100%;object-fit:contain}
   #layers{display:none;flex-direction:column;gap:8px}
   #ed.free #layers{display:flex}
   #layers .tool{min-height:62px}
@@ -225,6 +233,7 @@
       <canvas id="bk" width="960" height="600"></canvas>
       <canvas id="onion" width="960" height="600"></canvas>
       <canvas id="ink" width="960" height="600"></canvas>
+      <canvas id="stk" width="960" height="600"></canvas>
       <canvas id="guide" width="960" height="600"></canvas>
     </div>
   </div>
@@ -266,6 +275,12 @@
     download:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M128 40v120M84 118l44 44 44-44M40 168v32a8 8 0 0 0 8 8h160a8 8 0 0 0 8-8v-32"/></g>',
     moving:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><circle cx="88" cy="128" r="40"/><path d="M168 128h56M200 100l28 28-28 28"/></g>',
     stop:'<rect x="56" y="56" width="144" height="144" rx="16"/>',
+    hand:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M88 128V60a16 16 0 0 1 32 0v56M120 108V44a16 16 0 0 1 32 0v64M152 108V60a16 16 0 0 1 32 0v80a72 72 0 0 1-72 72h-6a68 68 0 0 1-56-30l-28-46a16 16 0 0 1 27-17l19 27"/></g>',
+    send:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M224 32L112 144M224 32l-72 192-40-80-80-40z"/></g>',
+    gift:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="88" width="176" height="40" rx="8"/><path d="M56 128v80h144v-80M128 88v120M128 88c-20-40-60-44-60-16s60 16 60 16M128 88c20-40 60-44 60-16s-60 16-60 16"/></g>',
+    flip:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M128 40v176M96 72L40 184h56zM160 72l56 112h-56z"/></g>',
+    bigger:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"><path d="M128 56v144M56 128h144"/></g>',
+    smaller:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"><path d="M56 128h144"/></g>',
     microphone:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="88" y="24" width="80" height="136" rx="40"/><path d="M56 120a72 72 0 0 0 144 0M128 192v40"/></g>',
     marker:'<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="128" cy="128" rx="84" ry="84" stroke-dasharray="22 22"/></g>'
   };
@@ -279,9 +294,20 @@
   var COLOURS = ['#1B2540','#E23B2E','#F28A1E','#F7D024','#2E9E4F','#2F6BE0','#7B4BC9','#C9D2E0','#EE6FA6','#FFFFFF','#8A5A2B','#8B1E2D','#F6C9A0','#8BD13F','#1FA5A5','#6EC1F2','#1E3A8A','#7C8596'];
   var SIZES = [3, 6, 10, 16, 26, 40];
 
+  /* ---------- Christmas pictures: backgrounds and stickers, drawn for this app ---------- */
+  var XMAS_BG = {"village": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 960 600\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#12204A\"/><stop offset=\"1\" stop-color=\"#3B5A9A\"/></linearGradient></defs><rect width=\"960\" height=\"600\" fill=\"url(#g)\"/><circle cx=\"0\" cy=\"20\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"173\" cy=\"91\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"346\" cy=\"162\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"519\" cy=\"233\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"692\" cy=\"64\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"865\" cy=\"135\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"78\" cy=\"206\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"251\" cy=\"37\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"424\" cy=\"108\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"597\" cy=\"179\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"770\" cy=\"250\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"943\" cy=\"81\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"156\" cy=\"152\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"329\" cy=\"223\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"502\" cy=\"54\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"675\" cy=\"125\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"848\" cy=\"196\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"61\" cy=\"27\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"234\" cy=\"98\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"407\" cy=\"169\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"580\" cy=\"240\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"753\" cy=\"71\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"926\" cy=\"142\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"139\" cy=\"213\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"312\" cy=\"44\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"485\" cy=\"115\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"658\" cy=\"186\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"831\" cy=\"257\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"44\" cy=\"88\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"217\" cy=\"159\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"390\" cy=\"230\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"563\" cy=\"61\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"736\" cy=\"132\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"909\" cy=\"203\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"820\" cy=\"96\" r=\"46\" fill=\"#FFF3C4\"/><circle cx=\"802\" cy=\"86\" r=\"9\" fill=\"#F1E2A8\"/><path d=\"M0 380Q200 320 420 370T960 350V600H0z\" fill=\"#C9D8EE\"/><rect x=\"70\" y=\"330\" width=\"150\" height=\"110\" fill=\"#C0504D\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"86\" y=\"356\" width=\"26\" height=\"26\" rx=\"3\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"178\" y=\"356\" width=\"26\" height=\"26\" rx=\"3\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"133\" y=\"400\" width=\"24\" height=\"40\" rx=\"3\" fill=\"#7A2E2E\" stroke=\"#1B2540\" stroke-width=\"4\"/><path d=\"M58 330L145 264L232 330z\" fill=\"#5B3A6B\" stroke=\"#1B2540\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M58 330L145 264L232 330l-10 6l-14-6l-10 8l-14-8l-12 6z\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"300\" y=\"350\" width=\"130\" height=\"95\" fill=\"#3E7CB1\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"316\" y=\"376\" width=\"26\" height=\"26\" rx=\"3\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"388\" y=\"376\" width=\"26\" height=\"26\" rx=\"3\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"353\" y=\"405\" width=\"24\" height=\"40\" rx=\"3\" fill=\"#7A2E2E\" stroke=\"#1B2540\" stroke-width=\"4\"/><path d=\"M288 350L365 293L442 350z\" fill=\"#4A2F55\" stroke=\"#1B2540\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M288 350L365 293L442 350l-10 6l-14-6l-10 8l-14-8l-12 6z\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"640\" y=\"330\" width=\"160\" height=\"115\" fill=\"#E0A23B\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"656\" y=\"356\" width=\"26\" height=\"26\" rx=\"3\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"758\" y=\"356\" width=\"26\" height=\"26\" rx=\"3\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"708\" y=\"405\" width=\"24\" height=\"40\" rx=\"3\" fill=\"#7A2E2E\" stroke=\"#1B2540\" stroke-width=\"4\"/><path d=\"M628 330L720 261L812 330z\" fill=\"#5B3A6B\" stroke=\"#1B2540\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M628 330L720 261L812 330l-10 6l-14-6l-10 8l-14-8l-12 6z\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><g transform=\"translate(520 460) scale(0.9)\"><rect x=\"-8\" y=\"-10\" width=\"16\" height=\"22\" fill=\"#6B4423\"/><path d=\"M0 -150l44 64h-18l34 48h-20l30 38H-30l30-38h-20l34-48h-18z\" fill=\"#1F6B3A\" stroke=\"#1B2540\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M-14 -108q14 8 28 0M-22 -62q22 10 44 0M-30 -18q30 10 60 0\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g transform=\"translate(880 470) scale(1.05)\"><rect x=\"-8\" y=\"-10\" width=\"16\" height=\"22\" fill=\"#6B4423\"/><path d=\"M0 -150l44 64h-18l34 48h-20l30 38H-30l30-38h-20l34-48h-18z\" fill=\"#1F6B3A\" stroke=\"#1B2540\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M-14 -108q14 8 28 0M-22 -62q22 10 44 0M-30 -18q30 10 60 0\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g transform=\"translate(250 470) scale(0.7)\"><rect x=\"-8\" y=\"-10\" width=\"16\" height=\"22\" fill=\"#6B4423\"/><path d=\"M0 -150l44 64h-18l34 48h-20l30 38H-30l30-38h-20l34-48h-18z\" fill=\"#1F6B3A\" stroke=\"#1B2540\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M-14 -108q14 8 28 0M-22 -62q22 10 44 0M-30 -18q30 10 60 0\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><path d=\"M0 470Q300 430 520 470T960 460V600H0z\" fill=\"#fff\"/><circle cx=\"40\" cy=\"30\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"177\" cy=\"119\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"314\" cy=\"208\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"451\" cy=\"297\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"588\" cy=\"386\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"725\" cy=\"75\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"862\" cy=\"164\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"39\" cy=\"253\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"176\" cy=\"342\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"313\" cy=\"31\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"450\" cy=\"120\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"587\" cy=\"209\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"724\" cy=\"298\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"861\" cy=\"387\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"38\" cy=\"76\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"175\" cy=\"165\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"312\" cy=\"254\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"449\" cy=\"343\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"586\" cy=\"32\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"723\" cy=\"121\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"860\" cy=\"210\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"37\" cy=\"299\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"174\" cy=\"388\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"311\" cy=\"77\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"448\" cy=\"166\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"585\" cy=\"255\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"722\" cy=\"344\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"859\" cy=\"33\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"36\" cy=\"122\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"173\" cy=\"211\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"310\" cy=\"300\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"447\" cy=\"389\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"584\" cy=\"78\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"721\" cy=\"167\" r=\"4\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"858\" cy=\"256\" r=\"3\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"35\" cy=\"345\" r=\"4\" fill=\"#fff\" opacity=\".85\"/></svg>", "lounge": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 960 600\"><rect width=\"960\" height=\"470\" fill=\"#2F5D50\"/><rect x=\"0\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"64\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"128\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"192\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"256\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"320\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"384\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"448\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"512\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"576\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"640\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"704\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"768\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"832\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"896\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect x=\"960\" y=\"0\" width=\"22\" height=\"470\" fill=\"#2A5448\"/><rect y=\"462\" width=\"960\" height=\"12\" fill=\"#6B4423\"/><rect y=\"474\" width=\"960\" height=\"126\" fill=\"#A0703F\"/><path d=\"M40 474v126\" stroke=\"#8A5A2B\" stroke-width=\"4\"/><path d=\"M160 474v126\" stroke=\"#8A5A2B\" stroke-width=\"4\"/><path d=\"M280 474v126\" stroke=\"#8A5A2B\" stroke-width=\"4\"/><path d=\"M400 474v126\" stroke=\"#8A5A2B\" stroke-width=\"4\"/><path d=\"M520 474v126\" stroke=\"#8A5A2B\" stroke-width=\"4\"/><path d=\"M640 474v126\" stroke=\"#8A5A2B\" stroke-width=\"4\"/><path d=\"M760 474v126\" stroke=\"#8A5A2B\" stroke-width=\"4\"/><path d=\"M880 474v126\" stroke=\"#8A5A2B\" stroke-width=\"4\"/><ellipse cx=\"480\" cy=\"548\" rx=\"240\" ry=\"36\" fill=\"#B23A3A\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"380\" y=\"70\" width=\"200\" height=\"190\" rx=\"8\" fill=\"#16204A\" stroke=\"#6B4423\" stroke-width=\"14\"/><path d=\"M480 70v190M380 165h200\" stroke=\"#6B4423\" stroke-width=\"10\"/><circle cx=\"420\" cy=\"110\" r=\"3\" fill=\"#fff\"/><circle cx=\"540\" cy=\"200\" r=\"4\" fill=\"#fff\"/><circle cx=\"450\" cy=\"220\" r=\"3\" fill=\"#fff\"/><circle cx=\"530\" cy=\"110\" r=\"3\" fill=\"#fff\"/><rect x=\"40\" y=\"230\" width=\"250\" height=\"240\" fill=\"#B5543C\" stroke=\"#1B2540\" stroke-width=\"5\"/><path d=\"M40 260h250\" stroke=\"#8E3E2C\" stroke-width=\"3\"/><path d=\"M40 290h250\" stroke=\"#8E3E2C\" stroke-width=\"3\"/><path d=\"M40 320h250\" stroke=\"#8E3E2C\" stroke-width=\"3\"/><path d=\"M40 350h250\" stroke=\"#8E3E2C\" stroke-width=\"3\"/><path d=\"M40 380h250\" stroke=\"#8E3E2C\" stroke-width=\"3\"/><path d=\"M40 410h250\" stroke=\"#8E3E2C\" stroke-width=\"3\"/><path d=\"M40 440h250\" stroke=\"#8E3E2C\" stroke-width=\"3\"/><rect x=\"26\" y=\"210\" width=\"278\" height=\"28\" rx=\"4\" fill=\"#6B4423\" stroke=\"#1B2540\" stroke-width=\"5\"/><path d=\"M90 470V340a75 75 0 0 1 150 0v130z\" fill=\"#1B2540\"/><path d=\"M118 470c-6-40 20-56 26-90 18 28 10 44 22 60 8-20 6-34 4-48 26 26 34 52 28 78z\" fill=\"#F28A1E\" stroke=\"#1B2540\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M140 470c0-20 12-30 16-46 12 16 14 30 12 46z\" fill=\"#F7D024\"/><rect x=\"104\" y=\"456\" width=\"124\" height=\"14\" rx=\"6\" fill=\"#6B4423\" stroke=\"#1B2540\" stroke-width=\"4\"/><path d=\"M72 238v58q0 14-14 22l-14 8q-10 8-2 18t24-2l26-20q10-8 10-22v-62z\" fill=\"#E23B2E\" stroke=\"#1B2540\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"68\" y=\"236\" width=\"34\" height=\"16\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"4\"/><path d=\"M150 238v58q0 14-14 22l-14 8q-10 8-2 18t24-2l26-20q10-8 10-22v-62z\" fill=\"#2E9E4F\" stroke=\"#1B2540\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"146\" y=\"236\" width=\"34\" height=\"16\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"4\"/><path d=\"M228 238v58q0 14-14 22l-14 8q-10 8-2 18t24-2l26-20q10-8 10-22v-62z\" fill=\"#2F6BE0\" stroke=\"#1B2540\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"224\" y=\"236\" width=\"34\" height=\"16\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"4\"/><g transform=\"translate(800 470)\"><rect x=\"-18\" y=\"-30\" width=\"36\" height=\"34\" fill=\"#6B4423\" stroke=\"#1B2540\" stroke-width=\"4\"/><path d=\"M0 -330l80 110h-34l62 90h-36l58 100H-110l58-100h-36l62-90h-34z\" fill=\"#2E8B47\" stroke=\"#1B2540\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M-50 -210q50 22 100-6M-76 -120q76 30 152-8M-96 -50q96 30 192-6\" fill=\"none\" stroke=\"#F7D024\" stroke-width=\"6\"/><circle cx=\"-26\" cy=\"-240\" r=\"11\" fill=\"#E23B2E\" stroke=\"#1B2540\" stroke-width=\"4\"/><circle cx=\"30\" cy=\"-180\" r=\"11\" fill=\"#2F6BE0\" stroke=\"#1B2540\" stroke-width=\"4\"/><circle cx=\"-40\" cy=\"-150\" r=\"11\" fill=\"#F7D024\" stroke=\"#1B2540\" stroke-width=\"4\"/><circle cx=\"50\" cy=\"-100\" r=\"11\" fill=\"#E23B2E\" stroke=\"#1B2540\" stroke-width=\"4\"/><circle cx=\"-60\" cy=\"-80\" r=\"11\" fill=\"#EE6FA6\" stroke=\"#1B2540\" stroke-width=\"4\"/><circle cx=\"20\" cy=\"-60\" r=\"11\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"4\"/><circle cx=\"80\" cy=\"-30\" r=\"11\" fill=\"#2F6BE0\" stroke=\"#1B2540\" stroke-width=\"4\"/><circle cx=\"-90\" cy=\"-20\" r=\"11\" fill=\"#E23B2E\" stroke=\"#1B2540\" stroke-width=\"4\"/><path d=\"M0 -360l10 20 22 3-16 15 4 22-20-11-20 11 4-22-16-15 22-3z\" fill=\"#F7D024\" stroke=\"#1B2540\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><rect x=\"700\" y=\"430\" width=\"54\" height=\"44\" fill=\"#E23B2E\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"721\" y=\"430\" width=\"12\" height=\"44\" fill=\"#F7D024\"/><rect x=\"850\" y=\"446\" width=\"64\" height=\"30\" fill=\"#2F6BE0\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"876\" y=\"446\" width=\"12\" height=\"30\" fill=\"#fff\"/></svg>", "roofs": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 960 600\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#0E1838\"/><stop offset=\"1\" stop-color=\"#2C4580\"/></linearGradient></defs><rect width=\"960\" height=\"600\" fill=\"url(#g)\"/><circle cx=\"0\" cy=\"20\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"173\" cy=\"91\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"346\" cy=\"162\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"519\" cy=\"233\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"692\" cy=\"64\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"865\" cy=\"135\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"78\" cy=\"206\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"251\" cy=\"37\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"424\" cy=\"108\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"597\" cy=\"179\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"770\" cy=\"250\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"943\" cy=\"81\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"156\" cy=\"152\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"329\" cy=\"223\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"502\" cy=\"54\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"675\" cy=\"125\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"848\" cy=\"196\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"61\" cy=\"27\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"234\" cy=\"98\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"407\" cy=\"169\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"580\" cy=\"240\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"753\" cy=\"71\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"926\" cy=\"142\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"139\" cy=\"213\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"312\" cy=\"44\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"485\" cy=\"115\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"658\" cy=\"186\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"831\" cy=\"257\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"44\" cy=\"88\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"217\" cy=\"159\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"390\" cy=\"230\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"563\" cy=\"61\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"736\" cy=\"132\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"909\" cy=\"203\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"150\" cy=\"110\" r=\"54\" fill=\"#FFF3C4\"/><circle cx=\"130\" cy=\"96\" r=\"10\" fill=\"#F1E2A8\"/><circle cx=\"168\" cy=\"128\" r=\"7\" fill=\"#F1E2A8\"/><path d=\"M600 210q-20-30 10-50t0-50\" fill=\"none\" stroke=\"#C9D2E0\" stroke-width=\"10\" stroke-linecap=\"round\" opacity=\".6\"/><rect x=\"0\" y=\"350\" width=\"250\" height=\"250\" fill=\"#7B3B4A\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"20\" y=\"390\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"20\" y=\"440\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"20\" y=\"490\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"64\" y=\"390\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"64\" y=\"440\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"64\" y=\"490\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"108\" y=\"390\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"108\" y=\"440\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"108\" y=\"490\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"152\" y=\"390\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"152\" y=\"440\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"152\" y=\"490\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"150\" y=\"294\" width=\"40\" height=\"60\" fill=\"#9E4A35\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"145\" y=\"288\" width=\"50\" height=\"14\" fill=\"#7A3626\" stroke=\"#1B2540\" stroke-width=\"4\"/><path d=\"M147 288h46v-8q-23 -10 -46 0z\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"3\"/><path d=\"M0 350q20-10 40 0t40 0\" fill=\"#fff\"/><rect x=\"-2\" y=\"342\" width=\"254\" height=\"12\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"250\" y=\"400\" width=\"230\" height=\"200\" fill=\"#3E5C8A\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"270\" y=\"440\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"270\" y=\"490\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"270\" y=\"540\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"314\" y=\"440\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"314\" y=\"490\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"314\" y=\"540\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"358\" y=\"440\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"358\" y=\"490\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"358\" y=\"540\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"402\" y=\"440\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"402\" y=\"490\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"402\" y=\"540\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"330\" y=\"344\" width=\"40\" height=\"60\" fill=\"#9E4A35\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"325\" y=\"338\" width=\"50\" height=\"14\" fill=\"#7A3626\" stroke=\"#1B2540\" stroke-width=\"4\"/><path d=\"M327 338h46v-8q-23 -10 -46 0z\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"3\"/><path d=\"M250 400q20-10 40 0t40 0\" fill=\"#fff\"/><rect x=\"248\" y=\"392\" width=\"234\" height=\"12\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"480\" y=\"320\" width=\"250\" height=\"280\" fill=\"#6B5B8A\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"500\" y=\"360\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"500\" y=\"410\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"500\" y=\"460\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"544\" y=\"360\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"544\" y=\"410\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"544\" y=\"460\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"588\" y=\"360\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"588\" y=\"410\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"588\" y=\"460\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"632\" y=\"360\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"632\" y=\"410\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"632\" y=\"460\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"605\" y=\"264\" width=\"40\" height=\"60\" fill=\"#9E4A35\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"600\" y=\"258\" width=\"50\" height=\"14\" fill=\"#7A3626\" stroke=\"#1B2540\" stroke-width=\"4\"/><path d=\"M602 258h46v-8q-23 -10 -46 0z\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"3\"/><path d=\"M480 320q20-10 40 0t40 0\" fill=\"#fff\"/><rect x=\"478\" y=\"312\" width=\"254\" height=\"12\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"730\" y=\"380\" width=\"230\" height=\"220\" fill=\"#8A4E3A\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"750\" y=\"420\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"750\" y=\"470\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"750\" y=\"520\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"794\" y=\"420\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"794\" y=\"470\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"794\" y=\"520\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"838\" y=\"420\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"838\" y=\"470\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"838\" y=\"520\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"882\" y=\"420\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"882\" y=\"470\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"882\" y=\"520\" width=\"22\" height=\"26\" fill=\"#FFD66B\" stroke=\"#1B2540\" stroke-width=\"3\"/><rect x=\"799\" y=\"324\" width=\"40\" height=\"60\" fill=\"#9E4A35\" stroke=\"#1B2540\" stroke-width=\"4\"/><rect x=\"794\" y=\"318\" width=\"50\" height=\"14\" fill=\"#7A3626\" stroke=\"#1B2540\" stroke-width=\"4\"/><path d=\"M796 318h46v-8q-23 -10 -46 0z\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"3\"/><path d=\"M730 380q20-10 40 0t40 0\" fill=\"#fff\"/><rect x=\"728\" y=\"372\" width=\"234\" height=\"12\" fill=\"#fff\" stroke=\"#1B2540\" stroke-width=\"3\"/></svg>", "workshop": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 960 600\"><rect width=\"960\" height=\"600\" fill=\"#B97A45\"/><rect x=\"0\" y=\"0\" width=\"960\" height=\"40\" fill=\"#B97A45\"/><path d=\"M0 0h960\" stroke=\"#8A5A2B\" stroke-width=\"3\"/><rect x=\"0\" y=\"44\" width=\"960\" height=\"40\" fill=\"#C4864F\"/><path d=\"M0 44h960\" stroke=\"#8A5A2B\" stroke-width=\"3\"/><rect x=\"0\" y=\"88\" width=\"960\" height=\"40\" fill=\"#B97A45\"/><path d=\"M0 88h960\" stroke=\"#8A5A2B\" stroke-width=\"3\"/><rect x=\"0\" y=\"132\" width=\"960\" height=\"40\" fill=\"#C4864F\"/><path d=\"M0 132h960\" stroke=\"#8A5A2B\" stroke-width=\"3\"/><rect x=\"0\" y=\"176\" width=\"960\" height=\"40\" fill=\"#B97A45\"/><path d=\"M0 176h960\" stroke=\"#8A5A2B\" stroke-width=\"3\"/><rect x=\"0\" y=\"220\" width=\"960\" height=\"40\" fill=\"#C4864F\"/><path d=\"M0 220h960\" stroke=\"#8A5A2B\" stroke-width=\"3\"/><rect x=\"0\" y=\"264\" width=\"960\" height=\"40\" fill=\"#B97A45\"/><path d=\"M0 264h960\" stroke=\"#8A5A2B\" stroke-width=\"3\"/><rect x=\"0\" y=\"308\" width=\"960\" height=\"40\" fill=\"#C4864F\"/><path d=\"M0 308h960\" stroke=\"#8A5A2B\" stroke-width=\"3\"/><rect x=\"0\" y=\"352\" width=\"960\" height=\"40\" fill=\"#B97A45\"/><path d=\"M0 352h960\" stroke=\"#8A5A2B\" stroke-width=\"3\"/><rect x=\"0\" y=\"396\" width=\"960\" height=\"40\" fill=\"#C4864F\"/><path d=\"M0 396h960\" stroke=\"#8A5A2B\" stroke-width=\"3\"/><rect x=\"0\" y=\"440\" width=\"960\" height=\"40\" fill=\"#B97A45\"/><path d=\"M0 440h960\" stroke=\"#8A5A2B\" stroke-width=\"3\"/><rect x=\"0\" y=\"484\" width=\"960\" height=\"40\" fill=\"#C4864F\"/><path d=\"M0 484h960\" stroke=\"#8A5A2B\" stroke-width=\"3\"/><path d=\"M0 30q60 30 120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0\" fill=\"none\" stroke=\"#1B2540\" stroke-width=\"3\"/><path d=\"M40 34l14 34l14-34z\" fill=\"#E23B2E\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M120 38l14 34l14-34z\" fill=\"#2E9E4F\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M200 34l14 34l14-34z\" fill=\"#F7D024\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M280 38l14 34l14-34z\" fill=\"#2F6BE0\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M360 34l14 34l14-34z\" fill=\"#E23B2E\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M440 38l14 34l14-34z\" fill=\"#2E9E4F\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M520 34l14 34l14-34z\" fill=\"#F7D024\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M600 38l14 34l14-34z\" fill=\"#2F6BE0\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M680 34l14 34l14-34z\" fill=\"#E23B2E\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M760 38l14 34l14-34z\" fill=\"#2E9E4F\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M840 34l14 34l14-34z\" fill=\"#F7D024\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M920 38l14 34l14-34z\" fill=\"#2F6BE0\" stroke=\"#1B2540\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"480\" cy=\"190\" r=\"86\" fill=\"#16204A\" stroke=\"#6B4423\" stroke-width=\"16\"/><path d=\"M394 190h172M480 104v172\" stroke=\"#6B4423\" stroke-width=\"8\"/><circle cx=\"450\" cy=\"150\" r=\"4\" fill=\"#fff\"/><circle cx=\"520\" cy=\"230\" r=\"4\" fill=\"#fff\"/><circle cx=\"510\" cy=\"150\" r=\"3\" fill=\"#fff\"/><circle cx=\"440\" cy=\"236\" r=\"3\" fill=\"#fff\"/><g stroke=\"#1B2540\" stroke-width=\"5\"><rect x=\"50\" y=\"174\" width=\"300\" height=\"16\" fill=\"#6B4423\"/><rect x=\"50\" y=\"330\" width=\"300\" height=\"16\" fill=\"#6B4423\"/><rect x=\"640\" y=\"174\" width=\"290\" height=\"16\" fill=\"#6B4423\"/><rect x=\"640\" y=\"330\" width=\"290\" height=\"16\" fill=\"#6B4423\"/></g><g stroke=\"#1B2540\" stroke-width=\"4\" stroke-linejoin=\"round\"><rect x=\"70\" y=\"140\" width=\"34\" height=\"34\" fill=\"#E23B2E\"/><rect x=\"104\" y=\"140\" width=\"34\" height=\"34\" fill=\"#2F6BE0\"/><rect x=\"86\" y=\"106\" width=\"34\" height=\"34\" fill=\"#F7D024\"/><circle cx=\"200\" cy=\"154\" r=\"22\" fill=\"#2E9E4F\"/><path d=\"M180 150q20 10 40 0\" fill=\"none\" stroke=\"#fff\"/><circle cx=\"290\" cy=\"130\" r=\"16\" fill=\"#A46A35\"/><circle cx=\"278\" cy=\"114\" r=\"7\" fill=\"#A46A35\"/><circle cx=\"302\" cy=\"114\" r=\"7\" fill=\"#A46A35\"/><ellipse cx=\"290\" cy=\"160\" rx=\"20\" ry=\"16\" fill=\"#A46A35\"/><rect x=\"680\" y=\"128\" width=\"60\" height=\"46\" fill=\"#EE6FA6\"/><rect x=\"704\" y=\"128\" width=\"12\" height=\"46\" fill=\"#fff\"/><path d=\"M790 174l20-60 20 60z\" fill=\"#7B4BC9\"/><circle cx=\"810\" cy=\"110\" r=\"8\" fill=\"#F7D024\"/><rect x=\"860\" y=\"138\" width=\"44\" height=\"36\" rx=\"6\" fill=\"#1FA5A5\"/><circle cx=\"870\" cy=\"176\" r=\"7\" fill=\"#1B2540\"/><circle cx=\"896\" cy=\"176\" r=\"7\" fill=\"#1B2540\"/><rect x=\"70\" y=\"290\" width=\"40\" height=\"40\" fill=\"#F28A1E\"/><circle cx=\"170\" cy=\"306\" r=\"24\" fill=\"#E23B2E\"/><rect x=\"230\" y=\"270\" width=\"16\" height=\"60\" fill=\"#2F6BE0\"/><rect x=\"226\" y=\"262\" width=\"24\" height=\"12\" rx=\"4\" fill=\"#F7D024\"/><rect x=\"700\" y=\"286\" width=\"70\" height=\"44\" fill=\"#2E9E4F\"/><rect x=\"726\" y=\"286\" width=\"12\" height=\"44\" fill=\"#F7D024\"/><circle cx=\"840\" cy=\"306\" r=\"24\" fill=\"#F7D024\"/><path d=\"M820 300q20 12 40 0\" fill=\"none\"/></g><rect y=\"470\" width=\"960\" height=\"130\" fill=\"#7A4E26\"/><path d=\"M0 470h960\" stroke=\"#1B2540\" stroke-width=\"5\"/><path d=\"M30 470v130\" stroke=\"#6B4423\" stroke-width=\"4\"/><path d=\"M140 470v130\" stroke=\"#6B4423\" stroke-width=\"4\"/><path d=\"M250 470v130\" stroke=\"#6B4423\" stroke-width=\"4\"/><path d=\"M360 470v130\" stroke=\"#6B4423\" stroke-width=\"4\"/><path d=\"M470 470v130\" stroke=\"#6B4423\" stroke-width=\"4\"/><path d=\"M580 470v130\" stroke=\"#6B4423\" stroke-width=\"4\"/><path d=\"M690 470v130\" stroke=\"#6B4423\" stroke-width=\"4\"/><path d=\"M800 470v130\" stroke=\"#6B4423\" stroke-width=\"4\"/><path d=\"M910 470v130\" stroke=\"#6B4423\" stroke-width=\"4\"/></svg>"};
+  var XMAS_ST = {"santa": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 220 260\"><g stroke=\"#1B2540\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M62 214h34v26H46q0-26 16-26z\" fill=\"#1B2540\"/><path d=\"M124 214h34q16 0 16 26h-50z\" fill=\"#1B2540\"/><ellipse cx=\"44\" cy=\"150\" rx=\"20\" ry=\"40\" transform=\"rotate(28 44 150)\" fill=\"#D62F2F\"/><circle cx=\"30\" cy=\"186\" r=\"14\" fill=\"#2E7D3C\"/><ellipse cx=\"176\" cy=\"150\" rx=\"20\" ry=\"40\" transform=\"rotate(-28 176 150)\" fill=\"#D62F2F\"/><circle cx=\"190\" cy=\"186\" r=\"14\" fill=\"#2E7D3C\"/><path d=\"M110 106c48 0 72 34 72 74 0 28-14 42-72 42s-72-14-72-42c0-40 24-74 72-74z\" fill=\"#D62F2F\"/><path d=\"M104 112h12v108h-12z\" fill=\"#fff\" stroke=\"none\"/><path d=\"M40 196c20 10 120 10 140 0v12c-20 12-120 12-140 0z\" fill=\"#fff\"/><rect x=\"42\" y=\"160\" width=\"136\" height=\"18\" fill=\"#1B2540\"/><rect x=\"96\" y=\"155\" width=\"28\" height=\"28\" rx=\"4\" fill=\"#F7D024\"/><rect x=\"104\" y=\"163\" width=\"12\" height=\"12\" fill=\"#1B2540\" stroke=\"none\"/><path d=\"M62 92c0 50 22 72 48 72s48-22 48-72z\" fill=\"#fff\"/><circle cx=\"110\" cy=\"80\" r=\"34\" fill=\"#F6C9A0\"/><path d=\"M80 90q14 16 30 2q16 14 30-2q-4 18-30 10q-26 8-30-10z\" fill=\"#fff\"/><circle cx=\"110\" cy=\"84\" r=\"8\" fill=\"#EE8F8F\"/><circle cx=\"98\" cy=\"72\" r=\"4\" fill=\"#1B2540\" stroke=\"none\"/><circle cx=\"122\" cy=\"72\" r=\"4\" fill=\"#1B2540\" stroke=\"none\"/><path d=\"M74 56C80 10 150 6 176 46l-14 10C150 34 118 30 112 44\" fill=\"#D62F2F\"/><circle cx=\"174\" cy=\"58\" r=\"12\" fill=\"#fff\"/><rect x=\"70\" y=\"44\" width=\"80\" height=\"18\" rx=\"9\" fill=\"#fff\"/></g></svg>", "snowman": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 260\"><g stroke=\"#1B2540\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M66 120L22 96M30 100l-10-14M30 100l-14 4\" fill=\"none\"/><path d=\"M134 120l44-24M170 100l10-14M170 100l14 4\" fill=\"none\"/><circle cx=\"100\" cy=\"196\" r=\"58\" fill=\"#fff\"/><circle cx=\"100\" cy=\"116\" r=\"42\" fill=\"#fff\"/><circle cx=\"100\" cy=\"182\" r=\"5\" fill=\"#1B2540\" stroke=\"none\"/><circle cx=\"100\" cy=\"204\" r=\"5\" fill=\"#1B2540\" stroke=\"none\"/><circle cx=\"100\" cy=\"226\" r=\"5\" fill=\"#1B2540\" stroke=\"none\"/><circle cx=\"100\" cy=\"64\" r=\"34\" fill=\"#fff\"/><path d=\"M64 92c20 12 52 12 72 0l4 14c-24 12-56 12-80 0z\" fill=\"#E23B2E\"/><path d=\"M118 102l6 36h-16l-2-32z\" fill=\"#E23B2E\"/><path d=\"M100 66l34 8-34 6z\" fill=\"#F28A1E\"/><circle cx=\"88\" cy=\"56\" r=\"4.5\" fill=\"#1B2540\" stroke=\"none\"/><circle cx=\"112\" cy=\"56\" r=\"4.5\" fill=\"#1B2540\" stroke=\"none\"/><path d=\"M86 80q14 8 28 0\" fill=\"none\"/><rect x=\"70\" y=\"30\" width=\"60\" height=\"10\" rx=\"3\" fill=\"#1B2540\"/><rect x=\"78\" y=\"2\" width=\"44\" height=\"32\" rx=\"4\" fill=\"#1B2540\"/><rect x=\"78\" y=\"24\" width=\"44\" height=\"7\" fill=\"#E23B2E\" stroke=\"none\"/></g></svg>", "reindeer": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 220\"><g stroke=\"#1B2540\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"70\" y=\"140\" width=\"16\" height=\"66\" rx=\"6\" fill=\"#8A5A2B\"/><rect x=\"100\" y=\"146\" width=\"16\" height=\"62\" rx=\"6\" fill=\"#8A5A2B\"/><rect x=\"160\" y=\"146\" width=\"16\" height=\"62\" rx=\"6\" fill=\"#8A5A2B\"/><rect x=\"190\" y=\"140\" width=\"16\" height=\"66\" rx=\"6\" fill=\"#8A5A2B\"/><path d=\"M62 200h28v12H62zM186 200h28v12h-28z\" fill=\"#1B2540\"/><ellipse cx=\"140\" cy=\"132\" rx=\"84\" ry=\"42\" fill=\"#A46A35\"/><path d=\"M60 118q-22-8-26 10\" fill=\"none\"/><path d=\"M190 120l20-56 30 6-12 64z\" fill=\"#A46A35\"/><path d=\"M206 40c-6-14-4-26 4-34M208 22c-8-4-14-4-20 0M228 40c6-16 18-24 30-24M246 18c0-6 2-10 6-14\" fill=\"none\" stroke=\"#5C3A1A\" stroke-width=\"7\"/><ellipse cx=\"226\" cy=\"58\" rx=\"26\" ry=\"22\" fill=\"#A46A35\"/><ellipse cx=\"250\" cy=\"66\" rx=\"10\" ry=\"9\" fill=\"#E23B2E\"/><circle cx=\"224\" cy=\"52\" r=\"4.5\" fill=\"#1B2540\" stroke=\"none\"/><path d=\"M200 44l-16-10 6 18z\" fill=\"#8A5A2B\"/><path d=\"M188 98c10 16 34 16 40 0\" fill=\"none\" stroke=\"#2E7D3C\" stroke-width=\"9\"/><circle cx=\"208\" cy=\"112\" r=\"7\" fill=\"#F7D024\"/></g></svg>", "elf": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 260\"><g stroke=\"#1B2540\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M96 214v20H54q-14 0-14-12 8 4 16 0 4-8 14-8z\" fill=\"#7B4BC9\"/><path d=\"M104 214v20h42q14 0 14-12-8 4-16 0-4-8-14-8z\" fill=\"#7B4BC9\"/><rect x=\"74\" y=\"190\" width=\"20\" height=\"30\" fill=\"#E23B2E\"/><rect x=\"106\" y=\"190\" width=\"20\" height=\"30\" fill=\"#E23B2E\"/><ellipse cx=\"56\" cy=\"148\" rx=\"13\" ry=\"30\" transform=\"rotate(30 56 148)\" fill=\"#2E9E4F\"/><circle cx=\"44\" cy=\"172\" r=\"10\" fill=\"#F6C9A0\"/><ellipse cx=\"144\" cy=\"148\" rx=\"13\" ry=\"30\" transform=\"rotate(-30 144 148)\" fill=\"#2E9E4F\"/><circle cx=\"156\" cy=\"172\" r=\"10\" fill=\"#F6C9A0\"/><path d=\"M64 196l10-72h52l10 72q-36 14-72 0z\" fill=\"#2E9E4F\"/><path d=\"M64 196q36 14 72 0l-2-14q-34 12-68 0z\" fill=\"#E23B2E\"/><rect x=\"70\" y=\"150\" width=\"60\" height=\"12\" fill=\"#1B2540\"/><rect x=\"92\" y=\"146\" width=\"16\" height=\"20\" rx=\"3\" fill=\"#F7D024\"/><path d=\"M70 128l30 16 30-16-8-8H78z\" fill=\"#E23B2E\"/><path d=\"M62 82l-22-18 26 6M138 82l22-18-26 6\" fill=\"#F6C9A0\"/><circle cx=\"100\" cy=\"88\" r=\"36\" fill=\"#F6C9A0\"/><circle cx=\"87\" cy=\"86\" r=\"4.5\" fill=\"#1B2540\" stroke=\"none\"/><circle cx=\"113\" cy=\"86\" r=\"4.5\" fill=\"#1B2540\" stroke=\"none\"/><circle cx=\"78\" cy=\"98\" r=\"6\" fill=\"#F4A3A3\" stroke=\"none\"/><circle cx=\"122\" cy=\"98\" r=\"6\" fill=\"#F4A3A3\" stroke=\"none\"/><path d=\"M88 104q12 10 24 0\" fill=\"none\"/><path d=\"M62 70C66 26 120 10 168 30l-10 14c-22-8-40-6-54 4L138 70z\" fill=\"#2E9E4F\"/><circle cx=\"170\" cy=\"38\" r=\"11\" fill=\"#F7D024\"/><path d=\"M60 70h80l4 12H56z\" fill=\"#E23B2E\"/></g></svg>", "robin": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 220 190\"><g stroke=\"#1B2540\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M92 152l-6 24M86 176h-12M86 176h12M116 152l-2 24M114 176h-12M114 176h12\" fill=\"none\"/><path d=\"M44 100L6 80l12 40z\" fill=\"#6B4423\"/><ellipse cx=\"104\" cy=\"112\" rx=\"64\" ry=\"50\" fill=\"#8A5A2B\"/><circle cx=\"150\" cy=\"70\" r=\"36\" fill=\"#8A5A2B\"/><path d=\"M128 78c18-8 38-4 46 8 8 14 6 34-6 50-10 14-30 22-52 22-6-30-4-60 12-80z\" fill=\"#E8502E\"/><path d=\"M66 104c20-8 42 2 48 24-24 8-46-2-48-24z\" fill=\"#6B4423\"/><circle cx=\"158\" cy=\"60\" r=\"5.5\" fill=\"#1B2540\" stroke=\"none\"/><circle cx=\"160\" cy=\"58\" r=\"1.8\" fill=\"#fff\" stroke=\"none\"/><path d=\"M182 64l24 8-24 7z\" fill=\"#F7D024\"/></g></svg>", "present": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\"><g stroke=\"#1B2540\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"30\" y=\"80\" width=\"140\" height=\"110\" rx=\"6\" fill=\"#2F6BE0\"/><rect x=\"20\" y=\"58\" width=\"160\" height=\"34\" rx=\"6\" fill=\"#2F6BE0\"/><rect x=\"88\" y=\"58\" width=\"24\" height=\"132\" fill=\"#F7D024\"/><path d=\"M100 58C70 18 40 30 56 52s44 6 44 6zM100 58c30-40 60-28 44-6s-44 6-44 6z\" fill=\"#F7D024\"/><circle cx=\"60\" cy=\"130\" r=\"5\" fill=\"#fff\" stroke=\"none\"/><circle cx=\"140\" cy=\"150\" r=\"5\" fill=\"#fff\" stroke=\"none\"/><circle cx=\"56\" cy=\"168\" r=\"5\" fill=\"#fff\" stroke=\"none\"/><circle cx=\"146\" cy=\"112\" r=\"5\" fill=\"#fff\" stroke=\"none\"/></g></svg>", "sleigh": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 200\"><g stroke=\"#1B2540\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M30 176h210c26 0 40-14 40-30\" fill=\"none\" stroke=\"#C9A227\" stroke-width=\"9\"/><path d=\"M80 176v-24M200 176v-24\" fill=\"none\" stroke=\"#C9A227\" stroke-width=\"9\"/><path d=\"M110 52h80l-12 44h-72z\" fill=\"#8A5A2B\"/><path d=\"M130 52l-6-14h60l6 14\" fill=\"#2E9E4F\"/><path d=\"M150 38v14M164 38l-4 14\" fill=\"none\"/><path d=\"M30 70c20 0 30 10 34 30 6 30 30 54 76 54h110c10 0 16-8 16-18V96H90C84 76 66 60 30 62z\" fill=\"#D62F2F\"/><path d=\"M60 112q60 28 206 0\" fill=\"none\" stroke=\"#F7D024\" stroke-width=\"7\"/><circle cx=\"30\" cy=\"66\" r=\"12\" fill=\"#F7D024\"/></g></svg>", "tree": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 270\"><g stroke=\"#1B2540\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"84\" y=\"222\" width=\"32\" height=\"34\" fill=\"#8A5A2B\"/><path d=\"M100 34l60 80h-26l46 58h-28l42 54H6l42-54H20l46-58H40z\" fill=\"#2E8B47\"/><path d=\"M54 120q46 20 92-6M44 176q58 26 116-6\" fill=\"none\" stroke=\"#F7D024\" stroke-width=\"6\"/><circle cx=\"80\" cy=\"96\" r=\"8\" fill=\"#E23B2E\"/><circle cx=\"120\" cy=\"140\" r=\"8\" fill=\"#2F6BE0\"/><circle cx=\"72\" cy=\"150\" r=\"8\" fill=\"#F7D024\"/><circle cx=\"136\" cy=\"200\" r=\"8\" fill=\"#E23B2E\"/><circle cx=\"64\" cy=\"204\" r=\"8\" fill=\"#EE6FA6\"/><circle cx=\"104\" cy=\"190\" r=\"8\" fill=\"#fff\"/><path d=\"M100 4l8 16 18 2-13 12 4 18-17-9-17 9 4-18-13-12 18-2z\" fill=\"#F7D024\"/></g></svg>", "snowflake": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g fill=\"none\" stroke=\"#fff\" stroke-width=\"9\" stroke-linecap=\"round\"><path d=\"M60 8v104M15 34l90 52M15 86l90-52M60 8l-12 12M60 8l12 12M60 112l-12-12M60 112l12-12M15 34l16 4M15 34l4 16M105 86l-16-4M105 86l-4-16M15 86l4-16M15 86l16-4M105 34l-4 16M105 34l-16 4\"/></g><g fill=\"none\" stroke=\"#6EC1F2\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M60 8v104M15 34l90 52M15 86l90-52\"/></g></svg>"};
+  var XIMG = {}, STK = {};
+  var STK_H = { santa:200, snowman:200, reindeer:160, elf:190, robin:110, present:120, sleigh:150, tree:220, snowflake:60 };
+  var STK_NAME = { santa:'Santa', snowman:'Snowman', reindeer:'Reindeer', elf:'Elf', robin:'Robin', present:'Present', sleigh:'Sleigh', tree:'Tree', snowflake:'Snowflake' };
+  function svgUrl(t){ return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t); }
+  Object.keys(XMAS_BG).forEach(function(k){ var im = new Image(); im.onload = function(){ var c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(im, 0, 0, W, H); XIMG[k] = c; if(S.bg === k && !$('ed').hidden){ bgDraw(CTX.bg, S.bg); refreshAllThumbs(); } }; im.src = svgUrl(XMAS_BG[k]); });
+  Object.keys(XMAS_ST).forEach(function(k){ var im = new Image(); im.onload = function(){ var vb = /viewBox="0 0 (\d+) (\d+)"/.exec(XMAS_ST[k]), h = STK_H[k], w = h * (+vb[1]) / (+vb[2]); var c = document.createElement('canvas'); c.width = Math.round(w * 2); c.height = Math.round(h * 2); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); STK[k] = { c:c, w:w, h:h, url:im.src }; }; im.src = svgUrl(XMAS_ST[k]); });
+
   /* ---------- backgrounds ---------- */
   function bgDraw(cx, name){
     cx.clearRect(0, 0, W, H);
+    if(XMAS_BG[name]){ if(XIMG[name]) cx.drawImage(XIMG[name], 0, 0); else { cx.fillStyle = '#16204A'; cx.fillRect(0, 0, W, H); } return; }
     if(name === 'ball'){
       cx.fillStyle = '#CFE6F7'; cx.fillRect(0, 0, W, 500);
       cx.fillStyle = '#FFE27A'; cx.beginPath(); cx.arc(860, 80, 46, 0, 7); cx.fill();
@@ -389,14 +415,16 @@
   TUT.ufo24 = twice(TUT.ufo, 'UFO visit, 24 frames', 16, { m:{ t:'ufo', x:945, y:12 }, say:'Almost gone. It zooms off the top of the sky.' });
 
   /* ---------- state ---------- */
-  var S = { pair:null, level:'easy', kind:null, bg:'white', frames:[], cur:0, fps:8, tool:'pen', col:0, size:3, ghost:true, loop:true, dirty:false, layer:'move', back:null, backUndo:[], backUrl:null };
-  var CTX = { ink:$('ink').getContext('2d', { willReadFrequently:true }), onion:$('onion').getContext('2d'), guide:$('guide').getContext('2d'), bg:$('bg').getContext('2d'), bk:$('bk').getContext('2d') };
+  var S = { pair:null, level:'easy', kind:null, bg:'white', frames:[], cur:0, fps:8, tool:'pen', col:0, size:3, ghost:true, loop:true, dirty:false, layer:'move', back:null, backUndo:[], backUrl:null, backSt:[], sel:null };
+  var CTX = { stk:$('stk').getContext('2d'), ink:$('ink').getContext('2d', { willReadFrequently:true }), onion:$('onion').getContext('2d'), guide:$('guide').getContext('2d'), bg:$('bg').getContext('2d'), bk:$('bk').getContext('2d') };
   function newFrame(){ var c = document.createElement('canvas'); c.width = W; c.height = H; return { c:c, undo:[] }; }
   S.back = newFrame().c;
   function ustack(){ return S.layer === 'back' ? S.backUndo : S.frames[S.cur].undo; }
-  function baseOf(bg, back){ var b = document.createElement('canvas'); b.width = W; b.height = H; var x = b.getContext('2d'); bgDraw(x, bg); if(back) x.drawImage(back, 0, 0); return b; }
+  function paintSt(cx, list, k){ k = k || 1; (list || []).forEach(function(t){ var sp = STK[t.k]; if(!sp) return; var w = sp.w * t.s * k, h = sp.h * t.s * k; cx.save(); cx.translate(t.x * k, t.y * k); if(t.f) cx.scale(-1, 1); cx.drawImage(sp.c, -w / 2, -h / 2, w, h); cx.restore(); }); }
+  function paintFrame(cx, f, w, h){ w = w || W; h = h || H; cx.drawImage(f.c, 0, 0, w, h); paintSt(cx, f.st, w / W); }
+  function baseOf(bg, back, bst){ var b = document.createElement('canvas'); b.width = W; b.height = H; var x = b.getContext('2d'); bgDraw(x, bg); if(back){ x.drawImage(back, 0, 0); paintSt(x, bst || (back === S.back ? S.backSt : null)); } return b; }
   function loadBack(rec){ return new Promise(function(res){ var c = newFrame().c; if(!rec || !rec.back){ res(c); return; } var im = new Image(); im.onload = function(){ c.getContext('2d').drawImage(im, 0, 0); res(c); }; im.onerror = function(){ res(c); }; im.src = rec.back; }); }
-  function blank(f){ var d = f.c.getContext('2d').getImageData(0, 0, W, H).data, n = 0; for(var i = 3; i < d.length; i += 4 * 61) if(d[i] > 30 && ++n > 3) return false; return true; }
+  function blank(f){ if(f.st && f.st.length) return false; var d = f.c.getContext('2d').getImageData(0, 0, W, H).data, n = 0; for(var i = 3; i < d.length; i += 4 * 61) if(d[i] > 30 && ++n > 3) return false; return true; }
   function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ el.classList.remove('on'); }, 2400); }
 
   /* ---------- saving: IndexedDB, so a lot of frames fit ---------- */
@@ -433,7 +461,7 @@
   function save(){
     if(!S.frames.length) return Promise.resolve();
     commit();
-    var rec = { id:recId(), pair:S.pair, kind:S.kind, level:S.level, bg:S.bg, back:(S.backUrl || (S.backUrl = S.back.toDataURL('image/png'))), fps:S.fps, vo:S.vo || null, ts:Date.now(), frames:S.frames.map(function(f){ return f.url || (f.url = f.c.toDataURL('image/png')); }) };
+    var rec = { id:recId(), pair:S.pair, kind:S.kind, level:S.level, bg:S.bg, back:(S.backUrl || (S.backUrl = S.back.toDataURL('image/png'))), fps:S.fps, vo:S.vo || null, backSt:S.backSt || [], st:S.frames.map(function(f){ return f.st || []; }), ts:Date.now(), frames:S.frames.map(function(f){ return f.url || (f.url = f.c.toDataURL('image/png')); }) };
     return dbPut(rec).then(function(ok){
       S.dirty = false;
       $('st').textContent = ok ? '' : 'Could not save here';
@@ -501,7 +529,7 @@
   });
 
   function loadFrames(rec){
-    return Promise.all(rec.frames.map(function(u){ return new Promise(function(res){ var im = new Image(); im.onload = function(){ var f = newFrame(); f.c.getContext('2d').drawImage(im, 0, 0); f.url = u; res(f); }; im.onerror = function(){ res(newFrame()); }; im.src = u; }); }));
+    return Promise.all(rec.frames.map(function(u, n){ return new Promise(function(res){ var st = (rec.st && rec.st[n]) || []; var im = new Image(); im.onload = function(){ var f = newFrame(); f.c.getContext('2d').drawImage(im, 0, 0); f.url = u; f.st = st; res(f); }; im.onerror = function(){ var f = newFrame(); f.st = st; res(f); }; im.src = u; }); }));
   }
 
   /* ---------- the editor ---------- */
@@ -518,7 +546,7 @@
       $('st').textContent = ''; $('st').className = 'st'; $('ed').classList.toggle('free', !t.steps); $('ghost').classList.toggle('on', S.ghost); $('ghostlab').textContent = S.ghost ? 'Grey on' : 'Grey off';
       $('ttl').innerHTML = t.title + ' <span>' + (t.steps ? ' &middot; ' + S.level : '') + '</span>';
     };
-    S.layer = 'move'; S.backUndo = []; S.backUrl = null; S.vo = rec && rec.vo ? rec.vo : null;
+    S.layer = 'move'; S.backUndo = []; S.backUrl = null; S.vo = rec && rec.vo ? rec.vo : null; S.backSt = rec && rec.backSt ? rec.backSt : []; S.sel = null; $('ed').classList.remove('grab');
     if(rec) Promise.all([loadFrames(rec), loadBack(rec)]).then(function(r){ S.back = r[1]; go(r[0]); }); else { S.back = newFrame().c; go(null); }
   }
   $('home').addEventListener('click', function(){
@@ -536,9 +564,9 @@
       SIZES.map(function(s, i){ return '<button class="sz' + (i === S.size ? ' on' : '') + '" data-z="' + i + '" type="button"><i style="width:' + Math.round(4 + s * .5) + 'px;height:' + Math.round(4 + s * .5) + 'px"></i></button>'; }).join('') + '</div><div class="sepl"></div><div class="cols">' +
       COLOURS.map(function(c, i){ return '<button class="sw' + (i === S.col ? ' on' : '') + '" data-c="' + i + '" type="button" aria-label="colour ' + (i + 1) + '" style="background:' + c + '"></button>'; }).join('') + '</div>';
     $('tools').innerHTML = h;
-    [].forEach.call($('tools').querySelectorAll('[data-t]'), function(b){ b.addEventListener('click', function(){ S.tool = b.getAttribute('data-t'); [].forEach.call($('tools').querySelectorAll('[data-t]'), function(o){ o.classList.toggle('on', o === b); }); }); });
+    [].forEach.call($('tools').querySelectorAll('[data-t]'), function(b){ b.addEventListener('click', function(){ S.tool = b.getAttribute('data-t'); toolChanged(); [].forEach.call($('tools').querySelectorAll('[data-t]'), function(o){ o.classList.toggle('on', o === b); }); }); });
     [].forEach.call($('tools').querySelectorAll('[data-z]'), function(b){ b.addEventListener('click', function(){ S.size = +b.getAttribute('data-z'); [].forEach.call($('tools').querySelectorAll('[data-z]'), function(o){ o.classList.toggle('on', o === b); }); }); });
-    [].forEach.call($('tools').querySelectorAll('[data-c]'), function(b){ b.addEventListener('click', function(){ S.col = +b.getAttribute('data-c'); S.tool = 'pen'; [].forEach.call($('tools').querySelectorAll('[data-c]'), function(o){ o.classList.toggle('on', o === b); }); [].forEach.call($('tools').querySelectorAll('[data-t]'), function(o){ o.classList.toggle('on', o.getAttribute('data-t') === 'pen'); }); }); });
+    [].forEach.call($('tools').querySelectorAll('[data-c]'), function(b){ b.addEventListener('click', function(){ S.col = +b.getAttribute('data-c'); S.tool = 'pen'; toolChanged(); [].forEach.call($('tools').querySelectorAll('[data-c]'), function(o){ o.classList.toggle('on', o === b); }); [].forEach.call($('tools').querySelectorAll('[data-t]'), function(o){ o.classList.toggle('on', o.getAttribute('data-t') === 'pen'); }); }); });
     $('undo').addEventListener('click', undo);
   }
 
@@ -564,16 +592,46 @@
       if(multi) return;
     }
     if(pid !== null) return; e.preventDefault(); pid = e.pointerId; try{ ink.setPointerCapture(pid); }catch(x){}
+    if(S.tool === 'grab'){ grabStart(pos(e)); return; }
     var us = ustack(); us.push(CTX.ink.getImageData(0, 0, W, H)); if(us.length > 12) us.shift();
     last = pos(e); seg(last, last);
   });
   ink.addEventListener('pointermove', function(e){
     if(tp[e.pointerId]) tp[e.pointerId] = { x:e.clientX, y:e.clientY };
     if(e.pointerId !== pid) return;
+    if(S.tool === 'grab'){ grabMove(pos(e)); return; }
     var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if(!evs.length) evs = [e];
     evs.forEach(function(ev){ var p = pos(ev); seg(last, p); last = p; });
   });
-  function up(e){ delete tp[e.pointerId]; if(!nT()) multi = false; if(e.pointerId !== pid) return; pid = null; last = null; commit(); changed(); }
+  function up(e){ delete tp[e.pointerId]; if(!nT()) multi = false; if(e.pointerId !== pid) return; pid = null; last = null; if(S.tool === 'grab'){ grabEnd(); return; } commit(); changed(); }
+
+  /* stickers: picked from the library, dragged with a finger, copied onto each new frame */
+  function curList(){ if(S.layer === 'back') return S.backSt; var f = S.frames[S.cur]; return f ? (f.st || (f.st = [])) : []; }
+  function drawStk(){
+    var cx = CTX.stk; cx.clearRect(0, 0, W, H); if(!S.frames[S.cur]) return;
+    var l = curList(); paintSt(cx, l);
+    if(S.tool === 'grab' && S.sel && l.indexOf(S.sel) > -1 && STK[S.sel.k]){
+      var sp = STK[S.sel.k], w = sp.w * S.sel.s, h = sp.h * S.sel.s;
+      cx.save(); cx.setLineDash([12, 10]); cx.lineWidth = 4; cx.strokeStyle = '#2F6BE0'; cx.strokeRect(S.sel.x - w / 2 - 8, S.sel.y - h / 2 - 8, w + 16, h + 16); cx.restore();
+    }
+  }
+  var drag = null;
+  function hitSt(p){ var l = curList(); for(var n = l.length - 1; n >= 0; n--){ var t = l[n], sp = STK[t.k]; if(!sp) continue; if(Math.abs(p[0] - t.x) < sp.w * t.s / 2 + 12 && Math.abs(p[1] - t.y) < sp.h * t.s / 2 + 12) return t; } return null; }
+  function grabStart(p){ var t = hitSt(p); S.sel = t; drag = t ? { t:t, dx:p[0] - t.x, dy:p[1] - t.y } : null; if(t){ var l = curList(); l.splice(l.indexOf(t), 1); l.push(t); } drawStk(); refreshSide(); }
+  function grabMove(p){ if(!drag) return; drag.t.x = Math.max(0, Math.min(W, p[0] - drag.dx)); drag.t.y = Math.max(0, Math.min(H, p[1] - drag.dy)); drawStk(); }
+  function grabEnd(){ if(drag){ drag = null; stChanged(); } }
+  function stChanged(){ if(S.layer === 'back'){ S.backUrl = null; clearTimeout(changed.t); changed.t = setTimeout(refreshAllThumbs, 250); } else updateThumb(S.cur); markDirty(); layerUI(); drawStk(); }
+  function toolChanged(){ $('ed').classList.toggle('grab', S.tool === 'grab'); if(S.tool !== 'grab') S.sel = null; [].forEach.call($('tools').querySelectorAll('[data-t]'), function(o){ o.classList.toggle('on', o.getAttribute('data-t') === S.tool); }); drawStk(); refreshSide(); }
+  function stickerLibrary(){
+    var c = $('card'), ks = Object.keys(XMAS_ST);
+    c.innerHTML = '<h2>Pick a sticker</h2><p>It goes on the <b>' + (S.layer === 'back' ? 'Stays' : 'Moves') + '</b> part of your picture.</p><div class="stl">' + ks.map(function(k){ return '<button type="button" data-k="' + k + '"><img alt="" src="' + svgUrl(XMAS_ST[k]) + '">' + STK_NAME[k] + '</button>'; }).join('') + '</div><div class="row"><button class="bt" id="stx" type="button">Close</button></div>';
+    [].forEach.call(c.querySelectorAll('[data-k]'), function(b){ b.addEventListener('click', function(){
+      var k = b.getAttribute('data-k'), t = { k:k, x:W / 2 + (Math.random() - .5) * 120, y:k === 'snowflake' ? 120 : H / 2, s:1, f:false };
+      curList().push(t); S.sel = t; S.tool = 'grab'; $('dlg').classList.remove('on'); toolChanged(); stChanged();
+    }); });
+    $('stx').addEventListener('click', function(){ $('dlg').classList.remove('on'); });
+    $('dlg').classList.add('on');
+  }
   ink.addEventListener('pointerup', up); ink.addEventListener('pointercancel', up);
   // a finger that slides off the picture before lifting must still be forgotten, or later strokes turn into two-finger pans
   function forget(e){ delete tp[e.pointerId]; if(!nT()) multi = false; }
@@ -590,7 +648,7 @@
   /* two layers: the backdrop stays put behind every frame, the moving bit is drawn fresh on each frame */
   function setLayer(l){
     if(l === S.layer) return;
-    commit(); S.layer = l; S.backUrl = null;
+    commit(); S.layer = l; S.backUrl = null; S.sel = null;
     CTX.ink.clearRect(0, 0, W, H); CTX.ink.drawImage(l === 'back' ? S.back : S.frames[S.cur].c, 0, 0);
     drawLayers(); layerUI(); refreshSide();
   }
@@ -608,15 +666,15 @@
   }
   function drawLayers(){
     CTX.bk.clearRect(0, 0, W, H);
-    if(S.layer === 'move') CTX.bk.drawImage(S.back, 0, 0);
-    drawOnion();
+    if(S.layer === 'move'){ CTX.bk.drawImage(S.back, 0, 0); paintSt(CTX.bk, S.backSt); }
+    drawOnion(); drawStk();
   }
   function drawOnion(){
     var cx = CTX.onion; cx.clearRect(0, 0, W, H);
-    if(S.layer === 'back'){ cx.globalAlpha = .4; cx.drawImage(S.frames[S.cur].c, 0, 0); cx.globalAlpha = 1; return; }   // editing the backdrop: the moving bit shows faintly so nothing is drawn through it
+    if(S.layer === 'back'){ cx.globalAlpha = .4; paintFrame(cx, S.frames[S.cur]); cx.globalAlpha = 1; return; }   // editing the backdrop: the moving bit shows faintly so nothing is drawn through it
     if(!S.ghost || S.cur === 0) return;
     var t = document.createElement('canvas'); t.width = W; t.height = H; var tc = t.getContext('2d');
-    tc.drawImage(S.frames[S.cur - 1].c, 0, 0);
+    paintFrame(tc, S.frames[S.cur - 1]);
     tc.globalCompositeOperation = 'source-in'; tc.fillStyle = '#6B7280'; tc.fillRect(0, 0, W, H);   // flat grey copy of the last frame
     cx.globalAlpha = .45; cx.drawImage(t, 0, 0); cx.globalAlpha = 1;
   }
@@ -637,7 +695,7 @@
   $('ghost').addEventListener('click', function(){ S.ghost = !S.ghost; $('ghostlab').textContent = S.ghost ? 'Grey on' : 'Grey off'; $('ghost').classList.toggle('on', S.ghost); drawOnion(); });
 
   /* ---------- filmstrip ---------- */
-  function composite(f, w, h, base){ var c = document.createElement('canvas'); c.width = w; c.height = h; var cx = c.getContext('2d'); cx.drawImage(base || baseOf(S.bg, S.back), 0, 0, w, h); cx.drawImage(f.c, 0, 0, w, h); return c; }
+  function composite(f, w, h, base){ var c = document.createElement('canvas'); c.width = w; c.height = h; var cx = c.getContext('2d'); cx.drawImage(base || baseOf(S.bg, S.back), 0, 0, w, h); paintFrame(cx, f, w, h); return c; }
   function buildThumbs(){
     var box = $('thumbs'); box.innerHTML = '';
     S.frames.forEach(function(f, i){
@@ -659,7 +717,7 @@
     $('delf').disabled = S.frames.length < 2 || !!TUT[S.kind].steps; $('delf').style.display = TUT[S.kind].steps ? 'none' : '';
     $('addf').style.display = TUT[S.kind].steps ? 'none' : '';
   }
-  $('addf').addEventListener('click', function(){ if(S.frames.length >= MAXF){ toast('That is the most frames this app holds: ' + MAXF); return; } commit(); S.frames.splice(S.cur + 1, 0, newFrame()); buildThumbs(); showFrame(S.cur + 1, true); markDirty(); });
+  $('addf').addEventListener('click', function(){ if(S.frames.length >= MAXF){ toast('That is the most frames this app holds: ' + MAXF); return; } commit(); var of = S.frames[S.cur], nf = newFrame(), si = of.st ? of.st.indexOf(S.sel) : -1; nf.st = (of.st || []).map(function(t){ return { k:t.k, x:t.x, y:t.y, s:t.s, f:t.f }; }); S.frames.splice(S.cur + 1, 0, nf); buildThumbs(); showFrame(S.cur + 1, true); if(si > -1){ S.sel = nf.st[si]; drawStk(); refreshSide(); } markDirty(); });
   $('bring').addEventListener('click', function(){ if(S.cur < 1 || !blank(S.frames[S.cur])) return; CTX.ink.drawImage(S.frames[S.cur - 1].c, 0, 0); commit(); changed(); layerUI(); });
   $('delf').addEventListener('click', function(){
     if(S.frames.length < 2) return;
@@ -670,12 +728,30 @@
   function buildSide(){ refreshSide(); }
   function refreshSide(){
     var t = TUT[S.kind], side = $('side');
+    if(!t.steps && S.tool === 'grab'){
+      var picked = S.sel && curList().indexOf(S.sel) > -1;
+      side.innerHTML = '<div class="coach"><div class="n">Stickers</div><p>' + (picked ? 'Drag it to move it. <b>Next frame</b> keeps it in the same place, so move it a little each time.' : 'Tap a sticker to pick it, then drag it.') + '</p></div>' +
+        (picked ? '<div class="pair"><button class="bt" id="kBig" type="button"><span data-ph="bigger"></span>Bigger</button><button class="bt" id="kSmall" type="button"><span data-ph="smaller"></span>Smaller</button></div><div class="pair"><button class="bt" id="kFlip" type="button"><span data-ph="flip"></span>Flip</button><button class="bt" id="kDel" type="button"><span data-ph="trash"></span>Remove</button></div>' : '') +
+        '<button class="bt big" id="kAdd" type="button"><span data-ph="gift"></span>Add a sticker</button><button class="bt go big" id="kDone" type="button"><span data-ph="pencil-simple"></span>Back to drawing</button>';
+      inject(side);
+      var sel = S.sel;
+      if(picked){
+        $('kBig').addEventListener('click', function(){ sel.s = Math.min(3, sel.s * 1.2); stChanged(); });
+        $('kSmall').addEventListener('click', function(){ sel.s = Math.max(.3, sel.s / 1.2); stChanged(); });
+        $('kFlip').addEventListener('click', function(){ sel.f = !sel.f; stChanged(); });
+        $('kDel').addEventListener('click', function(){ var l = curList(); l.splice(l.indexOf(sel), 1); S.sel = null; stChanged(); refreshSide(); });
+      }
+      $('kAdd').addEventListener('click', stickerLibrary);
+      $('kDone').addEventListener('click', function(){ S.tool = 'pen'; toolChanged(); });
+      return;
+    }
     if(!t.steps){
       var n = S.frames.length;
       side.innerHTML = '<div class="coach"><div class="n">' + n + ' <small>frame' + (n === 1 ? '' : 's') + '</small></div><p>' + (S.layer === 'back' ? 'You are drawing the part that <b>stays</b>. It shows in every frame.' : 'Draw the part that <b>moves</b>, press <b>Next frame</b>, then move it a little.') + '</p></div>' +
-        '<button class="bt big" id="bgBtn" type="button"><span data-ph="image"></span>Backgrounds</button>' +
-        '<button class="bt go big" id="sPlay" type="button"><span data-ph="play"></span>Play it</button><button class="bt big" id="sVo" type="button"><span data-ph="microphone"></span>Voiceover</button><button class="bt big" id="sDown" type="button"><span data-ph="download"></span>Save and download</button>';
+        '<button class="bt big" id="bgBtn" type="button"><span data-ph="image"></span>Backgrounds</button><button class="bt big" id="stBtn" type="button"><span data-ph="gift"></span>Stickers</button>' +
+        '<button class="bt go big" id="sPlay" type="button"><span data-ph="play"></span>Play it</button><button class="bt big" id="sVo" type="button"><span data-ph="microphone"></span>Voiceover</button><button class="bt big" id="sDown" type="button"><span data-ph="send"></span>Send or download</button>';
       $('bgBtn').addEventListener('click', bgLibrary);
+      $('stBtn').addEventListener('click', function(){ S.tool = 'grab'; toolChanged(); if(!curList().length) stickerLibrary(); });
     } else {
       var N = t.steps.length, i = S.cur, st = t.steps[i], filled = S.frames.length, haveInk = !blank(S.frames[i]);
       var last = i === N - 1;
@@ -690,7 +766,7 @@
     var d = $('sDown'); if(d) d.addEventListener('click', downloadDialog);
     var vb = $('sVo'); if(vb) vb.addEventListener('click', openPlay);
   }
-  var BGS = [['white','White'],['grid','Squares'],['sky','Sky'],['sea','Sea'],['under','Underwater'],['forest','Forest'],['snow','Snow'],['desert','Desert'],['sunset','Sunset'],['city','City'],['night','Night'],['space','Space']];
+  var BGS = [['village','Snowy village'],['lounge','Living room'],['roofs','Rooftops'],['workshop','Workshop'],['white','White'],['grid','Squares'],['sky','Sky'],['sea','Sea'],['under','Underwater'],['forest','Forest'],['snow','Snow'],['desert','Desert'],['sunset','Sunset'],['city','City'],['night','Night'],['space','Space']];
   function bgLibrary(){
     var c = $('card'); c.innerHTML = '<h2>Pick a background</h2><div class="bgs">' + BGS.map(function(b){ return '<button class="bgi' + (S.bg === b[0] ? ' on' : '') + '" data-b="' + b[0] + '" type="button"><canvas width="240" height="150"></canvas>' + b[1] + '</button>'; }).join('') + '</div><div class="row"><button class="bt" id="bgx" type="button">Close</button></div>';
     var big = document.createElement('canvas'); big.width = W; big.height = H;
@@ -712,7 +788,7 @@
   function finishTutorial(){
     save().then(function(){
       ask('You made an animation', 'It is saved on this iPad. Play it, download it, or go and draw your own.', [
-        ['Play it', 'go', openPlay], ['Save and download', '', downloadDialog], ['Back to menu', '', function(){ $('home').click(); }]]);
+        ['Play it', 'go', openPlay], ['Send or download', '', downloadDialog], ['Back to menu', '', function(){ $('home').click(); }]]);
     });
   }
 
@@ -733,7 +809,7 @@
     var bgc = baseOf(S.bg, S.back);
     function speedBtns(){ var nearest = SPEEDS.slice().sort(function(a, b){ return Math.abs(a[1] - S.fps) - Math.abs(b[1] - S.fps); })[0]; $('speed').innerHTML = SPEEDS.map(function(s){ return '<button class="bt' + (s === nearest ? ' on' : '') + '" data-f="' + s[1] + '" type="button">' + s[0] + ' (' + s[1] + ')</button>'; }).join(''); [].forEach.call($('speed').children, function(b){ b.addEventListener('click', function(){ S.fps = +b.getAttribute('data-f'); speedBtns(); info(); run(); markDirty(); }); }); }
     function info(){ $('pinfo').textContent = fr.length + ' frames at ' + S.fps + ' a second = ' + (Math.round(fr.length / S.fps * 10) / 10) + ' seconds'; }
-    function draw(){ cx.drawImage(bgc, 0, 0); cx.drawImage(fr[i].c, 0, 0); }
+    function draw(){ cx.drawImage(bgc, 0, 0); paintFrame(cx, fr[i]); }
     function run(){ clearInterval(playT); i = 0; draw(); playT = setInterval(function(){ i++; if(i >= fr.length){ if(S.loop || PLAY.force) i = 0; else { i = fr.length - 1; clearInterval(playT); draw(); return; } } draw(); }, 1000 / S.fps); }
     PLAY.run = run; PLAY.hold = function(){ clearInterval(playT); i = 0; draw(); };
     $('ploop').lastChild.textContent = S.loop ? 'Loop on' : 'Loop off';
@@ -861,9 +937,9 @@
     o.push(0x3B);
     return new Uint8Array(o);
   }
-  function framesFor(frames, bg, w, h, back){
-    var bgc = baseOf(bg, back);
-    return frames.map(function(f){ var c = document.createElement('canvas'); c.width = w; c.height = h; var cx = c.getContext('2d'); cx.drawImage(bgc, 0, 0, w, h); cx.drawImage(f.c, 0, 0, w, h); return cx.getImageData(0, 0, w, h); });
+  function framesFor(frames, bg, w, h, back, bst){
+    var bgc = baseOf(bg, back, bst);
+    return frames.map(function(f){ var c = document.createElement('canvas'); c.width = w; c.height = h; var cx = c.getContext('2d'); cx.drawImage(bgc, 0, 0, w, h); paintFrame(cx, f, w, h); return cx.getImageData(0, 0, w, h); });
   }
   function fname(kind, pair, ext){ return 'animation-' + kind + '.' + ext; }
   function giveFile(blob, name){
@@ -871,18 +947,18 @@
     setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
     return url;
   }
-  function exportGif(frames, bg, fps, kind, pair, back){
+  function exportGif(frames, bg, fps, kind, pair, back, bst){
     ask('Making your GIF', 'One moment...', []);
     setTimeout(function(){
       try{
-        var imgs = framesFor(frames, bg, 640, 400, back), bytes = gifBytes(imgs, 640, 400, fps), blob = new Blob([bytes], { type:'image/gif' });
+        var imgs = framesFor(frames, bg, 640, 400, back, bst), bytes = gifBytes(imgs, 640, 400, fps), blob = new Blob([bytes], { type:'image/gif' });
         var url = giveFile(blob, fname(kind, pair, 'gif'));
         var c = $('card'); c.innerHTML = '<h2>Your GIF is ready</h2><p>It should download now. If nothing happens, press and hold the picture, then choose Save to Photos or Add to Photos.</p><img alt="Your animation" src="' + url + '"><div class="row"><button class="bt go" id="dok" type="button">Done</button></div>';
         $('dok').addEventListener('click', function(){ $('dlg').classList.remove('on'); });
       }catch(e){ ask('That did not work', 'The GIF could not be made on this iPad. Try again, or tell your teacher.', [['Close', '', null]]); }
     }, 60);
   }
-  function exportFromRecord(r, fr){ loadBack(r).then(function(b){ exportGif(fr, r.bg, r.fps, r.kind, r.pair, b); }); }
+  function exportFromRecord(r, fr){ loadBack(r).then(function(b){ exportGif(fr, r.bg, r.fps, r.kind, r.pair, b, r.backSt || []); }); }
 
   /* ---------- video: only offered where the browser says it can, and checked after ---------- */
   function videoType(){
@@ -892,12 +968,19 @@
     return null;
   }
   function exportVideo(){
-    var type = videoType(); if(!type) return;
+    makeVideo(function(blob, ext){
+      if(!blob){ ask('The video came out empty', 'This iPad could not record it. Use the GIF instead.', [['Close', '', null]]); return; }
+      giveFile(blob, fname(S.kind, S.pair, ext));
+      ask('Your video is ready', 'It should download now.', [['Done', 'go', null]]);
+    }, 'Recording your video');
+  }
+  function makeVideo(done, title){
+    var type = videoType(); if(!type){ done(null); return; }
     commit();
     var fr = S.frames.filter(function(f, i){ return !blank(f) || S.frames.length < 3; });
     var c = document.createElement('canvas'); c.width = W; c.height = H; var cx = c.getContext('2d');
     var bgc = baseOf(S.bg, S.back);
-    function draw(i){ cx.drawImage(bgc, 0, 0); cx.drawImage(fr[i].c, 0, 0); }
+    function draw(i){ cx.drawImage(bgc, 0, 0); paintFrame(cx, fr[i]); }
     var stream = c.captureStream(S.fps), voice = null;
     if(S.vo){
       try{
@@ -909,15 +992,13 @@
       }catch(e){ voice = null; }
     }
     var secs = Math.max(2 * fr.length / S.fps, voice ? S.vo.dur : 0);
-    ask('Recording your video', 'Keep this page open. It takes about ' + Math.max(2, Math.ceil(secs)) + ' seconds.', []);
+    ask(title, 'Keep this page open. It takes about ' + Math.max(2, Math.ceil(secs)) + ' seconds.', []);
     var chunks = [], rec, kind = S.kind, pair = S.pair;
-    try{ rec = new MediaRecorder(stream, { mimeType:type }); }catch(e){ ask('No video here', 'This iPad could not record video. Use the GIF instead.', [['Close', '', null]]); return; }
+    try{ rec = new MediaRecorder(stream, { mimeType:type }); }catch(e){ done(null); return; }
     rec.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
     rec.onstop = function(){
       var blob = new Blob(chunks, { type:type.split(';')[0] });
-      if(blob.size < 2000){ ask('The video came out empty', 'This iPad could not record it. Use the GIF instead.', [['Close', '', null]]); return; }
-      giveFile(blob, fname(kind, pair, type.indexOf('mp4') > -1 ? 'mp4' : 'webm'));
-      ask('Your video is ready', 'It should download now.', [['Done', 'go', null]]);
+      done(blob.size < 2000 ? null : blob, type.indexOf('mp4') > -1 ? 'mp4' : 'webm');
     };
     draw(0); rec.start();
     if(voice) voice.play().catch(function(){});
@@ -929,14 +1010,56 @@
       draw(i);
     }, 1000 / S.fps);
   }
+  /* ---------- send to Mr White: a private class inbox that only he can open, with his teacher code, on animations-inbox.html ---------- */
+  var SB_URL = 'https://jpbehlvbrbalrrvmxsnn.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwYmVobHZicmJhbHJydm14c25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODUxNjAsImV4cCI6MjA5NzA2MTE2MH0.g5feQT5m9sQcKMK_R98nHxIpwMc5w27PdvCkx8PzvMg';
+  function slug(t){ return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
+  function sendDialog(){
+    var c = $('card');
+    c.innerHTML = '<h2>Send to Mr White</h2><p>He can show it on the board.' + (S.vo ? ' Your voiceover goes with it.' : '') + '</p>' +
+      '<label class="fl" for="snTitle">Name your animation</label><input class="fi" id="snTitle" maxlength="40" value="' + String(S.sendTitle || 'Christmas animation').replace(/"/g, '&quot;') + '">' +
+      '<label class="fl" for="snNames">Your names</label><input class="fi" id="snNames" maxlength="60" placeholder="For example, Ava and Sam" value="' + String(S.sendNames || '').replace(/"/g, '&quot;') + '">' +
+      '<p class="err" id="snErr"></p><div class="row"><button class="bt go" id="snGo" type="button"><span data-ph="send"></span>Send it</button><button class="bt" id="snX" type="button">Cancel</button></div>';
+    inject(c);
+    $('snX').addEventListener('click', function(){ $('dlg').classList.remove('on'); });
+    $('snGo').addEventListener('click', function(){
+      var title = $('snTitle').value.trim(), names = $('snNames').value.trim();
+      if(!names){ $('snErr').textContent = 'Type your names first.'; $('snNames').focus(); return; }
+      S.sendTitle = title; S.sendNames = names;
+      var file = Date.now() + '--' + (slug(title) || 'animation') + '--' + names.split(/\s*(?:,|&|\band\b)\s*/i).map(slug).filter(Boolean).join('_');
+      if(videoType()) makeVideo(function(blob, ext){ if(blob) upload(blob, file + '.' + ext); else sendGif(file); }, 'Getting it ready');
+      else sendGif(file);
+    });
+    $('dlg').classList.add('on');
+  }
+  function sendGif(file){
+    ask('Getting it ready', 'One moment...', []);
+    setTimeout(function(){
+      try{ var fr = S.frames.filter(function(f){ return !blank(f); }), bytes = gifBytes(framesFor(fr, S.bg, 640, 400, S.back), 640, 400, S.fps); upload(new Blob([bytes], { type:'image/gif' }), file + '.gif'); }
+      catch(e){ ask('That did not work', 'It could not be made on this iPad. Tell your teacher.', [['Close', '', null]]); }
+    }, 60);
+  }
+  function upload(blob, name){
+    ask('Sending to Mr White', 'Keep this page open.', []);
+    var p = $('card').querySelector('p');
+    var x = new XMLHttpRequest();
+    x.open('POST', SB_URL + '/storage/v1/object/animations/' + encodeURIComponent(name));
+    x.setRequestHeader('apikey', SB_KEY); x.setRequestHeader('Authorization', 'Bearer ' + SB_KEY);
+    x.setRequestHeader('Content-Type', blob.type); x.setRequestHeader('x-upsert', 'false');
+    x.upload.onprogress = function(e){ if(e.lengthComputable && p) p.textContent = 'Keep this page open. ' + Math.round(e.loaded / e.total * 100) + '% sent.'; };
+    x.onload = function(){ if(x.status >= 200 && x.status < 300) ask('Sent to Mr White', 'He can show it on the board. You can keep working on it, and send it again later.', [['Done', 'go', null]]); else fail(); };
+    x.onerror = fail;
+    function fail(){ ask('It didn\u2019t send', 'Check the Wi-Fi, then try again.', [['Try again', 'go', function(){ upload(blob, name); }], ['Close', '', null]]); }
+    x.send(blob);
+  }
   function downloadDialog(){
     save().then(function(){
       var fr = S.frames.filter(function(f){ return !blank(f); });
       if(fr.length < 2){ toast('Draw at least two frames first'); return; }
-      var c = $('card'); c.innerHTML = '<h2>Save and download</h2><p>Your frames are already saved on this iPad. These make a file you can keep.</p><div class="row"><button class="bt' + (S.vo && videoType() ? '' : ' go') + '" id="dg" type="button"><span data-ph="download"></span>GIF picture</button>' + (videoType() ? '<button class="bt' + (S.vo ? ' go' : '') + '" id="dv" type="button"><span data-ph="film-strip"></span>Video file</button>' : '') + '<button class="bt" id="dx" type="button">Close</button></div>' + (videoType() ? '<p>The video file does not work on every iPad. If it comes out empty, use the GIF.</p>' : '') + (S.vo ? '<p>' + (videoType() ? 'Your voiceover is only in the video file. A GIF picture has no sound.' : 'A GIF picture has no sound, so your voiceover stays in the app.') + '</p>' : '');
+      var c = $('card'); c.innerHTML = '<h2>Send or download</h2><p>Your frames are already saved on this iPad.</p><div class="row"><button class="bt go" id="dsend" type="button"><span data-ph="send"></span>Send to Mr White</button></div><p>Or make a file to keep on this iPad.</p><div class="row"><button class="bt" id="dg" type="button"><span data-ph="download"></span>GIF picture</button>' + (videoType() ? '<button class="bt" id="dv" type="button"><span data-ph="film-strip"></span>Video file</button>' : '') + '<button class="bt" id="dx" type="button">Close</button></div>' + (videoType() ? '<p>The video file does not work on every iPad. If it comes out empty, use the GIF.</p>' : '') + (S.vo ? '<p>' + (videoType() ? 'Your voiceover is only in the video file. A GIF picture has no sound.' : 'A GIF picture has no sound, so your voiceover stays in the app.') + '</p>' : '');
       inject(c);
       $('dg').addEventListener('click', function(){ exportGif(S.frames.filter(function(f){ return !blank(f); }), S.bg, S.fps, S.kind, S.pair, S.back); });
       var dv = $('dv'); if(dv) dv.addEventListener('click', exportVideo);
+      $('dsend').addEventListener('click', sendDialog);
       $('dx').addEventListener('click', function(){ $('dlg').classList.remove('on'); });
       $('dlg').classList.add('on');
     });
