@@ -176,7 +176,7 @@
   .count.on{display:grid}
   .camerr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:40px;background:#000}
   .camerr.on{display:flex}
-  .camerr .i{font-size:44px;color:var(--mut)}
+  .camerr > .i{font-size:44px;color:var(--mut)}
   .camerr h2{font-size:22px;font-weight:600}
   .camerr p{color:var(--mut);font-size:16px;max-width:560px;line-height:1.45}
   .camerr .btns{display:flex;gap:12px;margin-top:10px}
@@ -842,7 +842,7 @@
       box.innerHTML = list.map(function(p, i){
         var shots = p.shots.filter(function(s){ return s.clip; }).length, th = (p.shots.filter(function(s){ return s.thumb; })[0] || {}).thumb;
         var dt = new Date(p.updated), when = dt.toLocaleDateString('en-GB', { day:'numeric', month:'short' }) + ' at ' + dt.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
-        return '<div class="proj"><button class="th" data-o="' + i + '" type="button">' + (th ? '<img alt="" src="' + th + '">' : '<canvas width="320" height="180" data-t="' + i + '"></canvas>') + '</button>' +
+        return '<div class="proj"><button class="th" data-o="' + i + '" type="button" aria-label="Open ' + esc(p.title.name || 'Untitled') + '">' + (th ? '<img alt="" src="' + th + '">' : '<canvas width="320" height="180" data-t="' + i + '"></canvas>') + '</button>' +
           '<div><b>' + esc(p.title.name || 'Untitled') + '</b><span>' + esc(teamFilm(p)) + '</span><span>' + shots + ' of 5 shots filmed, edited ' + when + '</span></div>' +
           '<button class="del" data-d="' + i + '" type="button" aria-label="Delete">' + ic('Trash') + '</button></div>';
       }).join('');
