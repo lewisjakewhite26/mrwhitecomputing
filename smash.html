@@ -12,11 +12,11 @@
     --font:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;--mono:ui-monospace,Menlo,"SF Mono",Consolas,monospace}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--font);overflow:hidden;overscroll-behavior:none;
-    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;position:fixed;inset:0}
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;position:fixed;inset:0}
   [hidden]{display:none!important}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
   .i{width:1em;height:1em;fill:currentColor;flex:none}
-  canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+  canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 
   /* in-game controls */
   .hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 18px) 0 calc(env(safe-area-inset-left) + 18px);display:flex;align-items:flex-start;gap:16px;pointer-events:none}
@@ -85,6 +85,48 @@
   #rot{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;text-align:center;padding:40px;z-index:9;font-size:24px;font-weight:700;line-height:1.4}
   @media (orientation:portrait){ #rot{display:flex} }
   @media (max-height:640px){ h1{font-size:42px} .row{min-height:80px} .card h2{font-size:30px;margin-bottom:18px} .ans button{min-height:84px} .card canvas{display:none} }
+
+  /* small screens: phones, or an iPad in split view */
+  @media (max-height:560px), (max-width:760px){
+    .scr{overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:flex-start;justify-content:flex-start;padding:58px 18px 22px}
+    .scr > div{margin:auto}
+    #menu{padding-top:calc(env(safe-area-inset-top) + 60px)}
+    .mwrap{grid-template-columns:1fr;gap:20px}
+    .hero canvas{width:72px;height:72px;margin-bottom:10px}
+    h1{font-size:32px}
+    .lead{font-size:16px;margin-top:10px;max-width:none}
+    .how{margin-top:14px;font-size:15px;gap:8px 12px}
+    .how .k{width:30px;height:30px}
+    .how svg.sw{width:26px;height:26px}
+    .row{min-height:64px;grid-template-columns:36px 1fr auto;gap:12px}
+    .row .n{font-size:22px}
+    .row b{font-size:19px}
+    .row span{font-size:14px}
+    .row .go{width:40px;height:40px;font-size:18px}
+    .card canvas{display:none}
+    .card h2{font-size:21px;margin:8px 0 14px}
+    .ans{gap:10px}
+    .ans button{min-height:56px;font-size:17px;padding:8px 14px;gap:12px;border-radius:14px}
+    .ans button span{width:32px;height:32px;font-size:16px}
+    .foot{flex-direction:column;align-items:stretch;gap:12px;margin-top:14px;min-height:0}
+    .foot p{font-size:15px}
+    .btn{min-height:52px;font-size:18px;padding:0 20px;justify-content:center}
+    .end h2{font-size:30px}
+    .end canvas{width:72px;height:72px;margin-bottom:12px}
+    .nums{gap:36px;margin:18px 0 22px}
+    .nums b{font-size:38px}
+    .hud{padding-top:calc(env(safe-area-inset-top) + 10px)}
+    .hud button{width:44px;height:44px;font-size:21px;border-radius:12px}
+    .pct{font-size:15px;margin-top:6px}
+    .bar{height:10px}
+    .grid{gap:10px;grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}
+    .lvb{font-size:24px;border-radius:14px}
+    .lvb .stars{font-size:13px}
+    .playbig{margin-top:18px;min-height:58px;font-size:21px}
+    .side b{font-size:30px}
+    .backl{top:10px;left:12px}
+  }
+  @media (max-width:520px){ .ans{grid-template-columns:1fr} }
 </style><style>
   .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
   .lvb{aspect-ratio:1;border:2px solid var(--edge);border-radius:18px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:800 34px/1 var(--mono);color:var(--tx)}
@@ -99,6 +141,7 @@
   .lvname{font:700 18px/56px var(--mono);color:var(--mut);pointer-events:none}
   .stars3{display:flex;justify-content:center;gap:12px;font-size:58px;color:#3a3f4b;margin:22px 0 4px}
   .stars3 .on{color:var(--yel)}
+  @media (max-height:560px), (max-width:760px){ .grid{gap:10px;grid-template-columns:repeat(auto-fit,minmax(78px,1fr))} .lvb{font-size:24px;border-radius:14px} .lvb .stars{font-size:13px} .stars3{font-size:40px;margin:14px 0 2px} }
 </style>
 <script src="lib/planck.min.js"></script>
 </head>
@@ -161,7 +204,7 @@
   </div>
 </div>
 
-<div id="rot">Turn your iPad on its side to play.</div>
+<div id="rot">Turn your screen on its side to play.</div>
 
 <script>
 /*CORE*/
@@ -458,7 +501,7 @@ function letGo(e){
 }
 cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo);
 document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
-document.addEventListener('touchmove', function(e){ e.preventDefault(); }, { passive:false });
+document.addEventListener('touchmove', function(e){ if(!(e.target.closest && e.target.closest('.scr'))) e.preventDefault(); }, { passive:false });
 document.addEventListener('visibilitychange', function(){ if(document.hidden && G && (G.state === 'aim' || G.state === 'fly')) pause(); });
 
 function pause(){ if(!G) return; G.was = G.state; G.state = 'pause'; show('pause'); }
