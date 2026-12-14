@@ -63,6 +63,9 @@
   .ans button.wrong{border-color:var(--red);background:#3a1614}
   .ans button.wrong span{background:var(--red);color:#0b0c0f}
   .ans.locked button{pointer-events:none}
+  .ans.hold button{pointer-events:none;opacity:.4}
+  .ans button{transition:opacity .3s}
+  .btn:disabled{opacity:.5}
   .foot{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:22px;min-height:64px}
   .foot p{color:var(--mut);font-size:19px;line-height:1.4;max-width:560px}
   .foot p strong{color:var(--tx)}
@@ -99,7 +102,7 @@
     <div class="hero">
       <canvas id="heroCv" width="300" height="300"></canvas>
       <h1>Mr White-bot Dash</h1>
-      <p class="lead">Get Mr White-bot to the end of each take. Every time he crashes, answer a question about making videos to get him running again.</p>
+      <p class="lead">Get Mr White-bot to the end of each take. Every crash asks a question about making videos. Get it right and you carry on from where you crashed. Get it wrong and you wait, then go back to the start.</p>
       <div class="how">
         <div class="k"><svg class="i" viewBox="0 0 256 256" style="font-size:32px;color:var(--yel)"><path data-ic="hand"/></svg></div><div>Tap to jump. Hold to keep jumping.</div>
         <div class="k"><svg class="sw" viewBox="0 0 40 40"><path d="M6 34a14 14 0 0 1 28 0z" fill="#ffd23f"/></svg></div><div>Yellow pads throw you high.</div>
@@ -170,9 +173,9 @@ var CORE = (function(){
     ['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb']
   ];
   var LEVELS = [
-    { name:'Take 1', speed:8.2, len:610, gap:[5,8], seed:11, sky:'#2b1d4d', cps:2 },
-    { name:'Take 2', speed:9.0, len:680, gap:[4,7], seed:23, sky:'#14284d', cps:2 },
-    { name:'Take 3', speed:10.2, len:780, gap:[4,6], seed:37, sky:'#43162b', cps:2 },
+    { name:'Take 1', speed:8.2, len:610, gap:[5,8], seed:11, sky:'#2b1d4d', cps:0 },
+    { name:'Take 2', speed:9.0, len:680, gap:[4,7], seed:23, sky:'#14284d', cps:0 },
+    { name:'Take 3', speed:10.2, len:780, gap:[4,6], seed:37, sky:'#43162b', cps:0 },
     { name:'Final cut', speed:10.8, len:820, gap:[4,6], seed:53, sky:'#0f3534', cps:0 }
   ];
 
@@ -206,8 +209,10 @@ var CORE = (function(){
       cps.push(best.x + 1);
     }
     objs.forEach(function(o, i){ o.id = i + 1; });
-    return world(objs, len, L.speed, cps);
+    var wd = world(objs, len, L.speed, cps); wd.gaps = gaps; return wd;
   }
+  // the start of the empty run of ground just before x: a safe place to carry on from
+  function resumeAt(w, x){ var best = 0; (w.gaps || []).forEach(function(g){ if(g.w >= 3 && g.x <= x - 0.5) best = g.x; }); return best; }
 
   function world(objs, len, speed, cps){
     var grid = {};
@@ -284,7 +289,7 @@ var CORE = (function(){
     return { ok:false, at:best };
   }
 
-  return { DT:DT, BUF:BUF, T:T, POOLS:POOLS, LEVELS:LEVELS, build:build, world:world, stamp:stamp, spawn:spawn, step:step, solve:solve };
+  return { DT:DT, BUF:BUF, T:T, POOLS:POOLS, LEVELS:LEVELS, build:build, resumeAt:resumeAt, world:world, stamp:stamp, spawn:spawn, step:step, solve:solve };
 })();
 /*ENDCORE*/
 
@@ -466,9 +471,8 @@ function startLevel(li, keepAtt){
   GAME = { li:li, w:w, s:CORE.spawn(0), held:false, cpi:-1, att:1, qRight:0, qAll:0, state:'play', camY:0, trail:[], shards:[], acc:0, last:performance.now(), tt:0, flash:0, cpFlash:0 };
   showScreen(null); $('hud').hidden = false;
 }
-function respawn(fromCp){
-  var g = GAME, x = (fromCp && g.cpi >= 0) ? g.w.cps[g.cpi] : 0;
-  if(!fromCp) g.cpi = -1;
+function respawn(x){
+  var g = GAME;
   g.s = CORE.spawn(x); g.spawnX = x; g.held = false; g.trail = []; g.shards = []; g.att++; g.state = 'play'; g.last = performance.now(); g.acc = 0;
   showScreen(null); $('hud').hidden = false;
 }
@@ -531,15 +535,16 @@ function crash(){
 
 /* ---------- questions ---------- */
 function ask(){
-  var g = GAME; g.state = 'q'; g.qAll++;
+  var g = GAME; g.state = 'q'; g.qAll++; g.crashX = g.s.x;
   var q = nextQ(), opts = shuffle([q[1]].concat(q[2]));
   var pc = Math.min(100, Math.floor(g.s.x / g.w.len * 100));
   paintFace($('qFace'), 'shock');
   $('qTag').textContent = 'CRASHED AT ' + pc + '%';
   $('qText').textContent = q[0];
-  $('qMsg').innerHTML = g.cpi >= 0 ? 'Get it right to go back to checkpoint ' + (g.cpi + 1) + '.' : 'Get it right to try again.';
+  $('qMsg').innerHTML = '<strong>Right:</strong> carry on from here. <strong>Wrong:</strong> wait, then back to the start.';
   $('qGo').hidden = true;
-  var box = $('qAns'); box.className = 'ans'; box.innerHTML = '';
+  var box = $('qAns'); box.className = 'ans hold'; box.innerHTML = '';
+  clearTimeout(g.holdT); g.holdT = setTimeout(function(){ box.classList.remove('hold'); }, 1500); // read the question first
   opts.forEach(function(o, i){
     var b = document.createElement('button'); b.innerHTML = '<span>' + 'ABCD'[i] + '</span>'; b.appendChild(document.createTextNode(o));
     b.addEventListener('click', function(){ answer(b, o === q[1], q); });
@@ -554,13 +559,16 @@ function answer(b, ok, q){
   if(ok){
     g.qRight++; paintFace($('qFace'), 'smile');
     $('qMsg').innerHTML = '<strong>Right.</strong> ' + q[3];
-    go.innerHTML = ic('play') + (g.cpi >= 0 ? 'Back to checkpoint ' + (g.cpi + 1) : 'Try again');
-    go.onclick = function(){ respawn(true); };
+    var rx = CORE.resumeAt(g.w, g.crashX);
+    go.innerHTML = ic('play') + 'Carry on';
+    go.disabled = false; go.onclick = function(){ respawn(rx); };
   } else {
     b.classList.add('wrong'); paintFace($('qFace'), 'stare');
     $('qMsg').innerHTML = '<strong>Not this time.</strong> ' + q[3];
-    go.innerHTML = ic('redo') + 'Back to the start';
-    go.onclick = function(){ respawn(false); };
+    var n = 10; go.disabled = true; go.onclick = function(){ respawn(0); };
+    go.innerHTML = ic('redo') + 'Back to the start in ' + n;
+    clearInterval(g.waitT);
+    g.waitT = setInterval(function(){ n--; if(n > 0){ go.innerHTML = ic('redo') + 'Back to the start in ' + n; } else { clearInterval(g.waitT); go.disabled = false; go.innerHTML = ic('redo') + 'Back to the start'; } }, 1000);
   }
   go.hidden = false;
 }
@@ -686,7 +694,7 @@ function draw(g, now){
 }
 
 /* ---------- menu ---------- */
-var DESC = ['Spikes and blocks. Start here.', 'Faster, with more jump pads.', 'Faster again. Tap the yellow rings.', 'The fastest of all, with no checkpoints.'];
+var DESC = ['Spikes and blocks. Start here.', 'Faster, with more jump pads.', 'Faster again. Tap the yellow rings.', 'The fastest of all.'];
 function renderMenu(){
   var h = '';
   CORE.LEVELS.forEach(function(L, i){
