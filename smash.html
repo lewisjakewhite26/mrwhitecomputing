@@ -814,13 +814,14 @@ function ask(free){
   var box = $('qAns'); box.className = 'ans hold'; box.innerHTML = '';
   clearTimeout(G.holdT); G.holdT = setTimeout(function(){ box.classList.remove('hold'); }, 1500);
   opts.forEach(function(o, i){
-    var b = document.createElement('button'); b.innerHTML = '<span>' + 'ABCD'[i] + '</span>'; b.appendChild(document.createTextNode(o));
+    var b = document.createElement('button'); b.innerHTML = '<span>' + 'ABCD'[i] + '</span>' + (QICON[o] ? '<svg class="i qi" viewBox="0 0 256 256"><path d="' + QICON[o] + '"/></svg>' : ''); b.appendChild(document.createTextNode(o));
     b.addEventListener('click', function(){ answer(b, o === q[1], q); });
     box.appendChild(b);
   });
   show('q');
 }
 // waits after a wrong answer: 3 seconds, then 5, 7 and 10 if they keep getting them wrong; a right answer resets it
+var QICON = {};
 var WAITS = [3, 5, 7, 10], WRONGS = 0;
 function waitFor(){ var n = WAITS[Math.min(WRONGS, WAITS.length - 1)]; WRONGS++; return n; }
 function answer(b, ok, q){

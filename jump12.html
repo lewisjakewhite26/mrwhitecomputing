@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7ec8f0">
+<title>Mr White-bot Jump</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="lib/fonts/luckiest-guy.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{font-family:"Luckiest Guy";src:url(lib/fonts/luckiest-guy.woff2) format("woff2");font-display:block}
+  :root{--navy:#1d2a4d;--navy2:#2c3c69;--ink:#16203b;--yel:#ffd23f;--yel2:#e8a812;--grn:#3cc46c;--red:#ef4d3c;--mut:#5d6b8a;
+    --font:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;--disp:"Luckiest Guy",Inter,sans-serif;
+    --out:0 3px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink),0 6px 10px rgba(0,0,0,.25)}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#7ec8f0;color:var(--ink);font-family:var(--font);overflow:hidden;overscroll-behavior:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;position:fixed;inset:0}
+  [hidden]{display:none!important}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+  .i{width:1em;height:1em;fill:currentColor;flex:none}
+  canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .disp{font-family:var(--disp);font-weight:400;letter-spacing:.02em;color:#fff;text-shadow:var(--out)}
+
+  /* chunky buttons: a face and a darker base, pressed down on tap */
+  .b3{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 26px;border-radius:16px;
+    font-family:var(--disp);font-size:24px;letter-spacing:.03em;line-height:1;padding-top:4px;
+    background:linear-gradient(#ffe066,#ffc72c);color:var(--ink);box-shadow:0 6px 0 var(--yel2),0 10px 16px rgba(0,0,0,.25);position:relative;top:0;transition:top .06s,box-shadow .06s}
+  .b3:active{top:4px;box-shadow:0 2px 0 var(--yel2),0 4px 8px rgba(0,0,0,.25)}
+  .b3 .i{font-size:24px;margin-top:-4px}
+  .b3.w{background:linear-gradient(#ffffff,#e3eaf4);box-shadow:0 6px 0 #a8b6cc,0 10px 16px rgba(0,0,0,.25)}
+  .b3.w:active{box-shadow:0 2px 0 #a8b6cc}
+  .b3.g{background:linear-gradient(#5ee08a,#33b860);box-shadow:0 6px 0 #1f8a45,0 10px 16px rgba(0,0,0,.25)}
+  .b3[disabled]{background:linear-gradient(#e2e7ef,#c9d1de);color:#7f8aa3;box-shadow:0 6px 0 #a3adbf;pointer-events:none}
+  .sq{width:58px;min-height:58px;height:58px;padding:0;font-size:28px}
+  .sq .i{font-size:28px;margin:0}
+
+  /* in-game controls */
+  .hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 20px) 0 calc(env(safe-area-inset-left) + 20px);display:flex;align-items:flex-start;gap:16px;pointer-events:none}
+  .hud button{pointer-events:auto}
+  .lv{display:flex;flex-direction:column;gap:4px;padding-top:4px}
+  .lv .n{font-size:30px;line-height:1}
+  .lv .t{font:800 16px/1.2 var(--font);color:#fff;text-shadow:0 2px 0 rgba(22,32,59,.55)}
+  .hudr{margin-left:auto;display:flex;align-items:flex-start;gap:18px}
+  .score{text-align:right}
+  .score .n{font-size:38px;line-height:1}
+  .coins{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:6px;font-size:24px;line-height:1}
+  .coin{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0 0 12%,#ffd23f 13% 55%,#e8a812 56%);box-shadow:inset 0 0 0 2px #b97f08,0 2px 0 var(--ink);flex:none;display:inline-block}
+  .buy{flex-direction:column;gap:5px;min-height:66px;padding:6px 18px 0;font-size:20px}
+  .buy small{font:800 13px/1 var(--font);letter-spacing:0;display:flex;align-items:center;gap:5px}
+  .buy small .coin{width:15px;height:15px;box-shadow:inset 0 0 0 1.5px #b97f08}
+  #tip{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 98px);font:800 20px/1.2 var(--font);color:#fff;
+    text-shadow:0 2px 0 var(--ink),1.5px 0 0 var(--ink),-1.5px 0 0 var(--ink),0 -1.5px 0 var(--ink),1.5px 1.5px 0 var(--ink),-1.5px 1.5px 0 var(--ink),1.5px -1.5px 0 var(--ink),-1.5px -1.5px 0 var(--ink);pointer-events:none;white-space:nowrap}
+  #tip b{color:var(--k,#ffd23f);font-family:var(--disp);font-weight:400;font-size:24px;letter-spacing:.03em;margin-right:6px;text-shadow:0 2px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink)}
+
+  /* screens over the game */
+  .scr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px calc(env(safe-area-inset-right) + 40px) 24px calc(env(safe-area-inset-left) + 40px)}
+  .dim{background:rgba(16,26,52,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .panel{background:#fff;border-radius:26px;box-shadow:0 10px 0 #b9c5d8,0 24px 50px rgba(10,20,45,.35);padding:30px 34px 32px;width:100%;position:relative}
+
+  /* menu */
+  #menu{background:linear-gradient(90deg,rgba(16,26,52,.55),rgba(16,26,52,.15) 55%,rgba(16,26,52,.35));align-items:center}
+  .backl{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:calc(env(safe-area-inset-left) + 22px);display:flex;align-items:center;gap:10px;color:#fff;font:800 17px var(--font);text-decoration:none;padding:10px 4px;min-height:44px;text-shadow:0 2px 0 rgba(22,32,59,.6)}
+  .mwrap{width:100%;max-width:1080px;display:grid;grid-template-columns:1fr 470px;gap:48px;align-items:center}
+  .logo{display:flex;align-items:center;gap:18px}
+  .logo canvas{width:120px;height:120px;transform:rotate(-8deg);filter:drop-shadow(0 8px 0 rgba(22,32,59,.35))}
+  .logo .a{font-size:28px;line-height:1}
+  .logo .b{font-size:96px;line-height:.9;color:var(--yel);margin-top:6px;text-shadow:0 5px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 12px 18px rgba(0,0,0,.3)}
+  .lead{color:#fff;font-size:20px;font-weight:700;line-height:1.4;margin-top:22px;max-width:470px;text-shadow:0 2px 0 rgba(22,32,59,.6),0 0 14px rgba(22,32,59,.4)}
+  .key{display:grid;grid-template-columns:repeat(5,auto);gap:14px;margin-top:22px;justify-content:start}
+  .key div{display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;text-align:center}
+  .key img{width:46px;height:46px;filter:drop-shadow(0 3px 0 rgba(22,32,59,.45))}
+  .key b{font-family:var(--disp);font-weight:400;font-size:17px;color:#fff;text-shadow:0 2px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink)}
+  .key span{font:700 13px/1.25 var(--font);color:#fff;text-shadow:0 1px 0 rgba(22,32,59,.8)}
+  .mpanel{padding:26px 26px 28px}
+  .mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .mhead h2{font-family:var(--disp);font-weight:400;font-size:30px;color:var(--navy);line-height:1;padding-top:4px}
+  .mcoins{display:flex;align-items:center;gap:8px;font-family:var(--disp);font-size:26px;color:var(--navy);padding-top:4px}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .lvb{aspect-ratio:1;border-radius:18px;background:linear-gradient(#ffe066,#ffc72c);box-shadow:0 6px 0 var(--yel2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;top:0}
+  .lvb:active{top:4px;box-shadow:0 2px 0 var(--yel2)}
+  .lvb .n{font-family:var(--disp);font-size:38px;line-height:1;color:var(--ink);padding-top:6px}
+  .lvb .stars{display:flex;gap:2px;font-size:16px;color:rgba(22,32,59,.22)}
+  .lvb .stars .on{color:#fff;filter:drop-shadow(0 1.5px 0 var(--ink))}
+  .lvb[disabled]{background:#e6ebf3;box-shadow:0 6px 0 #c3ccda;color:#9aa6bd}
+  .lvb[disabled] .n{color:#9aa6bd;font-size:26px}
+  .lvb.gap{visibility:hidden}
+  .pager{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+  .pager span{font-family:var(--disp);font-size:22px;color:var(--navy);padding-top:4px}
+  .pager .b3{width:50px;height:50px;min-height:50px}
+  .pager .b3[disabled]{opacity:.4}
+
+  /* questions, power-ups, pause, end of level */
+  .card{max-width:880px}
+  .qtop{display:flex;align-items:center;gap:18px}
+  .qtop canvas{width:76px;height:76px;flex:none}
+  .tag{font-family:var(--disp);font-size:20px;color:var(--yel2);letter-spacing:.04em;line-height:1;padding-top:3px;display:flex;align-items:center;gap:8px}
+  .card h2{font-size:32px;line-height:1.2;margin-top:6px;font-weight:800;color:var(--ink)}
+  .ans{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .ans button{min-height:94px;background:#eef2f8;border-radius:18px;box-shadow:0 5px 0 #c6d0e0;display:flex;align-items:center;gap:16px;padding:14px 22px;font-size:23px;font-weight:800;text-align:left;line-height:1.2;color:var(--ink);position:relative;top:0;transition:opacity .3s}
+  .ans button:active{top:3px;box-shadow:0 2px 0 #c6d0e0}
+  .ans button span{width:44px;height:44px;border-radius:12px;background:var(--navy);display:grid;place-items:center;font-family:var(--disp);font-size:22px;color:#fff;flex:none;padding-top:3px}
+  .ans button.right{background:#d8f6e2;box-shadow:0 5px 0 #4fc77a}
+  .ans button.right span{background:var(--grn)}
+  .ans button.wrong{background:#fde0dc;box-shadow:0 5px 0 #f08a7e}
+  .ans button.wrong span{background:var(--red)}
+  .ans.locked button{pointer-events:none}
+  .ans.hold button{pointer-events:none;opacity:.45}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:24px;min-height:66px}
+  .foot p{color:var(--mut);font-size:19px;line-height:1.4;max-width:560px;font-weight:600}
+  .foot p strong{color:var(--ink)}
+  .pows{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:22px}
+  .pows button{background:#eef2f8;border-radius:18px;box-shadow:0 5px 0 #c6d0e0;padding:18px 12px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;position:relative;top:0}
+  .pows button:active{top:3px;box-shadow:0 2px 0 #c6d0e0}
+  .pows button img,.pows button .pi{width:58px;height:58px}
+  .pows button .pi{display:grid;place-items:center;font-size:46px;color:var(--k)}
+  .pows button b{font-family:var(--disp);font-weight:400;font-size:21px;color:var(--ink);line-height:1;padding-top:3px}
+  .pows button span{color:var(--mut);font-size:15px;font-weight:700;line-height:1.3}
+  .pows button[disabled]{opacity:.35}
+  .end{max-width:620px;text-align:center}
+  .end .face{width:110px;height:110px;display:block;margin:-90px auto 14px;filter:drop-shadow(0 6px 0 rgba(22,32,59,.25))}
+  .end h2{font-family:var(--disp);font-weight:400;font-size:46px;line-height:1;color:var(--navy);padding-top:6px}
+  .stars3{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:16px 0 4px;color:#dfe5ee}
+  .stars3 span{font-size:64px;line-height:0;display:block}
+  .stars3 span:nth-child(2){font-size:84px;transform:translateY(-10px)}
+  .stars3 .on{color:var(--yel);filter:drop-shadow(0 3px 0 var(--yel2));animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+  .stars3 .on:nth-child(2){animation-delay:.18s} .stars3 .on:nth-child(3){animation-delay:.36s}
+  @keyframes pop{from{transform:scale(0)}}
+  .stars3 .on:nth-child(2){animation-name:pop2} @keyframes pop2{from{transform:translateY(-10px) scale(0)}to{transform:translateY(-10px)}}
+  .end .sub{color:var(--mut);font-size:20px;font-weight:700;margin-top:12px}
+  .end .big{font-family:var(--disp);font-size:44px;color:var(--ink);line-height:1;margin-top:14px;padding-top:4px}
+  .end .big small{display:block;font-size:16px;color:var(--mut);letter-spacing:.06em;margin-top:4px}
+  .gain{display:flex;justify-content:center;align-items:center;gap:8px;font-family:var(--disp);font-size:24px;color:var(--yel2);margin-top:10px;padding-top:3px}
+  .btns{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:28px}
+
+  #rot{position:fixed;inset:0;background:#7ec8f0;display:none;align-items:center;justify-content:center;text-align:center;padding:40px;z-index:9;font-size:30px;line-height:1.3}
+  @media (orientation:portrait){ #rot{display:flex} }
+
+  /* small screens: phones, or an iPad in split view */
+  @media (max-height:640px){ .logo .b{font-size:76px} .card h2{font-size:27px} .ans button{min-height:76px;font-size:20px} .qtop canvas{width:56px;height:56px} .lead{font-size:18px} }
+  @media (max-height:560px), (max-width:760px){
+    .scr{overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:flex-start;padding:56px 16px 22px}
+    .scr > div{margin:auto}
+    .mwrap{grid-template-columns:1fr 1fr;gap:20px}
+    .logo canvas{width:58px;height:58px}
+    .logo .a{font-size:16px} .logo .b{font-size:48px}
+    .lead{font-size:14px;margin-top:10px}
+    .key{grid-template-columns:repeat(5,auto);gap:4px;margin-top:10px}
+    .key div{width:62px} .key img{width:30px;height:30px} .key b{font-size:13px} .key span{font-size:10.5px}
+    .panel{padding:16px 16px 18px;border-radius:18px;box-shadow:0 6px 0 #b9c5d8,0 14px 30px rgba(10,20,45,.35)}
+    .mhead{margin-bottom:10px} .mhead h2{font-size:21px} .mcoins{font-size:19px}
+    .pager{margin-top:10px} .pager span{font-size:16px} .pager .b3{width:38px;height:38px;min-height:38px} .pager .b3 .i{font-size:18px}
+    .grid{gap:8px} .lvb{aspect-ratio:auto;height:58px;border-radius:12px;box-shadow:0 4px 0 var(--yel2)} .lvb[disabled]{box-shadow:0 4px 0 #c3ccda} .lvb .n{font-size:24px} .lvb .stars{font-size:11px} .lvb[disabled] .n{font-size:17px}
+    .hud{padding-top:calc(env(safe-area-inset-top) + 10px);gap:10px}
+    .b3{min-height:46px;font-size:18px;padding:3px 16px 0;border-radius:12px;box-shadow:0 4px 0 var(--yel2)}
+    .b3.w{box-shadow:0 4px 0 #a8b6cc} .b3.g{box-shadow:0 4px 0 #1f8a45}
+    .sq{width:44px;height:44px;min-height:44px} .sq .i{font-size:22px}
+    .lv .n{font-size:22px} .lv .t{font-size:12px}
+    .score .n{font-size:26px} .coins{font-size:18px;margin-top:4px} .coin{width:19px;height:19px}
+    .buy{min-height:50px;font-size:15px;padding:4px 12px 0} .buy small{font-size:11px}
+    #tip{top:calc(env(safe-area-inset-top) + 68px);font-size:14px} #tip b{font-size:17px}
+    .card h2{font-size:20px} .qtop canvas{display:none} .tag{font-size:16px}
+    .ans{gap:10px;margin-top:14px}
+    .ans button{min-height:54px;font-size:16px;padding:8px 12px;gap:10px;border-radius:14px}
+    .ans button span{width:30px;height:30px;font-size:16px;border-radius:9px}
+    .foot{flex-direction:column;align-items:stretch;gap:12px;margin-top:14px;min-height:0}
+    .foot p{font-size:14px}
+    .pows{gap:8px;margin-top:12px} .pows button{padding:10px 6px 10px;gap:4px} .pows button img,.pows button .pi{width:34px;height:34px} .pows button .pi{font-size:28px} .pows button b{font-size:15px} .pows button span{font-size:11.5px}
+    .end .face{width:64px;height:64px;margin:-50px auto 4px}
+    .end h2{font-size:30px} .stars3 span{font-size:40px} .stars3 span:nth-child(2){font-size:52px}
+    .end .sub{font-size:15px;margin-top:6px} .end .big{font-size:30px;margin-top:6px} .gain{font-size:18px}
+    .btns{margin-top:16px;gap:10px}
+    .backl{top:8px;left:12px;font-size:14px}
+  }
+  @media (max-width:560px){ .ans{grid-template-columns:1fr} .mwrap{grid-template-columns:1fr} }
+</style><style>
+  .hgt{text-align:right}
+  .hgt .n{font-size:38px;line-height:1}
+  .hgt .g{font:800 15px/1 var(--font);color:#fff;text-shadow:0 2px 0 rgba(22,32,59,.6);margin-top:6px}
+  .bar{width:180px;height:12px;border-radius:4px;background:rgba(22,32,59,.35);box-shadow:inset 0 0 0 2px rgba(22,32,59,.5);margin-top:8px;margin-left:auto;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(#ffe066,#ffc72c)}
+  .pwr{display:flex;align-items:center;gap:8px;margin-top:8px;justify-content:flex-end;font-family:var(--disp);font-size:18px;color:#fff;text-shadow:0 2px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink)}
+  .pwr .i{font-size:22px;color:var(--yel);filter:drop-shadow(0 2px 0 var(--ink))}
+  .key img{width:62px;height:46px}
+  .steer{display:flex;align-items:center;gap:12px;margin-top:20px;color:#fff;font-weight:700;font-size:17px;text-shadow:0 2px 0 rgba(22,32,59,.6)}
+  .steer .i{font-size:30px;color:var(--yel);filter:drop-shadow(0 2px 0 var(--ink));flex:none}
+  .lvb .g{font:800 12px/1 var(--font);color:rgba(22,32,59,.6)}
+  .pows{grid-template-columns:1fr 1fr 1fr}
+  .ctrl{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:20px;margin-bottom:18px;border-bottom:2px solid #e6ebf3}
+  .ctrl h3{font-family:var(--disp);font-weight:400;font-size:22px;color:var(--navy);line-height:1;padding-top:4px}
+  .ctrlb{display:flex;gap:12px}
+  .ctrlb .b3{min-height:52px;font-size:19px;padding:3px 18px 0}
+  .ctrlb .b3.on{background:linear-gradient(#ffe066,#ffc72c);box-shadow:0 6px 0 var(--yel2),0 10px 16px rgba(0,0,0,.25)}
+  .arw{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);width:120px;height:120px;border-radius:26px;display:grid;place-items:center;font-size:58px;color:var(--ink);
+    background:linear-gradient(#ffffff,#e3eaf4);box-shadow:0 7px 0 #a8b6cc,0 12px 18px rgba(0,0,0,.25);touch-action:none;-webkit-user-select:none;user-select:none}
+  .arw.down{transform:translateY(5px);box-shadow:0 2px 0 #a8b6cc;background:linear-gradient(#ffe066,#ffc72c)}
+  #aL{left:calc(env(safe-area-inset-left) + 22px)} #aR{right:calc(env(safe-area-inset-right) + 22px)}
+  @media (max-height:560px), (max-width:760px){
+    .hgt .n{font-size:26px} .hgt .g{font-size:11px;margin-top:3px} .bar{width:110px;height:8px;margin-top:5px} .pwr{font-size:13px;margin-top:4px} .pwr .i{font-size:16px}
+    .key img{width:40px;height:30px} .key span{display:none} .steer{font-size:13px;margin-top:10px} .steer .i{font-size:22px}
+    .lvb .g{display:none}
+    .ctrl{padding-bottom:10px;margin-bottom:10px} .ctrl h3{font-size:15px} .ctrlb{gap:8px} .ctrlb .b3{min-height:38px;font-size:14px;padding:3px 10px 0}
+    .arw{width:76px;height:76px;font-size:36px;border-radius:18px;bottom:calc(env(safe-area-inset-bottom) + 12px)}
+  }
+</style>
+<style>
+  .sayq{position:absolute;top:22px;right:22px;width:60px;height:60px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:linear-gradient(#ffe066,#ffc72c);color:#16203b;box-shadow:0 5px 0 #e8a812;z-index:2}
+  .sayq:active{transform:translateY(3px);box-shadow:0 2px 0 #e8a812}
+  .sayq .i{width:1em;height:1em;fill:currentColor}
+  #q .card{position:relative}
+  #qText{padding-right:72px}
+  .ans{grid-template-columns:repeat(3,1fr)}
+  .ans button .qi{width:34px;height:34px;flex:none;fill:currentColor}
+  @media (max-height:560px), (max-width:760px){ .sayq{width:44px;height:44px;font-size:22px;top:12px;right:12px;border-radius:12px} #qText{padding-right:52px} .ans button .qi{width:24px;height:24px} }
+  @media (max-width:560px){ .ans{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div class="hud" id="hud" hidden>
+  <button class="b3 w sq" id="bPause" aria-label="Pause"><svg class="i" viewBox="0 0 256 256"><path data-ic="pause"/></svg></button>
+  <div class="lv"><span class="n disp" id="lvNum"></span><span class="t" id="lvGoal"></span></div>
+  <div class="hudr">
+    <div class="hgt"><div class="n disp" id="hNow">0 M</div><div class="bar"><i id="hBar"></i></div><div class="pwr" id="hPow" hidden></div></div>
+  </div>
+</div>
+
+<button class="arw" id="aL" hidden aria-label="Left"><svg class="i" viewBox="0 0 256 256"><path data-ic="back"/></svg></button>
+<button class="arw" id="aR" hidden aria-label="Right"><svg class="i" viewBox="0 0 256 256"><path data-ic="next"/></svg></button>
+
+<div class="scr" id="menu">
+  <a class="backl" href="painting.html"><svg class="i" viewBox="0 0 256 256"><path data-ic="back"/></svg>Digital painting</a>
+  <div class="mwrap">
+    <div>
+      <div class="logo"><canvas id="heroCv" width="240" height="240"></canvas><div><div class="a disp">MR WHITE-BOT</div><div class="b disp">JUMP</div></div></div>
+      <p class="lead">Bounce Mr White‑bot up to the flag at the top of each level.</p>
+      <p class="lead" style="margin-top:10px">Every level starts with a question about the paint tools. Answer it right and you choose a power-up. If you fall, you get another question. Answer it right to carry on from where you fell. Answer it wrong and the level starts again.</p>
+      <div class="key" id="key"></div>
+    </div>
+    <div class="panel mpanel">
+      <div class="ctrl"><h3>STEER WITH</h3><div class="ctrlb"><button class="b3 w" id="cTilt" type="button"><svg class="i" viewBox="0 0 256 256"><path data-ic="tilt"/></svg>TILT</button><button class="b3 w" id="cBtns" type="button"><svg class="i" viewBox="0 0 256 256"><path data-ic="arrows"/></svg>BUTTONS</button></div></div>
+      <div class="mhead"><h2>LEVELS</h2></div>
+      <div class="grid" id="levels"></div>
+      <div class="pager"><button class="b3 w sq" id="pgPrev" aria-label="Previous levels"><svg class="i" viewBox="0 0 256 256"><path data-ic="back"/></svg></button><span id="pgTxt"></span><button class="b3 w sq" id="pgNext" aria-label="More levels"><svg class="i" viewBox="0 0 256 256"><path data-ic="next"/></svg></button></div>
+    </div>
+  </div>
+</div>
+
+<div class="scr dim" id="q" hidden>
+  <div class="panel card">
+    <div class="qtop"><canvas id="qFace" width="192" height="192"></canvas><div><div class="tag" id="qTag"></div><button class="sayq" id="qSay" type="button" aria-label="Read it to me"><svg class="i" viewBox="0 0 256 256"><path d="M157.27,21.22a12,12,0,0,0-12.64,1.31L75.88,76H32A20,20,0,0,0,12,96v64a20,20,0,0,0,20,20H75.88l68.75,53.47A12,12,0,0,0,164,224V32A12,12,0,0,0,157.27,21.22ZM36,100H68v56H36Zm104,99.46L92,162.13V93.87l48-37.33ZM212,128a44,44,0,0,1-11,29.11,12,12,0,1,1-18-15.88,20,20,0,0,0,0-26.43,12,12,0,0,1,18-15.86A43.94,43.94,0,0,1,212,128Zm40,0a83.87,83.87,0,0,1-21.39,56,12,12,0,0,1-17.89-16,60,60,0,0,0,0-80,12,12,0,1,1,17.88-16A83.87,83.87,0,0,1,252,128Z"/></svg></button><h2 id="qText"></h2></div></div>
+    <div class="ans" id="qAns"></div>
+    <div class="foot"><p id="qMsg"></p><button class="b3" id="qGo" hidden></button></div>
+  </div>
+</div>
+
+<div class="scr dim" id="pow" hidden>
+  <div class="panel card">
+    <div class="tag">RIGHT ANSWER</div>
+    <h2>Choose a power-up</h2>
+    <div class="pows" id="pows"></div>
+  </div>
+</div>
+
+<div class="scr dim" id="pause" hidden>
+  <div class="panel end">
+    <h2>PAUSED</h2>
+    <div class="btns">
+      <button class="b3 w" id="pMenu"><svg class="i" viewBox="0 0 256 256"><path data-ic="list"/></svg>LEVELS</button>
+      <button class="b3 w" id="pRestart"><svg class="i" viewBox="0 0 256 256"><path data-ic="restart"/></svg>START AGAIN</button>
+      <button class="b3" id="pGo"><svg class="i" viewBox="0 0 256 256"><path data-ic="play"/></svg>CARRY ON</button>
+    </div>
+  </div>
+</div>
+
+<div class="scr dim" id="done" hidden>
+  <div class="panel end">
+    <canvas class="face" id="dFace" width="240" height="240"></canvas>
+    <h2 id="dTitle"></h2>
+    <div class="stars3" id="dStars"></div>
+    <p class="sub" id="dSub"></p>
+    <div class="btns">
+      <button class="b3 w" id="dMenu"><svg class="i" viewBox="0 0 256 256"><path data-ic="list"/></svg>LEVELS</button>
+      <button class="b3" id="dNext"></button>
+    </div>
+  </div>
+</div>
+
+<div id="rot" class="disp">TURN YOUR SCREEN ON ITS SIDE TO PLAY</div>
+<script>
+var IC = {"pause": "M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z", "play": "M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z", "spk": "M160,32.25V223.69a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.57-51A4,4,0,0,1,80,176.16V79.84a4,4,0,0,1,1.55-3.15l65.57-51a8,8,0,0,1,10,.16A8.27,8.27,0,0,1,160,32.25ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm126.77,20.84a8,8,0,0,0-.72,11.3,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88A8,8,0,0,0,186.74,100.84Zm40.89-26.17a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66Z", "mute": "M213.92,210.62a8,8,0,1,1-11.84,10.76L160,175.09v48.6a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.55-51A4,4,0,0,1,80,176.18V87.09L42.08,45.38A8,8,0,1,1,53.92,34.62Zm-27.21-55.46a8,8,0,0,0,11.29-.7,40,40,0,0,0,0-52.88,8,8,0,1,0-12,10.57,24,24,0,0,1,0,31.72A8,8,0,0,0,186.71,155.16Zm40.92-80.49a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66ZM153,119.87a4,4,0,0,0,7-2.7V32.25a8.27,8.27,0,0,0-2.88-6.4,8,8,0,0,0-10-.16L103.83,59.33a4,4,0,0,0-.5,5.85ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Z", "lock": "M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96Z", "back": "M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z", "check": "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z", "x": "M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z", "redo": "M228,128a100,100,0,0,1-98.66,100H128a99.39,99.39,0,0,1-68.62-27.29,12,12,0,0,1,16.48-17.45,76,76,0,1,0-1.57-109c-.13.13-.25.25-.39.37L54.89,92H72a12,12,0,0,1,0,24H24a12,12,0,0,1-12-12V56a12,12,0,0,1,24,0V76.72L57.48,57.06A100,100,0,0,1,228,128Z", "list": "M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z", "hand": "M64,64a48,48,0,0,1,96,0,8,8,0,0,1-16,0,32,32,0,0,0-64,0,8,8,0,0,1-16,0Zm143.23,56c-8.61.4-15.23,7.82-15.23,16.43v7.28a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V120.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,144,120v15.73a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V64.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,96,64V183.74a8.19,8.19,0,0,1-6.72,8.16l-.12,0a6.09,6.09,0,0,1-6-3.09l-21-36.44c-4.3-7.46-13.74-10.57-21.4-6.62A16,16,0,0,0,34.15,168L65.1,228.05A8,8,0,0,0,72,232H208a8,8,0,0,0,7.16-4.42c.36-.72,8.84-15.06,8.84-40.65V136A16,16,0,0,0,207.23,120Z", "flag": "M239.22,59.44l-45.63,95.82a3.54,3.54,0,0,1-.16.34l-34.21,71.84a8,8,0,1,1-14.44-6.88L173.62,160H40a8,8,0,0,1-5.66-13.66L76.69,104,34.34,61.66A8,8,0,0,1,40,48H232a8,8,0,0,1,7.22,11.44Z", "star": "M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z", "restart": "M228,128a100,100,0,0,1-98.66,100H128a99.39,99.39,0,0,1-68.62-27.29,12,12,0,0,1,16.48-17.45,76,76,0,1,0-1.57-109c-.13.13-.25.25-.39.37L54.89,92H72a12,12,0,0,1,0,24H24a12,12,0,0,1-12-12V56a12,12,0,0,1,24,0V76.72L57.48,57.06A100,100,0,0,1,228,128Z", "next": "M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z", "coins": "M184,89.57V84c0-25.08-37.83-44-88-44S8,58.92,8,84v40c0,20.89,26.25,37.49,64,42.46V172c0,25.08,37.83,44,88,44s88-18.92,88-44V132C248,111.3,222.58,94.68,184,89.57ZM56,146.87C36.41,141.4,24,132.39,24,124V109.93c8.16,5.78,19.09,10.44,32,13.57Zm80-23.37c12.91-3.13,23.84-7.79,32-13.57V124c0,8.39-12.41,17.4-32,22.87Zm-16,71.37C100.41,189.4,88,180.39,88,172v-4.17c2.63.1,5.29.17,8,.17,3.88,0,7.67-.13,11.39-.35A121.92,121.92,0,0,0,120,171.41Zm0-44.62A163,163,0,0,1,96,152a163,163,0,0,1-24-1.75V126.46A183.74,183.74,0,0,0,96,128a183.74,183.74,0,0,0,24-1.54Zm64,48a165.45,165.45,0,0,1-48,0V174.4a179.48,179.48,0,0,0,24,1.6,183.74,183.74,0,0,0,24-1.54ZM232,172c0,8.39-12.41,17.4-32,22.87V171.5c12.91-3.13,23.84-7.79,32-13.57Z", "quake": "M60,96v64a12,12,0,0,1-24,0V96a12,12,0,0,1,24,0ZM88,20A12,12,0,0,0,76,32V224a12,12,0,0,0,24,0V32A12,12,0,0,0,88,20Zm40,32a12,12,0,0,0-12,12V192a12,12,0,0,0,24,0V64A12,12,0,0,0,128,52Zm40,32a12,12,0,0,0-12,12v64a12,12,0,0,0,24,0V96A12,12,0,0,0,168,84Zm40-16a12,12,0,0,0-12,12v96a12,12,0,0,0,24,0V80A12,12,0,0,0,208,68Z", "aim": "M232,116h-4.72A100.21,100.21,0,0,0,140,28.72V24a12,12,0,0,0-24,0v4.72A100.21,100.21,0,0,0,28.72,116H24a12,12,0,0,0,0,24h4.72A100.21,100.21,0,0,0,116,227.28V232a12,12,0,0,0,24,0v-4.72A100.21,100.21,0,0,0,227.28,140H232a12,12,0,0,0,0-24Zm-92,87v-3a12,12,0,0,0-24,0v3a76.15,76.15,0,0,1-63-63h3a12,12,0,0,0,0-24H53a76.15,76.15,0,0,1,63-63v3a12,12,0,0,0,24,0V53a76.15,76.15,0,0,1,63,63h-3a12,12,0,0,0,0,24h3A76.15,76.15,0,0,1,140,203ZM128,84a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,84Zm0,64a20,20,0,1,1,20-20A20,20,0,0,1,128,148Z", "bolt": "M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z", "bomb": "M248,32h0a8,8,0,0,0-8,8,52.66,52.66,0,0,1-3.57,17.39C232.38,67.22,225.7,72,216,72c-11.06,0-18.85-9.76-29.49-24.65C176,32.66,164.12,16,144,16c-16.39,0-29,8.89-35.43,25a66.07,66.07,0,0,0-3.9,15H88A16,16,0,0,0,72,72v9.59A88,88,0,0,0,112,248h1.59A88,88,0,0,0,152,81.59V72a16,16,0,0,0-16-16H120.88a46.76,46.76,0,0,1,2.69-9.37C127.62,36.78,134.3,32,144,32c11.06,0,18.85,9.76,29.49,24.65C184,71.34,195.88,88,216,88c16.39,0,29-8.89,35.43-25A68.69,68.69,0,0,0,256,40,8,8,0,0,0,248,32ZM111.89,209.32A8,8,0,0,1,104,216a8.52,8.52,0,0,1-1.33-.11,57.5,57.5,0,0,1-46.57-46.57,8,8,0,1,1,15.78-2.64,41.29,41.29,0,0,0,33.43,33.43A8,8,0,0,1,111.89,209.32Z", "split": "M232.49,192.49l-32,32a12,12,0,0,1-17,0l-32-32a12,12,0,0,1,17-17L180,187V141L128,89,76,141V187l11.51-11.52a12,12,0,0,1,17,17l-32,32a12,12,0,0,1-17,0l-32-32a12,12,0,1,1,17-17L52,187V136a12,12,0,0,1,3.51-8.49L116,67V24a12,12,0,0,1,24,0V67l60.49,60.48A12,12,0,0,1,204,136v51l11.51-11.52a12,12,0,0,1,17,17Z", "weight": "M200,64V192a16,16,0,0,1-16,16H168a16,16,0,0,1-16-16V136H104v56a16,16,0,0,1-16,16H72a16,16,0,0,1-16-16V64A16,16,0,0,1,72,48H88a16,16,0,0,1,16,16v56h48V64a16,16,0,0,1,16-16h16A16,16,0,0,1,200,64ZM36,72H32A16,16,0,0,0,16,88v32H8.27A8.18,8.18,0,0,0,0,127.47,8,8,0,0,0,8,136h8v32a16,16,0,0,0,16,16h4a4,4,0,0,0,4-4V76A4,4,0,0,0,36,72Zm220,55.47a8.18,8.18,0,0,0-8.25-7.47H240V88a16,16,0,0,0-16-16h-4a4,4,0,0,0-4,4V180a4,4,0,0,0,4,4h4a16,16,0,0,0,16-16V136h8A8,8,0,0,0,256,127.47Z", "question": "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,168a12,12,0,1,1,12-12A12,12,0,0,1,128,192Zm8-48.72V144a8,8,0,0,1-16,0v-8a8,8,0,0,1,8-8c13.23,0,24-9,24-20s-10.77-20-24-20-24,9-24,20v4a8,8,0,0,1-16,0v-4c0-19.85,17.94-36,40-36s40,16.15,40,36C168,125.38,154.24,139.93,136,143.28Z", "rocket": "M101.85,191.14C97.34,201,82.29,224,40,224a8,8,0,0,1-8-8c0-42.29,23-57.34,32.86-61.85a8,8,0,0,1,6.64,14.56c-6.43,2.93-20.62,12.36-23.12,38.91,26.55-2.5,36-16.69,38.91-23.12a8,8,0,1,1,14.56,6.64Zm122-144a16,16,0,0,0-15-15c-12.58-.75-44.73.4-71.4,27.07h0L88,108.7A8,8,0,0,1,76.67,97.39l26.56-26.57A4,4,0,0,0,100.41,64H74.35A15.9,15.9,0,0,0,63,68.68L28.7,103a16,16,0,0,0,9.07,27.16l38.47,5.37,44.21,44.21,5.37,38.49a15.94,15.94,0,0,0,10.78,12.92,16.11,16.11,0,0,0,5.1.83A15.91,15.91,0,0,0,153,227.3L187.32,193A16,16,0,0,0,192,181.65V155.59a4,4,0,0,0-6.83-2.82l-26.57,26.56a8,8,0,0,1-11.71-.42,8.2,8.2,0,0,1,.6-11.1l49.27-49.27h0C223.45,91.86,224.6,59.71,223.85,47.12Z", "shield": "M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm-34.32,69.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z", "sneaker": "M70.8,184H32a8,8,0,0,1,0-16H70.8a8,8,0,1,1,0,16Zm32,16H48a8,8,0,0,0,0,16h54.8a8,8,0,1,0,0-16Zm128.36-33.37-28.63-14.31A47.74,47.74,0,0,1,176,109.39V80a8,8,0,0,0-7.93-8A48.05,48.05,0,0,1,120,24.07a8,8,0,0,0-12.83-6.44L45.11,64.68a4,4,0,0,0-.41,6l51.44,51.44a8.19,8.19,0,0,1,.6,11.09,8,8,0,0,1-11.71.43l-53-53a4,4,0,0,0-6.44,1.09,16,16,0,0,0,3.12,18.22L142.4,213.66a8,8,0,0,0,5.66,2.34H224a16,16,0,0,0,16-16V180.94A15.92,15.92,0,0,0,231.16,166.63Z", "tilt": "M192,20H64A28,28,0,0,0,36,48V208a28,28,0,0,0,28,28H192a28,28,0,0,0,28-28V48A28,28,0,0,0,192,20Zm4,188a4,4,0,0,1-4,4H64a4,4,0,0,1-4-4V48a4,4,0,0,1,4-4H192a4,4,0,0,1,4,4ZM172,72a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,72Z", "arrows": "M216.49,184.49l-32,32a12,12,0,0,1-17-17L179,188H48a12,12,0,0,1,0-24H179l-11.52-11.51a12,12,0,0,1,17-17l32,32A12,12,0,0,1,216.49,184.49Zm-145-64a12,12,0,0,0,17-17L77,92H208a12,12,0,0,0,0-24H77L88.49,56.49a12,12,0,0,0-17-17l-32,32a12,12,0,0,0,0,17Z"};
+[].forEach.call(document.querySelectorAll('[data-ic]'), function(p){ p.setAttribute('d', IC[p.getAttribute('data-ic')]); });
+function ic(n){ return '<svg class="i" viewBox="0 0 256 256"><path d="' + IC[n] + '"/></svg>'; }
+function $(id){ return document.getElementById(id); }
+
+var QS = [
+  ['Which tool makes a thin, sharp line?', 'Pencil', ['Brush', 'Fill'], 'The pencil makes a thin, sharp line.'],
+  ['Which tool makes a thick, soft line?', 'Brush', ['Pencil', 'Rubber'], 'The brush makes a thick, soft line.'],
+  ['Which tool makes lots of little dots, like a spray can?', 'Spray', ['Fill', 'Line'], 'Spray puts lots of little dots on the page.'],
+  ['Which tool colours a whole shape in one tap?', 'Fill', ['Pencil', 'Spray'], 'One tap with Fill and the shape is full.'],
+  ['Which tool helps you get rid of a mistake?', 'Rubber', ['Brush', 'Spray'], 'The rubber paints white over the mistake.'],
+  ['What colour does the rubber paint?', 'White', ['Black', 'Red'], 'The rubber paints white, like the paper.'],
+  ['You tap Fill and the colour leaks out everywhere. Why?', 'The shape had a gap', ['The colour was too bright', 'You tapped too softly'], 'Colour leaks out of a gap, like water.'],
+  ['How do you stop Fill from leaking?', 'Close the gap first', ['Tap it twice', 'Pick a new colour'], 'Close every gap, then tap Fill.'],
+  ['Which button takes back the last thing you did?', 'Undo', ['Fill', 'Spray'], 'Undo takes back your last step.'],
+  ['You painted in the wrong place. What is quickest?', 'Undo', ['Start again', 'Spray over it'], 'Undo takes it back straight away.'],
+  ['Which tool draws a perfectly straight line?', 'Line', ['Pencil', 'Spray'], 'The line tool is always straight.'],
+  ['Which tool draws a box shape?', 'Rectangle', ['Circle', 'Brush'], 'The rectangle tool draws a box.'],
+  ['Which tool draws a round shape?', 'Circle', ['Rectangle', 'Line'], 'The circle tool draws a round shape.'],
+  ['How do you draw a rectangle?', 'Press one corner and slide to the other', ['Tap once in the middle', 'Shake the iPad'], 'Press in one corner, then slide to the opposite corner.'],
+  ['Which line wobbles with your hand?', 'Pencil', ['Line', 'Rectangle'], 'The pencil follows your hand, wobbles and all.'],
+  ['You want a long, straight road. Which tool?', 'Line', ['Pencil', 'Spray'], 'The line tool keeps it straight.'],
+  ['Which tool mixes colours together?', 'Smudge', ['Fill', 'Line'], 'Smudge drags colour along and mixes it.'],
+  ['What does Smudge do?', 'Drags colour and mixes it', ['Draws a straight line', 'Rubs it all out'], 'Smudge pushes the paint along, like a finger.'],
+  ['Mirror is on. You draw on one side. What happens?', 'The other side copies it', ['It all disappears', 'It turns blue'], 'Mirror copies what you draw onto the other side.'],
+  ['Which tool makes both sides the same?', 'Mirror', ['Smudge', 'Spray'], 'Mirror copies one side onto the other.'],
+  ['You want to paint a butterfly with matching wings. Which tool helps?', 'Mirror', ['Fill', 'Rubber'], 'Paint one wing and Mirror paints the other.'],
+  ['Which tool leaves a trail of dots?', 'Dots', ['Line', 'Fill'], 'Dots leaves a trail of dots in your colour.'],
+  ['Which tool makes dots in two colours?', '2-Colour', ['Pencil', 'Rubber'], '2-Colour mixes two colours of dots.'],
+  ['Yellow and blue dots are side by side. From far away, what colour do they look?', 'Green', ['Red', 'Black'], 'From far away, yellow and blue dots look green.'],
+  ['How can you see the dots mix together?', 'Step back from the picture', ['Close your eyes', 'Shake the iPad'], 'Step back and your eyes mix the dots.'],
+  ['Which button makes your dots bigger?', 'Dot size', ['Undo', 'Smudge'], 'Dot size makes the dots small or big.'],
+  ['Which button spins a stamp round?', 'Turn', ['Mirror', 'Bigger'], 'Turn spins the stamp round.'],
+  ['Which button flips a stamp to face the other way?', 'Mirror', ['Turn', 'Smaller'], 'Mirror flips the stamp the other way.'],
+  ['Your stamp is too small. Which button?', 'Bigger', ['Smaller', 'Turn'], 'Bigger makes the stamp bigger.'],
+  ['Your stamp is too big. Which button?', 'Smaller', ['Bigger', 'Mirror'], 'Smaller makes the stamp smaller.'],
+  ['Where do you find the leaf stamp?', 'The Plants tab', ['The Animals tab', 'The Shapes tab'], 'Leaves are plants, so look in Plants.'],
+  ['Where do you find the snail stamp?', 'The Animals tab', ['The Plants tab', 'The Nature tab'], 'A snail is an animal, so look in Animals.'],
+  ['Where do you find the spiral stamp?', 'The Shapes tab', ['The Animals tab', 'The Plants tab'], 'A spiral is a shape, so look in Shapes.'],
+  ['Where do you find the sun stamp?', 'The Nature tab', ['The Animals tab', 'The Shapes tab'], 'The sun is in the Nature tab.'],
+  ['Which tool colours the whole background in one tap?', 'Fill', ['Pencil', 'Dots'], 'Fill colours the whole space in one tap.'],
+  ['You want to colour a big sky quickly. Which tool?', 'Fill', ['Pencil', 'Dots'], 'Fill does it in one tap.'],
+  ['You want to write your name. Which tool?', 'Pencil', ['Spray', 'Fill'], 'A thin pencil line is best for writing.'],
+  ['You want a fluffy cloud. Which tool?', 'Spray', ['Line', 'Rectangle'], 'Spray makes soft, fluffy dots.'],
+  ['You want a window shape. Which tool?', 'Rectangle', ['Spray', 'Smudge'], 'A window is a box, so use Rectangle.'],
+  ['You want a round sun. Which tool?', 'Circle', ['Line', 'Rectangle'], 'The circle tool draws a round sun.'],
+  ['A picture has a thin, wobbly line. Which tool made it?', 'Pencil', ['Line', 'Fill'], 'The pencil makes thin lines that wobble a little.'],
+  ['A picture has a fuzzy cloud of dots. Which tool made it?', 'Spray', ['Pencil', 'Rectangle'], 'Spray makes fuzzy dots.'],
+  ['On the iPad, you can take a mistake back. What is that button?', 'Undo', ['Mirror', 'Turn'], 'Undo takes a mistake back. On paper, you cannot.'],
+  ['Which can you undo: a painting on the iPad or on paper?', 'On the iPad', ['On paper', 'Neither'], 'The iPad has an Undo button. Paper does not.']
+];
+
+/* ---------- levels: climb to the flag; about 45 minutes for all 25 with the questions and a few falls ---------- */
+// goal in metres (2 metres a cube); d = how hard the platforms are from the very start
+var LV = [];
+(function(){
+  for(var i = 0; i < 25; i++){
+    var t = i / 24;
+    LV.push({
+      goal:Math.round((180 + t * 240) / 10) * 10,
+      d:Math.min(1, .03 + t * .72),
+      mv:[0, .05, .1, .25, .1, .15, .25, .15, .2, .35][i % 10] * (.5 + t * .5),   // share of sliding platforms
+      vn:i < 5 ? 0 : [.05, .1, .2, .1, .15, .05, .2][i % 7] * (.5 + t * .6),         // share that vanish after one bounce
+      br:.1 + t * .35,                                                         // extra platforms that snap
+      sp:.09 - t * .04,                                                        // springs
+      seed:1000 + i * 77
+    });
+  }
+})();
+var NL = LV.length;
+var CTRL = 'buttons';
+
+/* ---------- saving ---------- */
+var SAVE = { stars:[], qi:0, order:null, v:2 };
+try{ var sv = JSON.parse(localStorage.getItem('hbjump12') || 'null'); if(sv && sv.v === 2) SAVE = sv; }catch(e){}
+if(SAVE.ctrl === 'tilt' || SAVE.ctrl === 'buttons') CTRL = SAVE.ctrl;
+function setCtrl(c){ CTRL = c; SAVE.ctrl = c; save(); $('cTilt').classList.toggle('on', c === 'tilt'); $('cBtns').classList.toggle('on', c === 'buttons'); if(c === 'tilt') askTilt(); }
+function save(){ try{ localStorage.setItem('hbjump12', JSON.stringify(SAVE)); }catch(e){} }
+function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+if(!SAVE.order || SAVE.order.length !== QS.length){ SAVE.order = shuffle(QS.map(function(_, i){ return i; })); SAVE.qi = 0; }
+function nextQ(){
+  if(SAVE.qi >= SAVE.order.length){ var lastQ = SAVE.order[SAVE.order.length - 1]; SAVE.order = shuffle(SAVE.order.slice()); if(SAVE.order[0] === lastQ) SAVE.order.push(SAVE.order.shift()); SAVE.qi = 0; }
+  var q = QS[SAVE.order[SAVE.qi++]]; save(); return q;
+}
+
+/* ---------- Mr White-bot's head ---------- */
+var FACES = {};
+function loadFace(name){
+  return new Promise(function(res){
+    var im = new Image();
+    im.onload = function(){
+      var n = 128, c = document.createElement('canvas'); c.width = c.height = n;
+      var x = c.getContext('2d'), s = Math.min(im.width, im.height);
+      x.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, n, n);
+      try{
+        var d = x.getImageData(0, 0, n, n), p = d.data;
+        for(var i = 0; i < p.length; i += 4){
+          var row = (i / 4 / n) | 0, l = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / 255;
+          l = Math.min(1, l * 1.25) * (row % 3 === 2 ? .6 : 1);
+          p[i] = 10 + 80 * l; p[i + 1] = 30 + 225 * l; p[i + 2] = 18 + 140 * l; p[i + 3] = 255;
+        }
+        x.putImageData(d, 0, 0);
+      }catch(e){}
+      FACES[name] = c; res();
+    };
+    im.onerror = function(){ res(); };
+    im.src = 'whiteflix/img/face_' + name + '.webp';
+  });
+}
+function rr(x, X, Y, W, H, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+function drawHead(x, s, face){
+  var g = x.createLinearGradient(0, 0, s * .4, s);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#c9d1df');
+  rr(x, s * .03, s * .03, s * .94, s * .94, s * .18); x.fillStyle = g; x.fill();
+  x.lineWidth = s * .06; x.strokeStyle = '#16203b'; x.stroke();
+  x.fillStyle = '#8d97aa';
+  [[.15, .15], [.85, .15], [.15, .85], [.85, .85]].forEach(function(b){ x.beginPath(); x.arc(s * b[0], s * b[1], s * .04, 0, 7); x.fill(); });
+  var m = s * .2, w = s - 2 * m;
+  rr(x, m - s * .03, m - s * .03, w + s * .06, w + s * .06, s * .09); x.fillStyle = '#16203b'; x.fill();
+  x.save(); rr(x, m, m, w, w, s * .06); x.clip();
+  x.fillStyle = '#06140c'; x.fillRect(m, m, w, w);
+  if(FACES[face]) x.drawImage(FACES[face], m, m, w, w);
+  var v = x.createLinearGradient(m, m, m + w, m + w); v.addColorStop(0, 'rgba(255,255,255,.18)'); v.addColorStop(.45, 'rgba(255,255,255,0)');
+  x.fillStyle = v; x.fillRect(m, m, w, w);
+  x.restore();
+}
+var SPR = {};
+function makeSprites(){
+  ['smile', 'shock', 'stare'].forEach(function(f){
+    var c = document.createElement('canvas'), n = 192; c.width = c.height = n;
+    drawHead(c.getContext('2d'), n, f); SPR[f] = c;
+  });
+}
+function paintFace(cv, f){ var x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(SPR[f], 0, 0, cv.width, cv.height); }
+
+/* ---------- platforms ---------- */
+var PC = {
+  n:{ f:'#d9954a', l:'#f2b86d', d:'#9c5f26' },   // plank
+  m:{ f:'#5bbcf5', l:'#a8ddfb', d:'#2d7fb8' },   // slider
+  b:{ f:'#c98a52', l:'#e3ad79', d:'#7a4a22' },   // snapper
+  v:{ f:'#f4f7fb', l:'#ffffff', d:'#a9b6c9' }    // vanisher
+};
+function drawPlat(x, X, Y, w, h, t, alpha){
+  var c = PC[t], e = Math.max(2, h * .22);
+  x.save(); if(alpha < 1) x.globalAlpha = alpha;
+  rr(x, X, Y, w, h, h * .3); x.fillStyle = c.d; x.fill();
+  rr(x, X + e * .4, Y + e * .4, w - e * .8, h - e * 1.1, h * .25); x.fillStyle = c.f; x.fill();
+  x.fillStyle = c.l; x.fillRect(X + h * .3, Y + e * .5, w - h * .6, e * .5);
+  if(t === 'n'){ x.strokeStyle = 'rgba(120,70,25,.35)'; x.lineWidth = Math.max(1, h * .07); x.beginPath(); x.moveTo(X + h * .4, Y + h * .62); x.bezierCurveTo(X + w * .35, Y + h * .5, X + w * .65, Y + h * .72, X + w - h * .4, Y + h * .6); x.stroke(); }
+  if(t === 'b'){ x.strokeStyle = '#5a3416'; x.lineWidth = Math.max(1.5, h * .1); x.beginPath(); x.moveTo(X + w * .5, Y + h * .1); x.lineTo(X + w * .44, Y + h * .45); x.lineTo(X + w * .55, Y + h * .6); x.lineTo(X + w * .5, Y + h * .92); x.stroke(); }
+  if(t === 'm'){ x.fillStyle = '#16203b'; [.2, .8].forEach(function(f){ x.beginPath(); x.arc(X + w * f, Y + h * .52, h * .14, 0, 7); x.fill(); }); }
+  if(t === 'v'){ x.fillStyle = 'rgba(169,182,201,.6)'; for(var k = 1; k < 5; k++){ x.beginPath(); x.arc(X + w * k / 5, Y + h * .55, h * .1, 0, 7); x.fill(); } }
+  x.restore();
+}
+function drawSpring(x, cx0, Y, U, squash){
+  var h = U * (.42 - squash * .2), w = U * .44;
+  x.fillStyle = '#16203b'; x.fillRect(cx0 - w / 2 - 2, Y - U * .08, w + 4, U * .1);
+  x.strokeStyle = '#c9d1df'; x.lineWidth = Math.max(2.5, U * .08); x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(cx0 - w / 2, Y - U * .08);
+  for(var z = 1; z <= 4; z++) x.lineTo(cx0 + (z % 2 ? w / 2 : -w / 2), Y - U * .08 - h * z / 4.5);
+  x.stroke(); x.strokeStyle = '#16203b'; x.lineWidth = 1.5; x.stroke();
+  rr(x, cx0 - w * .7, Y - U * .1 - h - U * .1, w * 1.4, U * .14, U * .05); x.fillStyle = '#ef4d3c'; x.fill(); x.strokeStyle = '#16203b'; x.lineWidth = 2; x.stroke();
+}
+function platImg(t, spring){ var c = document.createElement('canvas'); c.width = 124; c.height = 92; var x = c.getContext('2d'); drawPlat(x, 6, 52, 112, 26, t, 1); if(spring) drawSpring(x, 62, 52, 60, 0); return c.toDataURL(); }
+
+/* ---------- the world: units are cube widths, y goes up ---------- */
+var COLW = 10, G = 40, JUMP = 20, SPRING = 33, VMAX = 10, DT = 1 / 120, MAXH = JUMP * JUMP / (2 * G);
+var cv = $('cv'), cx = cv.getContext('2d'), W = 0, H = 0, DPR = 1, U = 40, COLX = 0, COLPX = 0, SMALL = false, BG = null;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; SMALL = H < 560 || W < 760;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  COLPX = Math.min(W * .9, H * .8); COLX = (W - COLPX) / 2; U = COLPX / COLW; BG = null;
+}
+addEventListener('resize', resize); resize();
+function viewH(){ return H / U; }
+function metres(y){ return Math.max(0, Math.floor(y * 2)); }
+
+function rng(seed){ var s = seed >>> 0; return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+// the whole level is laid out at the start, from the same seed every time
+function layout(L){
+  var r = rng(L.seed), plats = [], y = 0, top = L.goal / 2;
+  function rn(a, b){ return a + r() * (b - a); }
+  plats.push({ x:COLW / 2, y:0, w:COLW, t:'n', dx:0, s:false, floor:true });
+  while(y < top - MAXH * .7){
+    var d = L.d * (.6 + .4 * y / top), gap = Math.min(rn(1.4 + d * 1.3, 2 + d * 1.5), MAXH * .68);
+    y += gap;
+    var w = 2.5 - d * .45, x = rn(w / 2, COLW - w / 2), q = r(), t = 'n';
+    if(q < L.mv) t = 'm'; else if(q < L.mv + L.vn) t = 'v';
+    plats.push({ x:x, y:y, w:w, t:t, dx:t === 'm' ? (r() < .5 ? -1 : 1) * (1.2 + d * 1.6) : 0, s:t === 'n' && r() < L.sp });
+    // a snapping platform is only ever an extra, never the only way up
+    if(r() < L.br){ var bx = (x + rn(3, COLW - 3)) % COLW; plats.push({ x:Math.max(1, Math.min(COLW - 1, bx)), y:y - gap * rn(.3, .7), w:2, t:'b', dx:0, s:false }); }
+  }
+  plats.push({ x:COLW / 2, y:top, w:COLW * .7, t:'n', dx:0, s:false, finish:true });
+  plats.forEach(function(p){ p.gone = false; p.fall = 0; p.used = 0; p.x0 = p.x; p.dx0 = p.dx; });
+  return plats;
+}
+
+var GAME = null;
+function startLevel(li){
+  GAME = { li:li, L:LV[li], plats:layout(LV[li]), cam:0, p:{ x:COLW / 2, y:.01, vx:0, vy:JUMP, look:1, sq:0 }, max:0, state:'q', acc:0, last:performance.now(), lastLand:0, shards:[], flash:0, falls:0, pow:null, shoes:0, shield:false, jet:0, from:'start', parts:[] };
+  if(CTRL === 'tilt') askTilt(); hud(); ask('start');
+}
+function resumeAt(y){
+  var g = GAME;
+  // the platform they last bounced on comes back under them, held still, so they carry straight on
+  g.plats.forEach(function(q){ if(Math.abs(q.y - y) < .01 && !q.floor){ q.gone = false; q.fall = 0; q.used = 0; q.dx = 0; q.x = COLW / 2; q.t = q.t === 'b' || q.t === 'v' ? 'n' : q.t; } });
+  if(!g.plats.some(function(q){ return Math.abs(q.y - y) < .01; })) g.plats.push({ x:COLW / 2, y:y, w:3, t:'n', dx:0, s:false, gone:false, fall:0, used:0 });
+  g.p = { x:COLW / 2, y:y + .01, vx:0, vy:JUMP, look:1, sq:0 }; g.cam = Math.max(0, y - 3); g.shards = []; g.state = 'play'; g.last = performance.now(); g.acc = 0;
+  show(null);
+}
+var SCREENS = ['menu', 'q', 'pow', 'pause', 'done'];
+function show(id){ SCREENS.forEach(function(k){ $(k).hidden = k !== id; }); $('hud').hidden = !!id || !GAME; $('aL').hidden = $('aR').hidden = !!id || !GAME || CTRL !== 'buttons'; }
+function hud(){
+  var g = GAME; if(!g) return;
+  $('lvNum').textContent = 'LEVEL ' + (g.li + 1);
+  $('lvGoal').textContent = 'Climb to ' + g.L.goal + ' m';
+  var m = Math.min(g.L.goal, metres(g.max));
+  $('hNow').textContent = m + ' M';
+  $('hBar').style.width = (100 * m / g.L.goal).toFixed(1) + '%';
+  var pw = $('hPow'), txt = '';
+  if(g.jet > 0) txt = ic('rocket') + 'JETPACK';
+  else if(g.shoes > 0) txt = ic('sneaker') + 'SPRING SHOES ' + g.shoes;
+  else if(g.shield) txt = ic('shield') + 'SHIELD';
+  pw.hidden = !txt; pw.innerHTML = txt;
+}
+
+/* ---------- steering: tilt if the iPad allows it, touch either side as well ---------- */
+var TILT = null, KEYS = 0, touches = {};
+function askTilt(){
+  if(TILT !== null) return;
+  function on(){ TILT = 0; addEventListener('deviceorientation', function(e){
+    var a = (screen.orientation && screen.orientation.angle) || window.orientation || 0, t;
+    if(a === 90) t = e.beta; else if(a === -90 || a === 270) t = -e.beta; else if(a === 180) t = -e.gamma; else t = e.gamma;
+    if(t == null) return; t = Math.abs(t) < 2 ? 0 : t; TILT = Math.max(-1, Math.min(1, t / 18));
+  }); }
+  try{
+    if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().then(function(s){ if(s === 'granted') on(); }).catch(function(){});
+    else if(window.DeviceOrientationEvent) on();
+  }catch(e){}
+}
+function touchDir(){ var s = 0; for(var k in touches) s += touches[k]; return Math.max(-1, Math.min(1, s)); }
+// tilt mode: touching either half of the screen steers as well
+cv.addEventListener('pointerdown', function(e){ e.preventDefault(); if(CTRL === 'tilt') touches[e.pointerId] = e.clientX < W / 2 ? -1 : 1; });
+cv.addEventListener('pointermove', function(e){ if(CTRL === 'tilt' && touches[e.pointerId] !== undefined) touches[e.pointerId] = e.clientX < W / 2 ? -1 : 1; });
+// buttons mode: hold the left or right arrow
+[['aL', -1], ['aR', 1]].forEach(function(a){
+  var b = $(a[0]);
+  b.addEventListener('pointerdown', function(e){ e.preventDefault(); touches[e.pointerId] = a[1]; b.classList.add('down'); try{ b.setPointerCapture(e.pointerId); }catch(x){} });
+  function up(e){ delete touches[e.pointerId]; b.classList.remove('down'); }
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+});
+function lift(e){ delete touches[e.pointerId]; }
+addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
+addEventListener('keydown', function(e){ if(e.code === 'ArrowLeft') KEYS = -1; if(e.code === 'ArrowRight') KEYS = 1; });
+addEventListener('keyup', function(e){ if(e.code === 'ArrowLeft' || e.code === 'ArrowRight') KEYS = 0; });
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+document.addEventListener('touchmove', function(e){ if(!(e.target.closest && e.target.closest('.scr'))) e.preventDefault(); }, { passive:false });
+document.addEventListener('visibilitychange', function(){ if(document.hidden && GAME && GAME.state === 'play') pause(); });
+function steer(){ var t = touchDir() || KEYS; if(t) return t; return CTRL === 'tilt' ? TILT || 0 : 0; }
+
+function pause(){ if(!GAME || GAME.state !== 'play') return; GAME.state = 'pause'; show('pause'); }
+$('bPause').addEventListener('click', pause);
+$('pGo').addEventListener('click', function(){ GAME.state = 'play'; GAME.last = performance.now(); show(null); });
+$('pRestart').addEventListener('click', function(){ startLevel(GAME.li); });
+$('pMenu').addEventListener('click', toMenu);
+$('dMenu').addEventListener('click', toMenu);
+function toMenu(){ GAME = null; PAGE = -1; renderMenu(); show('menu'); }
+
+/* ---------- the loop ---------- */
+function step(g){
+  var p = g.p, s = steer();
+  p.vx += (s * VMAX - p.vx) * Math.min(1, DT * 9);
+  if(Math.abs(p.vx) > .3) p.look = p.vx < 0 ? -1 : 1;
+  p.x += p.vx * DT;
+  if(p.x < -.5) p.x += COLW; if(p.x > COLW + .5) p.x -= COLW;   // off one side, on the other
+  var y0 = p.y;
+  if(g.jet > 0){ g.jet -= DT; p.vy = 26; if(g.jet <= 0) hud(); if(Math.random() < .5) g.parts.push({ x:p.x + (Math.random() - .5) * .3, y:p.y - .2, vx:(Math.random() - .5) * 2, vy:-6, t:0 }); }
+  else p.vy -= G * DT;
+  p.y += p.vy * DT;
+  g.plats.forEach(function(q){
+    if(q.t === 'm'){ q.x += q.dx * DT; if(q.x < q.w / 2){ q.x = q.w / 2; q.dx *= -1; } if(q.x > COLW - q.w / 2){ q.x = COLW - q.w / 2; q.dx *= -1; } }
+    if(q.gone){ q.fall += DT; q.y -= q.fall * 18 * DT; return; }
+    if(g.jet > 0 || p.vy > 0 || y0 < q.y || p.y > q.y) return;
+    if(Math.abs(p.x - q.x) > q.w / 2 + .38 && !q.floor) return;
+    // snappers and clouds take one bounce, then go
+    p.y = q.y; p.sq = 1; g.lastLand = q.y;
+    var spring = q.s && Math.abs(p.x - (q.x + q.w * .2)) < .7;
+    if(spring) q.boing = 1;
+    p.vy = spring ? SPRING : g.shoes > 0 ? JUMP * 1.28 : JUMP;
+    if(g.shoes > 0 && !spring){ g.shoes--; hud(); }
+    if(q.t === 'v' || q.t === 'b'){ q.gone = true; }
+    if(q.finish) win();
+  });
+  if(p.y > g.max){ var before = metres(g.max); g.max = p.y; if(metres(g.max) !== before) hud(); }
+  var target = p.y - viewH() * .42; if(target > g.cam) g.cam = target;
+  if(p.y < g.cam - 1.5){
+    if(g.shield){ g.shield = false; p.y = g.cam - 1.4; p.vy = SPRING * 1.05; g.flash = .6; hud(); }   // the shield throws them back up, once
+    else fall();
+  }
+}
+function frame(now){
+  requestAnimationFrame(frame);
+  var g = GAME;
+  if(g && g.state === 'play'){
+    var dt = Math.min(.1, (now - g.last) / 1000); g.last = now; g.acc += dt;
+    while(g.acc >= DT && g.state === 'play'){ g.acc -= DT; step(g); }
+  }
+  if(g && g.state === 'falling'){ var d2 = Math.min(.05, (now - g.last) / 1000); g.last = now; g.shards.forEach(function(s){ s.vy -= 30 * d2; s.x += s.vx * d2; s.y += s.vy * d2; s.r += s.vr * d2; }); }
+  draw(now);
+}
+function rnd(a, b){ return a + Math.random() * (b - a); }
+function fall(){
+  var g = GAME; g.state = 'falling'; g.flash = 1; g.last = performance.now(); g.falls++;
+  var p = g.p; g.shards = [];
+  for(var i = 0; i < 4; i++){ var a = i % 2, b = i / 2 | 0; g.shards.push({ sx:a, sy:b, x:p.x - .25 + a * .5, y:g.cam + 1, vx:(a ? 1 : -1) * rnd(2, 5), vy:rnd(10, 16), r:0, vr:rnd(-8, 8) }); }
+  setTimeout(function(){ if(GAME === g && g.state === 'falling') ask('fall'); }, 600);
+}
+function win(){
+  var g = GAME; g.state = 'won';
+  var st = g.falls === 0 ? 3 : g.falls === 1 ? 2 : 1;
+  SAVE.stars[g.li] = Math.max(SAVE.stars[g.li] || 0, st); save();
+  paintFace($('dFace'), 'smile');
+  $('dTitle').textContent = 'LEVEL ' + (g.li + 1) + ' DONE';
+  $('dStars').innerHTML = [1, 2, 3].map(function(k){ return '<span class="' + (k <= st ? 'on' : '') + '">' + ic('star') + '</span>'; }).join('');
+  $('dSub').textContent = g.falls === 0 ? 'No falls.' : g.falls === 1 ? '1 fall.' : g.falls + ' falls.';
+  var nb = $('dNext'), li = g.li;
+  if(li < NL - 1){ nb.innerHTML = ic('next') + 'LEVEL ' + (li + 2); nb.onclick = function(){ startLevel(li + 1); }; }
+  else { nb.innerHTML = ic('restart') + 'PLAY AGAIN'; nb.onclick = function(){ startLevel(li); }; }
+  setTimeout(function(){ if(GAME === g) show('done'); }, 700);
+}
+
+/* ---------- questions ---------- */
+function ask(why){
+  var g = GAME; g.state = 'q'; g.from = why;
+  var q = nextQ(), opts = shuffle([q[1]].concat(q[2]));
+  paintFace($('qFace'), why === 'fall' ? 'shock' : 'stare');
+  $('qTag').textContent = why === 'fall' ? 'FELL AT ' + Math.min(g.L.goal, metres(g.max)) + ' M' : 'LEVEL ' + (g.li + 1) + ' STARTS WITH A QUESTION';
+  $('qText').textContent = q[0];
+  $('qMsg').innerHTML = why === 'fall' ? '<strong>Right:</strong> carry on from here. <strong>Wrong:</strong> the level starts again.' : '<strong>Right:</strong> choose a power-up. <strong>Wrong:</strong> you play without one.';
+  $('qGo').hidden = true;
+  var box = $('qAns'); box.className = 'ans hold'; box.innerHTML = '';
+  clearTimeout(g.holdT); g.holdT = setTimeout(function(){ box.classList.remove('hold'); }, 1500);
+  opts.forEach(function(o, i){
+    var b = document.createElement('button'); b.innerHTML = '<span>' + 'ABCD'[i] + '</span>' + (QICON[o] ? '<svg class="i qi" viewBox="0 0 256 256"><path d="' + QICON[o] + '"/></svg>' : ''); b.appendChild(document.createTextNode(o));
+    b.addEventListener('click', function(){ answer(b, o === q[1], q); });
+    box.appendChild(b);
+  });
+  show('q');
+}
+// waits after a wrong answer: 3 seconds, then 5, 7 and 10 if they keep getting them wrong; a right answer resets it
+var QICON = {"Pencil": "M230.14,70.54,185.46,25.85a20,20,0,0,0-28.29,0L33.86,149.17A19.85,19.85,0,0,0,28,163.31V208a20,20,0,0,0,20,20H92.69a19.86,19.86,0,0,0,14.14-5.86L230.14,98.82a20,20,0,0,0,0-28.28ZM91,204H52V165l84-84,39,39ZM192,103,153,64l18.34-18.34,39,39Z", "Brush": "M236,32a12,12,0,0,0-12-12c-44.78,0-90,48.54-115.9,82a64,64,0,0,0-80,62c0,12-3.1,22.71-9.23,31.76A43,43,0,0,1,9.4,206.05a11.88,11.88,0,0,0-4.91,13.38A12.07,12.07,0,0,0,16.11,228h76A64,64,0,0,0,154,148C187.49,122.05,236,76.8,236,32ZM209.62,46.39c-4,12.92-13.15,27.49-26.92,42.91-3,3.39-6.16,6.7-9.35,9.89a104.31,104.31,0,0,0-16.5-16.51c3.19-3.19,6.49-6.32,9.88-9.35C182.15,59.55,196.71,50.43,209.62,46.39ZM92.07,204H42a80.17,80.17,0,0,0,10.14-40,40,40,0,1,1,40,40Zm38.18-91.32c3.12-3.93,6.55-8.09,10.23-12.35a80.52,80.52,0,0,1,15.23,15.24c-4.26,3.68-8.42,7.11-12.35,10.23A64.43,64.43,0,0,0,130.25,112.68Z", "Spray": "M200,84a12,12,0,0,0,12-12,60.07,60.07,0,0,0-60-60H80A20,20,0,0,0,60,32V80a20,20,0,0,1-20,20,12,12,0,0,0,0,24A44.06,44.06,0,0,0,83.82,84H108v20.62a19.92,19.92,0,0,1-7.51,15.62L84.51,133A43.8,43.8,0,0,0,68,167.38V224a20,20,0,0,0,20,20H192a20,20,0,0,0,20-20V211.47A274.77,274.77,0,0,0,180.68,84ZM84,36h68a36,36,0,0,1,33.94,24H84ZM188,211.47V220H92V167.38a19.92,19.92,0,0,1,7.51-15.62l16-12.78A43.8,43.8,0,0,0,132,104.62V84h21.24A250.93,250.93,0,0,1,188,211.47Z", "Fill": "M235.79,142.88a12,12,0,0,0,4.7-19.87L125,7.52a12,12,0,0,0-17,0L70.25,45.29,48.48,23.52a12,12,0,0,0-17,17L53.28,62.26,12.2,103.35a28,28,0,0,0,0,39.6l84.86,84.86a28,28,0,0,0,39.6,0L214.48,150Zm-31.58-14.77a12,12,0,0,0-4.7,2.9l-79.82,79.83a4,4,0,0,1-5.66,0L29.17,126a4,4,0,0,1,0-5.66L70.25,79.24l24.29,24.29a32,32,0,0,0,52.09,35.11h0a32,32,0,0,0-35.12-52.08L87.23,62.26,116.52,33l93.27,93.28Zm-85.87-17.75,0,0a8,8,0,1,1-.06.06ZM256,208a24,24,0,0,1-48,0c0-19.44,12.93-37.23,14.4-39.2a12,12,0,0,1,19.2,0C243.07,170.78,256,188.57,256,208Z", "Rubber": "M216,204H141l86.84-86.84a28,28,0,0,0,0-39.6L186.43,36.19a28,28,0,0,0-39.6,0L28.19,154.82a28,28,0,0,0,0,39.6l30.06,30.07A12,12,0,0,0,66.74,228H216a12,12,0,0,0,0-24ZM163.8,53.16a4,4,0,0,1,5.66,0l41.38,41.38a4,4,0,0,1,0,5.65L160,151l-47-47ZM71.71,204,45.16,177.45a4,4,0,0,1,0-5.65L96,121l47,47-36,36Z", "Line": "M217.47,38.53a36,36,0,0,0-57.95,41l-80,80a36.07,36.07,0,0,0-41,7h0a36,36,0,1,0,58,9.95l80-80a36,36,0,0,0,41-57.95Zm-145,162a12,12,0,1,1,0-17A12,12,0,0,1,72.48,200.5Zm128-128a12,12,0,0,1-17,0h0a12,12,0,1,1,17,0Z", "Rectangle": "M216,36H40A20,20,0,0,0,20,56V200a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A20,20,0,0,0,216,36Zm-4,160H44V60H212Z", "Circle": "M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Z", "Smudge": "M196,84a31.94,31.94,0,0,0-11.22,2A32,32,0,0,0,148,69V44a32,32,0,0,0-64,0v66.83A32,32,0,0,0,32.25,148l4.68,8.24C71.11,216.48,86.72,244,136,244a92.1,92.1,0,0,0,92-92V116A32,32,0,0,0,196,84Zm8,68a68.08,68.08,0,0,1-68,68c-34,0-43.49-14.45-78.2-75.65l-4.69-8.28a.16.16,0,0,1,0-.07,8,8,0,0,1,13.86-8c.06.12.13.23.2.35l18.68,30A12,12,0,0,0,108,152V44a8,8,0,0,1,16,0v68a12,12,0,0,0,24,0V100a8,8,0,0,1,16,0v20a12,12,0,0,0,24,0v-4a8,8,0,0,1,16,0Z", "Mirror": "M216.49,184.49l-32,32a12,12,0,0,1-17-17L179,188H48a12,12,0,0,1,0-24H179l-11.52-11.51a12,12,0,0,1,17-17l32,32A12,12,0,0,1,216.49,184.49Zm-145-64a12,12,0,0,0,17-17L77,92H208a12,12,0,0,0,0-24H77L88.49,56.49a12,12,0,0,0-17-17l-32,32a12,12,0,0,0,0,17Z", "Dots": "M76,60A16,16,0,1,1,60,44,16,16,0,0,1,76,60Zm52-16a16,16,0,1,0,16,16A16,16,0,0,0,128,44Zm68,32a16,16,0,1,0-16-16A16,16,0,0,0,196,76ZM60,112a16,16,0,1,0,16,16A16,16,0,0,0,60,112Zm68,0a16,16,0,1,0,16,16A16,16,0,0,0,128,112Zm68,0a16,16,0,1,0,16,16A16,16,0,0,0,196,112ZM60,180a16,16,0,1,0,16,16A16,16,0,0,0,60,180Zm68,0a16,16,0,1,0,16,16A16,16,0,0,0,128,180Zm68,0a16,16,0,1,0,16,16A16,16,0,0,0,196,180Z", "2-Colour": "M176,76a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,76Zm-48,24a24,24,0,1,1,24-24A24,24,0,0,1,128,100Zm60,24a48,48,0,1,0,48,48A48.05,48.05,0,0,0,188,124Zm0,72a24,24,0,1,1,24-24A24,24,0,0,1,188,196ZM68,124a48,48,0,1,0,48,48A48.05,48.05,0,0,0,68,124Zm0,72a24,24,0,1,1,24-24A24,24,0,0,1,68,196Z", "Undo": "M228,128a100,100,0,0,1-98.66,100H128a99.39,99.39,0,0,1-68.62-27.29,12,12,0,0,1,16.48-17.45,76,76,0,1,0-1.57-109c-.13.13-.25.25-.39.37L54.89,92H72a12,12,0,0,1,0,24H24a12,12,0,0,1-12-12V56a12,12,0,0,1,24,0V76.72L57.48,57.06A100,100,0,0,1,228,128Z", "Turn": "M228,48V96a12,12,0,0,1-12,12H168a12,12,0,0,1,0-24h19l-7.8-7.8a75.55,75.55,0,0,0-53.32-22.26h-.43A75.49,75.49,0,0,0,72.39,75.57,12,12,0,1,1,55.61,58.41a99.38,99.38,0,0,1,69.87-28.47H126A99.42,99.42,0,0,1,196.2,59.23L204,67V48a12,12,0,0,1,24,0ZM183.61,180.43a75.49,75.49,0,0,1-53.09,21.63h-.43A75.55,75.55,0,0,1,76.77,179.8L69,172H88a12,12,0,0,0,0-24H40a12,12,0,0,0-12,12v48a12,12,0,0,0,24,0V189l7.8,7.8A99.42,99.42,0,0,0,130,226.06h.56a99.38,99.38,0,0,0,69.87-28.47,12,12,0,0,0-16.78-17.16Z", "Bigger": "M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z", "Smaller": "M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128Z", "Dot size": "M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Z"};
+var WAITS = [2, 3, 4, 5], WRONGS = 0;
+function waitFor(){ var n = WAITS[Math.min(WRONGS, WAITS.length - 1)]; WRONGS++; return n; }
+function answer(b, ok, q){
+  var g = GAME, box = $('qAns'), go = $('qGo'); box.classList.add('locked');
+  [].forEach.call(box.children, function(x){ if(x.textContent.slice(1) === q[1]) x.classList.add('right'); });
+  if(ok){
+    WRONGS = 0; paintFace($('qFace'), 'smile');
+    $('qMsg').innerHTML = '<strong>Right.</strong> ' + q[3];
+    go.className = 'b3 g'; go.disabled = false;
+    if(g.from === 'fall'){ var y = Math.max(0, g.lastLand); go.innerHTML = ic('play') + 'CARRY ON'; go.onclick = function(){ resumeAt(y); }; }
+    else { go.innerHTML = ic('bolt') + 'POWER-UP'; go.onclick = powers; }
+  } else {
+    b.classList.add('wrong'); paintFace($('qFace'), 'shock');
+    $('qMsg').innerHTML = '<strong>Not this time.</strong> ' + q[3];
+    var n = waitFor(), label = g.from === 'fall' ? 'START AGAIN' : 'PLAY';
+    go.className = 'b3'; go.disabled = true;
+    go.onclick = g.from === 'fall' ? function(){ startLevel(g.li); } : function(){ play(); };
+    go.innerHTML = ic('play') + label + ' ' + n;
+    clearInterval(g.waitT);
+    g.waitT = setInterval(function(){ n--; if(n > 0) go.innerHTML = ic('play') + label + ' ' + n; else { clearInterval(g.waitT); go.disabled = false; go.innerHTML = ic('play') + label; } }, 1000);
+  }
+  go.hidden = false;
+}
+function play(){ var g = GAME; g.state = 'play'; g.last = performance.now(); g.acc = 0; show(null); hud(); }
+var POWS = [
+  { k:'jet', ic:'rocket', name:'JETPACK', txt:'Flies you straight up 60 m' },
+  { k:'shoes', ic:'sneaker', name:'SPRING SHOES', txt:'Your next 15 bounces go higher' },
+  { k:'shield', ic:'shield', name:'SHIELD', txt:'Catches you the first time you fall' }
+];
+function powers(){
+  var box = $('pows');
+  box.innerHTML = POWS.map(function(p, i){ return '<button type="button" data-i="' + i + '"><i class="pi" style="--k:' + ['#ef4d3c', '#2d8fd0', '#3cc46c'][i] + '">' + ic(p.ic) + '</i><b>' + p.name + '</b><span>' + p.txt + '</span></button>'; }).join('');
+  [].forEach.call(box.querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ var k = POWS[+b.getAttribute('data-i')].k, g = GAME;
+    if(k === 'jet') g.jet = 60 / 2 / 26;   // 60 metres at the jetpack's speed
+    if(k === 'shoes') g.shoes = 15;
+    if(k === 'shield') g.shield = true;
+    play(); }); });
+  show('pow');
+}
+
+/* ---------- drawing ---------- */
+var CLOUDS = [];
+for(var ci = 0; ci < 14; ci++) CLOUDS.push({ x:Math.random(), y:ci * 9 + Math.random() * 6, s:.7 + Math.random() * .6 });
+var STARS = [];
+for(var si = 0; si < 90; si++) STARS.push({ x:Math.random(), y:Math.random(), r:Math.random() });
+function cloud(x, cx0, cy0, s){
+  x.fillStyle = 'rgba(255,255,255,.9)';
+  [[0, 0, 1], [-.9, .25, .7], [.9, .25, .75], [-.4, -.35, .75], [.45, -.3, .7]].forEach(function(p){ x.beginPath(); x.arc(cx0 + p[0] * 40 * s, cy0 + p[1] * 40 * s, p[2] * 38 * s, 0, 7); x.fill(); });
+  x.fillRect(cx0 - 60 * s, cy0, 120 * s, 28 * s);
+}
+function lerpC(a, b, t){ return 'rgb(' + [0, 1, 2].map(function(i){ return Math.round(a[i] + (b[i] - a[i]) * t); }).join(',') + ')'; }
+function skyAt(f){
+  // day, then golden, then a pink and purple sunset, then night up near the flag
+  var K = [[0, [95, 182, 236], [166, 220, 245]], [.35, [120, 180, 230], [252, 222, 168]], [.65, [104, 78, 156], [244, 150, 128]], [1, [24, 30, 70], [64, 58, 120]]];
+  for(var i = 0; i < K.length - 1; i++) if(f <= K[i + 1][0]){ var t = (f - K[i][0]) / (K[i + 1][0] - K[i][0]); return [lerpC(K[i][1], K[i + 1][1], t), lerpC(K[i][2], K[i + 1][2], t)]; }
+  return [lerpC(K[3][1], K[3][1], 0), lerpC(K[3][2], K[3][2], 0)];
+}
+function draw(now){
+  var x = cx; x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  var g = GAME && GAME.L ? GAME : null;
+  var f = g ? Math.min(1, g.cam * 2 / g.L.goal) : 0, sk = skyAt(f);
+  var grd = x.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, sk[0]); grd.addColorStop(1, sk[1]);
+  x.fillStyle = grd; x.fillRect(0, 0, W, H);
+  if(f > .6){ x.fillStyle = '#fff'; STARS.forEach(function(s){ x.globalAlpha = Math.min(1, (f - .6) * 3) * (.4 + .6 * s.r); x.fillRect(s.x * W, s.y * H, 1.5 + s.r * 1.5, 1.5 + s.r * 1.5); }); x.globalAlpha = 1; }
+  if(!g){ var gy0 = H - (SMALL ? 34 : 56); x.fillStyle = '#8a5a34'; x.fillRect(0, gy0, W, H - gy0); x.fillStyle = '#5cb83f'; x.fillRect(0, gy0 - 3, W, 12); x.fillStyle = '#4a9a33'; x.fillRect(0, gy0 + 9, W, 3); return; }
+  function sx(wx){ return COLX + wx * U; }
+  function sy(wy){ return H - (wy - g.cam) * U; }
+  // clouds drift past slower than the platforms
+  var span = H + 300;
+  CLOUDS.forEach(function(c){ var yy = H + 150 - ((c.y / 126 * span + g.cam * U * .35) % span); var xx = ((c.x * (W + 300) + now * .008) % (W + 300)) - 150; x.globalAlpha = 1 - f * .6; cloud(x, xx, yy, c.s * Math.max(.6, H / 900)); }); x.globalAlpha = 1;
+  // the ground at the bottom
+  var gy = sy(0);
+  if(gy < H + 10){ x.fillStyle = '#8a5a34'; x.fillRect(0, gy, W, H - gy + 2); x.fillStyle = '#5cb83f'; x.fillRect(0, gy - 3, W, 12); x.fillStyle = '#4a9a33'; x.fillRect(0, gy + 9, W, 3); }
+  // film strip edges: go off one side and you come back on the other
+  [COLX - U * .45, COLX + COLPX].forEach(function(X){ x.fillStyle = 'rgba(22,32,59,.82)'; x.fillRect(X, 0, U * .45, H); x.fillStyle = 'rgba(255,255,255,.55)'; var off = ((g.cam * U) % (U * .7) + U * .7) % (U * .7); for(var yy = -U + off; yy < H; yy += U * .7) x.fillRect(X + U * .12, yy, U * .21, U * .32); });
+  // the flag at the top
+  var top = g.L.goal / 2, fy = sy(top);
+  if(fy > -U * 3){ var fx = sx(COLW / 2 + COLW * .3); x.strokeStyle = '#16203b'; x.lineWidth = Math.max(3, U * .1); x.beginPath(); x.moveTo(fx, fy); x.lineTo(fx, fy - U * 2.4); x.stroke();
+    x.fillStyle = '#ffd23f'; x.beginPath(); x.moveTo(fx, fy - U * 2.4); x.lineTo(fx + U * 1.3, fy - U * 2); x.lineTo(fx, fy - U * 1.6); x.closePath(); x.fill(); x.strokeStyle = '#16203b'; x.lineWidth = 2; x.stroke(); }
+  x.save(); x.beginPath(); x.rect(COLX, 0, COLPX, H); x.clip();
+  var h = U * .4;
+  g.plats.forEach(function(q){
+    var X = sx(q.x - q.w / 2), Y = sy(q.y), w = q.w * U;
+    if(Y < -h * 3 || Y > H + h) return;
+    if(q.floor) return;
+    var a = 1; x.save();
+    if(q.gone){ a = Math.max(0, 1 - q.fall * 1.5); x.translate(X + w / 2, Y); x.rotate(q.t === 'b' ? q.fall * .6 : 0); x.translate(-(X + w / 2), -Y); }
+    drawPlat(x, X, Y, w, h, q.finish ? 'n' : q.t, a); x.restore();
+    if(q.s && !q.gone){ q.boing = Math.max(0, (q.boing || 0) - .06); drawSpring(x, sx(q.x + q.w * .2), Y, U, q.boing); }
+  });
+  // jetpack exhaust
+  g.parts = g.parts.filter(function(pt){ pt.t += 1 / 60; pt.x += pt.vx / 60; pt.y += pt.vy / 60; return pt.t < .5; });
+  g.parts.forEach(function(pt){ x.globalAlpha = 1 - pt.t * 2; x.fillStyle = pt.t < .15 ? '#ffd23f' : '#ff9a2e'; x.beginPath(); x.arc(sx(pt.x), sy(pt.y), U * (.18 - pt.t * .2), 0, 7); x.fill(); }); x.globalAlpha = 1;
+  // Mr White-bot
+  var p = g.p;
+  if(g.state === 'falling'){
+    g.shards.forEach(function(s){ var sp = SPR.shock; x.save(); x.translate(sx(s.x), sy(s.y)); x.rotate(s.r); x.drawImage(sp, s.sx * sp.width / 2, s.sy * sp.height / 2, sp.width / 2, sp.height / 2, -U * .3, -U * .3, U * .6, U * .6); x.restore(); });
+  } else if(SPR.smile){
+    p.sq = Math.max(0, p.sq - .08);
+    var sw = U * 1.15 * (1 + p.sq * .18), sh = U * 1.15 * (1 - p.sq * .18);
+    [0, -COLW, COLW].forEach(function(o){ var px = sx(p.x + o); if(px < COLX - U || px > COLX + COLPX + U) return; x.save(); x.translate(px, sy(p.y) - sh / 2); x.rotate(p.vx / VMAX * .18);
+      if(g.jet > 0){ x.fillStyle = '#ef4d3c'; rr(x, -sw * .62, -sh * .1, sw * .2, sh * .55, sw * .05); x.fill(); rr(x, sw * .42, -sh * .1, sw * .2, sh * .55, sw * .05); x.fill(); }
+      if(g.shoes > 0){ x.fillStyle = '#2d8fd0'; rr(x, -sw * .42, sh * .44, sw * .32, sh * .14, sw * .05); x.fill(); rr(x, sw * .1, sh * .44, sw * .32, sh * .14, sw * .05); x.fill(); }
+      x.drawImage(SPR.smile, -sw / 2, -sh / 2, sw, sh);
+      if(g.shield){ x.strokeStyle = 'rgba(60,196,108,.85)'; x.lineWidth = Math.max(3, U * .08); x.beginPath(); x.arc(0, 0, sw * .78, 0, 7); x.stroke(); }
+      x.restore(); });
+  }
+  x.restore();
+  if(g.flash > 0){ x.fillStyle = 'rgba(255,255,255,' + (g.flash * .3).toFixed(3) + ')'; x.fillRect(0, 0, W, H); g.flash = Math.max(0, g.flash - .06); }
+}
+
+/* ---------- menu ---------- */
+var PAGE = -1, PER = 10, PAGES = Math.ceil(NL / PER);
+function renderMenu(){
+  var h = '', top = 0;
+  for(var t = 0; t < NL; t++) if(t === 0 || SAVE.stars[t - 1]) top = t;
+  if(PAGE < 0) PAGE = Math.floor(top / PER);
+  $('pgTxt').textContent = (PAGE * PER + 1) + ' TO ' + Math.min(NL, PAGE * PER + PER);
+  $('pgPrev').disabled = PAGE === 0; $('pgNext').disabled = PAGE >= PAGES - 1;
+  for(var i = PAGE * PER; i < Math.min(NL, PAGE * PER + PER); i++){
+    var open = i === 0 || SAVE.stars[i - 1], st = SAVE.stars[i] || 0;
+    h += '<button class="lvb" type="button" data-li="' + i + '"' + (open ? '' : ' disabled') + '>' + (open ? '<span class="n">' + (i + 1) + '</span><span class="stars">' + [1, 2, 3].map(function(k){ return '<span class="' + (k <= st ? 'on' : '') + '">' + ic('star') + '</span>'; }).join('') + '</span>' : '<span class="n">' + ic('lock') + '</span>') + '</button>';
+  }
+  for(var f = Math.min(NL, PAGE * PER + PER) - PAGE * PER; f < PER; f++) h += '<span class="lvb gap" aria-hidden="true"></span>';   // keeps the panel the same size on the last page
+  $('levels').innerHTML = h;
+  [].forEach.call(document.querySelectorAll('.lvb[data-li]'), function(b){ b.addEventListener('click', function(){ startLevel(+b.getAttribute('data-li')); }); });
+}
+$('cTilt').addEventListener('click', function(){ setCtrl('tilt'); });
+$('cBtns').addEventListener('click', function(){ setCtrl('buttons'); });
+$('pgPrev').addEventListener('click', function(){ if(PAGE > 0){ PAGE--; renderMenu(); } });
+$('pgNext').addEventListener('click', function(){ if(PAGE < PAGES - 1){ PAGE++; renderMenu(); } });
+var KEYP = [['n', 0, 'PLANK', 'Bounce off it'], ['m', 0, 'SLIDER', 'Moves side to side'], ['b', 0, 'SNAPPER', 'One bounce, then it snaps'], ['v', 0, 'CLOUD', 'One bounce, then it fades'], ['n', 1, 'SPRING', 'Bounces you much higher']];
+function heroLoop(t){
+  if(!$('menu').hidden && SPR.smile){
+    var c = $('heroCv'), h = c.getContext('2d'); h.clearRect(0, 0, 240, 240);
+    var ph = (t / 800) % 1, up = 4 * ph * (1 - ph), sq = ph < .08 || ph > .92 ? .12 : 0;
+    drawPlat(h, 40, 206, 160, 26, 'n', 1);
+    h.drawImage(SPR.smile, 120 - 66 * (1 + sq), 206 - 132 * (1 - sq) - up * 70, 132 * (1 + sq), 132 * (1 - sq));
+  }
+  requestAnimationFrame(heroLoop);
+}
+var fontReady = document.fonts && document.fonts.load ? document.fonts.load('40px "Luckiest Guy"').catch(function(){}) : Promise.resolve();
+Promise.all(['smile', 'shock', 'stare'].map(loadFace).concat([fontReady])).then(function(){
+  makeSprites();
+  $('key').innerHTML = KEYP.map(function(k){ return '<div><img alt="" src="' + platImg(k[0], k[1]) + '"><b>' + k[2] + '</b><span>' + k[3] + '</span></div>'; }).join('');
+  setCtrl(CTRL); renderMenu(); requestAnimationFrame(frame); requestAnimationFrame(heroLoop);
+});
+</script>
+<script>
+(function(){
+  // reads the question and the answers out loud, for children who are still learning to read
+  var b = document.getElementById('qSay'); if(!b) return;
+  b.addEventListener('click', function(){
+    if(!window.speechSynthesis) return;
+    var q = document.getElementById('qText').textContent;
+    var a = [].map.call(document.querySelectorAll('#qAns button'), function(x){ return x.textContent.slice(1); });
+    var u = new SpeechSynthesisUtterance(q + ' ... ' + a.join('. Or, ') + '?');
+    var v = speechSynthesis.getVoices().filter(function(v){ return /en-GB/i.test(v.lang); })[0];
+    if(v) u.voice = v; u.lang = 'en-GB'; u.rate = .9;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
+})();
+</script>
+</body>
+</html>
