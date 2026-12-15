@@ -572,13 +572,13 @@ function step(g){
     if(q.gone){ q.fall += DT; q.y -= q.fall * 18 * DT; return; }
     if(g.jet > 0 || p.vy > 0 || y0 < q.y || p.y > q.y) return;
     if(Math.abs(p.x - q.x) > q.w / 2 + .38 && !q.floor) return;
-    if(q.t === 'b'){ q.gone = true; return; }
+    // snappers and clouds take one bounce, then go
     p.y = q.y; p.sq = 1; g.lastLand = q.y;
     var spring = q.s && Math.abs(p.x - (q.x + q.w * .2)) < .7;
     if(spring) q.boing = 1;
     p.vy = spring ? SPRING : g.shoes > 0 ? JUMP * 1.28 : JUMP;
     if(g.shoes > 0 && !spring){ g.shoes--; hud(); }
-    if(q.t === 'v'){ q.gone = true; }
+    if(q.t === 'v' || q.t === 'b'){ q.gone = true; }
     if(q.finish) win();
   });
   if(p.y > g.max){ var before = metres(g.max); g.max = p.y; if(metres(g.max) !== before) hud(); }
@@ -769,7 +769,7 @@ $('cTilt').addEventListener('click', function(){ setCtrl('tilt'); });
 $('cBtns').addEventListener('click', function(){ setCtrl('buttons'); });
 $('pgPrev').addEventListener('click', function(){ if(PAGE > 0){ PAGE--; renderMenu(); } });
 $('pgNext').addEventListener('click', function(){ if(PAGE < PAGES - 1){ PAGE++; renderMenu(); } });
-var KEYP = [['n', 0, 'PLANK', 'Bounce off it'], ['m', 0, 'SLIDER', 'Moves side to side'], ['b', 0, 'SNAPPER', 'Breaks if you land on it'], ['v', 0, 'CLOUD', 'One bounce, then it goes'], ['n', 1, 'SPRING', 'Bounces you much higher']];
+var KEYP = [['n', 0, 'PLANK', 'Bounce off it'], ['m', 0, 'SLIDER', 'Moves side to side'], ['b', 0, 'SNAPPER', 'One bounce, then it snaps'], ['v', 0, 'CLOUD', 'One bounce, then it fades'], ['n', 1, 'SPRING', 'Bounces you much higher']];
 function heroLoop(t){
   if(!$('menu').hidden && SPR.smile){
     var c = $('heroCv'), h = c.getContext('2d'); h.clearRect(0, 0, 240, 240);
