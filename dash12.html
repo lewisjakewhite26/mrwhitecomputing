@@ -204,6 +204,7 @@
 
 <script>
 var DASH_WARMUP = true;
+var DASH_EASY = { speed:.85, gap:1 };
 /*CORE*/
 var CORE = (function(){
   // units are blocks; y is up from the ground; the cube is one block
@@ -229,7 +230,7 @@ var CORE = (function(){
     { name:'Take 4', speed:9.4, len:670, gap:[4,6], seed:41, sky:'#1d3b4d', cps:0, pool:['s2s2','st3','b3','hop','s2s1','pd','bb'], desc:'Pairs of spikes and big steps' },
     { name:'Take 5', speed:9.6, len:690, gap:[4,6], seed:59, sky:'#3b2050', cps:0, pool:['ring','ps','st','s2','bb','ring','s2s1'], desc:'Lots of rings over spike pits' },
     { name:'Take 6', speed:9.8, len:700, gap:[4,6], seed:61, sky:'#13403a', cps:0, pool:['plat','ps2','ps','b3','s2s2','st3'], desc:'Running along platforms with gaps in them' },
-    { name:'Take 7', speed:10.0, len:720, gap:[4,6], seed:71, sky:'#4a1f1f', cps:0, pool:['high','hring','pd','s2s1','st','tower'], desc:'Pads, rings and a staircase up into the air' },
+    { name:'Take 7', speed:10.0, len:720, gap:[4,6], seed:71, sky:'#4a1f1f', cps:0, pool:['high','hring','pd','s2s1','st','tower'], desc:'Jump pads and high blocks' },
     { name:'Take 8', speed:10.2, len:730, gap:[4,5], seed:83, sky:'#1f2a52', cps:0, pool:['s2s2','bb','ps2','ring','st3','s2s1','plat'], desc:'Less room between the spikes' },
     { name:'Take 9', speed:10.3, len:740, gap:[4,6], seed:97, sky:'#2f1d47', cps:0, pool:['tower','plat','hring','ring2','high','bb'], desc:'Everything from the last few levels, mixed up' },
     { name:'Take 10', speed:10.4, len:750, gap:[4,5], seed:101, sky:'#123a46', cps:0, pool:['ring','hring','ps2','s2s2','plat','ring'], desc:'Rings, then spikes, then rings again' },
@@ -251,14 +252,20 @@ var CORE = (function(){
 
   function build(li, only){
     var L = LEVELS[li], r = rng(L.seed), objs = [], gaps = [], x = 14, last = '';
-    var pool = L.pool;
-    while(x < L.len){
+    // younger year groups get the same takes run slower, with more room between pieces
+    var E = typeof DASH_EASY !== 'undefined' ? DASH_EASY : { speed:1, gap:0 };
+    var speed = Math.round(L.speed * E.speed * 10) / 10, gapR = [L.gap[0] + E.gap, L.gap[1] + E.gap], LEN = Math.round(L.len * E.speed);
+    // some pieces need a fast run: slower than this, a jump runs out of air over the spikes (checked with the solver below)
+    var MINSP = { s2:8.4, s2s1:8.4, s2s2:8.4, hring:8.4, tower:10.5, st3:8.4, ring:8, pd:7.2, high:7.2, ring2:10.4, s3:99, bs3:99 };
+    var pool = L.pool.filter(function(k){ return !(MINSP[k] > speed); });
+    if(!pool.length) pool = ['s1', 'b1', 'b3', 'st', 'hop'];
+    while(x < LEN){
       var k; do { k = only || pool[Math.floor(r() * pool.length)]; } while(!only && k === last && pool.length > 1);
       last = k;
       // a pad needs a long run-up, or a late jump carries you straight over it
       var rows = T[k]; if(rows[rows.length - 1][0] === 'p' && gaps.length && gaps[gaps.length - 1].w < 7){ x += 7 - gaps[gaps.length - 1].w; gaps[gaps.length - 1].w = 7; }
       var w = stamp(T[k], x, objs);
-      var g = L.gap[0] + Math.floor(r() * (L.gap[1] - L.gap[0] + 1));
+      var g = gapR[0] + Math.floor(r() * (gapR[1] - gapR[0] + 1));
       if(T[k].join('').indexOf('o') >= 0) g = Math.max(g, 6); // time to land after a ring
       gaps.push({ x:x + w, w:g });
       x += w + g;
@@ -271,7 +278,7 @@ var CORE = (function(){
       cps.push(best.x + 1);
     }
     objs.forEach(function(o, i){ o.id = i + 1; });
-    var wd = world(objs, len, L.speed, cps); wd.gaps = gaps; return wd;
+    var wd = world(objs, len, speed, cps); wd.gaps = gaps; return wd;
   }
   // the start of the empty run of ground just before x: a safe place to carry on from
   function resumeAt(w, x){ var best = 0; (w.gaps || []).forEach(function(g){ if(g.w >= 3 && g.x <= x - 0.5) best = g.x; }); return best; }
@@ -303,6 +310,8 @@ var CORE = (function(){
       var col = w.grid[gx]; if(!col) continue;
       for(var i = 0; i < col.length; i++){
         var o = col[i];
+        // after five crashes on the same piece, that piece goes see-through and can't hurt you
+        if(w.ghostTo && o.x >= w.ghostFrom && o.x < w.ghostTo && (o.t === '#' || o.t === '^')) continue;
         if(o.t === '#'){
           if(!hit(s.x, s.y, 1, 1, o.x, o.y, 1, 1)) continue;
           if(s.vy <= 0 && py0 >= o.y + 1 - 0.3 + mb){ s.y = o.y + 1; s.vy = 0; g = true; }
@@ -496,9 +505,16 @@ function startLevel(li, keepAtt){
   GAME = { li:li, w:w, s:CORE.spawn(0), held:false, cpi:-1, att:1, qRight:0, qAll:0, state:'play', camY:0, trail:[], shards:[], acc:0, last:performance.now(), tt:0, flash:0, cpFlash:0 };
   showScreen(null); $('hud').hidden = false;
 }
+var GHOST_AFTER = 5, COUNT_MS = 3000;
 function respawn(x){
   var g = GAME;
-  g.s = CORE.spawn(x); g.spawnX = x; g.held = false; g.trail = []; g.shards = []; g.att++; g.state = 'play'; g.last = performance.now(); g.acc = 0;
+  g.s = CORE.spawn(x); g.spawnX = x; g.held = false; g.trail = []; g.shards = []; g.att++; g.acc = 0;
+  // stuck on the same piece five times: the next try lets you run straight through it
+  var stuck = (g.stuck || {})[x] || 0;
+  if(stuck >= GHOST_AFTER){ var nx = (g.w.gaps || []).filter(function(gp){ return gp.x > x + .5; })[0]; g.w.ghostFrom = x; g.w.ghostTo = nx ? nx.x : x + 12; }
+  else { g.w.ghostFrom = 0; g.w.ghostTo = 0; }
+  // a 3, 2, 1 before the run starts, so there's time to get ready
+  g.state = 'count'; g.countEnd = performance.now() + COUNT_MS;
   showScreen(null); $('hud').hidden = false;
 }
 
@@ -545,12 +561,14 @@ function frame(now){
       if(!g.s.g && g.s.x - (g.trail.length ? g.trail[g.trail.length - 1].x : -9) > .2) g.trail.push({ x:g.s.x, y:g.s.y, a:1 });
     }
   }
+  if(g && g.state === 'count' && now >= g.countEnd){ g.state = 'play'; g.last = now; }
   if(g && g.state === 'dying'){ var d2 = Math.min(.05, (now - g.last) / 1000); g.last = now; g.shards.forEach(function(p){ p.vy -= 40 * d2; p.x += p.vx * d2; p.y += p.vy * d2; p.r += p.vr * d2; }); }
   if(g) draw(g, now);
 }
 
 function crash(){
   var g = GAME; g.state = 'dying'; g.held = false;
+  var at = CORE.resumeAt(g.w, g.s.x); g.stuck = g.stuck || {}; g.stuck[at] = (g.stuck[at] || 0) + 1;
   var p = g.s; g.shards = [];
   for(var i = 0; i < 4; i++){ var a = (i % 2), b = (i / 2 | 0); g.shards.push({ sx:a, sy:b, x:p.x + a * .5, y:p.y + (1 - b) * .5, vx:(a ? 1 : -1) * (2 + Math.random() * 3) + 2, vy:6 + Math.random() * 6, r:0, vr:(Math.random() - .5) * 12 }); }
   for(var j = 0; j < 14; j++) g.shards.push({ dot:1, x:p.x + .5, y:p.y + .5, vx:(Math.random() - .5) * 14, vy:Math.random() * 12, r:0, vr:0 });
@@ -645,7 +663,7 @@ function draw(g, now){
 
   // attempt number sits in the world at the start, like the real game
   var ax = sx((g.spawnX || 0) + 4);
-  if(ax > -600){ x.fillStyle = 'rgba(255,255,255,.22)'; x.font = '800 ' + (U * .62) + 'px ' + getComputedStyle(document.body).fontFamily; x.fillText('Attempt ' + g.att, ax, sy(4.2)); }
+  if(ax > -600 && g.state !== 'count'){ x.fillStyle = 'rgba(255,255,255,.22)'; x.font = '800 ' + (U * .62) + 'px ' + getComputedStyle(document.body).fontFamily; x.fillText('Attempt ' + g.att, ax, sy(4.2)); }
 
   var x0 = Math.floor(s.x - px / U) - 1, x1 = Math.ceil(s.x + (W - px) / U) + 1;
   var solid = g.w.solid;
@@ -653,6 +671,8 @@ function draw(g, now){
     var col = g.w.grid[gx]; if(!col) continue;
     col.forEach(function(o){
       var X = sx(o.x), Y = sy(o.y + 1);
+      var ghost = g.w.ghostTo && o.x >= g.w.ghostFrom && o.x < g.w.ghostTo && (o.t === '#' || o.t === '^');
+      x.globalAlpha = ghost ? .25 : 1;
       if(o.t === '#'){
         x.fillStyle = '#15171c'; x.fillRect(X, Y, U + .5, U + .5);
         x.fillStyle = '#ffd23f'; var t = Math.max(3, U * .07);
@@ -694,6 +714,8 @@ function draw(g, now){
     for(var hy = (gyy % (U * .5)) - U * .5; hy < gyy; hy += U * .5){ x.fillRect(FX + U * .08, hy + U * .12, U * .16, U * .24); x.fillRect(FX + U * .66, hy + U * .12, U * .16, U * .24); }
   }
 
+  x.globalAlpha = 1;
+  if(g.w.ghostTo && s.x < g.w.ghostTo + 2){ x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '700 ' + (U * .38) + 'px ' + getComputedStyle(document.body).fontFamily; x.textAlign = 'center'; x.fillText('The faded part can\u2019t hurt you this time', W / 2, H * .15); x.textAlign = 'left'; }
   // trail
   g.trail = g.trail.filter(function(t){ t.a -= .045; return t.a > 0 && sx(t.x) > -U; });
   g.trail.forEach(function(t){ x.fillStyle = 'rgba(255,210,63,' + (t.a * .5).toFixed(3) + ')'; var z = U * .28 * t.a; x.fillRect(sx(t.x) + U * .3 - z / 2, sy(t.y) - U * .3 - z / 2, z, z); });
@@ -711,6 +733,12 @@ function draw(g, now){
     x.drawImage(SPR.smile, -U / 2, -U / 2, U, U); x.restore();
   }
 
+  if(g.state === 'count'){
+    var left = Math.max(1, Math.ceil((g.countEnd - now) / 1000)), fr = 1 - ((g.countEnd - now) / 1000 % 1);
+    x.save(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = Math.max(0, 1 - fr * .6);
+    x.font = '800 ' + Math.round(U * (2.4 + fr * .6)) + 'px ' + getComputedStyle(document.body).fontFamily;
+    x.lineWidth = U * .18; x.strokeStyle = 'rgba(11,12,15,.8)'; x.strokeText(left, W / 2, H * .42); x.fillStyle = '#ffd23f'; x.fillText(left, W / 2, H * .42); x.restore();
+  }
   if(g.flash > 0){ x.fillStyle = 'rgba(255,255,255,' + (g.flash * .35).toFixed(3) + ')'; x.fillRect(0, 0, W, H); g.flash = Math.max(0, g.flash - .06); }
   if(g.cpFlash > 0){
     x.globalAlpha = Math.min(1, g.cpFlash * 2); x.fillStyle = '#3ddc84'; x.font = '800 ' + (U * .42) + 'px ' + getComputedStyle(document.body).fontFamily;
