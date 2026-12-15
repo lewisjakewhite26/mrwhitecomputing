@@ -396,8 +396,8 @@ var SMASH = (function(){
   function shake(S, dir){
     S.bodies.forEach(function(b){
       var m = b.getMass(), u = b.getUserData(); b.setAwake(true);
-      b.applyLinearImpulse(V(dir * 1.5 * m, 1.2 * m), b.getWorldPoint(V(0, .3)), true);
-      if(!u.dead && u.mat !== 'bang'){ u.dmg += u.mat === 'glass' ? 3 : 1.5; if(u.dmg > u.hp){ u.dead = true; S.broken.push(b); } }
+      b.applyLinearImpulse(V(dir * 1.3 * m, 1.05 * m), b.getWorldPoint(V(0, .3)), true);
+      if(!u.dead && u.mat !== 'bang'){ u.dmg += u.mat === 'glass' ? 3 : 1.2; if(u.dmg > u.hp){ u.dead = true; S.broken.push(b); } }
     });
   }
   function destroyReel(S, r){ var i = S.live.indexOf(r); if(i > -1) S.live.splice(i, 1); S.world.destroyBody(r); }
