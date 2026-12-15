@@ -145,7 +145,7 @@
     <div class="hero">
       <canvas id="heroCv" width="300" height="300"></canvas>
       <h1>Mr White-bot Dash</h1>
-      <p class="lead">Get Mr White-bot to the end of each take without crashing. When he does crash you&rsquo;ll get a question about making videos: a right answer lets you carry on from that spot, but a wrong one means a ten-second wait and a trip back to the start.</p>
+      <p class="lead">Get Mr White-bot to the end of each take without crashing. When he does crash you&rsquo;ll get a question about making videos: a right answer lets you carry on from that spot, but a wrong one means a short wait and a trip back to the start.</p>
       <div class="how">
         <div class="k"><svg class="i" viewBox="0 0 256 256" style="font-size:32px;color:var(--yel)"><path data-ic="hand"/></svg></div><div>Tap to jump, or hold to keep jumping.</div>
         <div class="k"><svg class="sw" viewBox="0 0 40 40"><path d="M6 34a14 14 0 0 1 28 0z" fill="#ffd23f"/></svg></div><div>Yellow pads launch you up high.</div>
@@ -608,12 +608,15 @@ function ask(){
   });
   showScreen('q'); $('hud').hidden = true;
 }
+// waits after a wrong answer: 3 seconds, then 5, 7 and 10 if they keep getting them wrong; a right answer resets it
+var WAITS = [3, 5, 7, 10], WRONGS = 0;
+function waitFor(){ var n = WAITS[Math.min(WRONGS, WAITS.length - 1)]; WRONGS++; return n; }
 function answer(b, ok, q){
   var g = GAME, box = $('qAns'); box.classList.add('locked');
   [].forEach.call(box.children, function(x){ if(x.textContent.slice(1) === q[1]) x.classList.add('right'); });
   var go = $('qGo');
   if(ok){
-    g.qRight++; paintFace($('qFace'), 'smile');
+    WRONGS = 0; g.qRight++; paintFace($('qFace'), 'smile');
     $('qMsg').innerHTML = '<strong>Right.</strong> ' + q[3];
     var rx = CORE.resumeAt(g.w, g.crashX);
     go.innerHTML = ic('play') + 'Carry on';
@@ -621,7 +624,7 @@ function answer(b, ok, q){
   } else {
     b.classList.add('wrong'); paintFace($('qFace'), 'stare');
     $('qMsg').innerHTML = '<strong>Not this time.</strong> ' + q[3];
-    var n = 10; go.disabled = true; go.onclick = function(){ respawn(0); };
+    var n = waitFor(); go.disabled = true; go.onclick = function(){ respawn(0); };
     go.innerHTML = ic('redo') + 'Back to the start in ' + n;
     clearInterval(g.waitT);
     g.waitT = setInterval(function(){ n--; if(n > 0){ go.innerHTML = ic('redo') + 'Back to the start in ' + n; } else { clearInterval(g.waitT); go.disabled = false; go.innerHTML = ic('redo') + 'Back to the start'; } }, 1000);

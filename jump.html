@@ -670,11 +670,14 @@ function ask(why){
   });
   show('q');
 }
+// waits after a wrong answer: 3 seconds, then 5, 7 and 10 if they keep getting them wrong; a right answer resets it
+var WAITS = [3, 5, 7, 10], WRONGS = 0;
+function waitFor(){ var n = WAITS[Math.min(WRONGS, WAITS.length - 1)]; WRONGS++; return n; }
 function answer(b, ok, q){
   var g = GAME, box = $('qAns'), go = $('qGo'); box.classList.add('locked');
   [].forEach.call(box.children, function(x){ if(x.textContent.slice(1) === q[1]) x.classList.add('right'); });
   if(ok){
-    paintFace($('qFace'), 'smile');
+    WRONGS = 0; paintFace($('qFace'), 'smile');
     $('qMsg').innerHTML = '<strong>Right.</strong> ' + q[3];
     go.className = 'b3 g'; go.disabled = false;
     if(g.from === 'fall'){ var y = Math.max(0, g.lastLand); go.innerHTML = ic('play') + 'CARRY ON'; go.onclick = function(){ resumeAt(y); }; }
@@ -682,7 +685,7 @@ function answer(b, ok, q){
   } else {
     b.classList.add('wrong'); paintFace($('qFace'), 'shock');
     $('qMsg').innerHTML = '<strong>Not this time.</strong> ' + q[3];
-    var n = 10, label = g.from === 'fall' ? 'START AGAIN' : 'PLAY';
+    var n = waitFor(), label = g.from === 'fall' ? 'START AGAIN' : 'PLAY';
     go.className = 'b3'; go.disabled = true;
     go.onclick = g.from === 'fall' ? function(){ startLevel(g.li); } : function(){ play(); };
     go.innerHTML = ic('play') + label + ' ' + n;
