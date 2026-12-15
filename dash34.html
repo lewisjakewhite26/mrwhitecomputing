@@ -39,7 +39,7 @@
   .how{margin-top:26px;display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center;font-size:17px;color:var(--tx)}
   .how .k{width:40px;height:40px;display:grid;place-items:center}
   .how svg.sw{width:34px;height:34px}
-  .lv{display:flex;flex-direction:column;border-top:1px solid var(--edge)}
+  .lv{display:flex;flex-direction:column;border-top:1px solid var(--edge);max-height:calc(100vh - 120px);overflow-y:auto;-webkit-overflow-scrolling:touch}
   .row{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:18px;min-height:96px;padding:10px 6px;border-bottom:1px solid var(--edge);text-align:left;width:100%}
   .row .n{font:700 30px/1 var(--mono);color:var(--yel)}
   .row b{display:block;font-size:24px;font-weight:800}
@@ -92,6 +92,7 @@
     .scr > div{margin:auto}
     #menu{padding-top:calc(env(safe-area-inset-top) + 60px)}
     .mwrap{grid-template-columns:1fr;gap:20px}
+    .lv{max-height:none;overflow:visible}
     .hero canvas{width:72px;height:72px;margin-bottom:10px}
     h1{font-size:32px}
     .lead{font-size:16px;margin-top:10px;max-width:none}
@@ -209,10 +210,21 @@ var CORE = (function(){
     bs3:['#...^^^'], s2s2:['^^..^^'], hring:['......o..#####','.........#####','p...^^^^^^^^^^'],
     tower:['......##','....##..','..##....','##......']
   };
+  // about 70 seconds each when played straight through; with crashes and questions the set takes about 45 minutes
   var LEVELS = [
     { name:'Take 1', speed:8.2, len:610, gap:[5,8], seed:11, sky:'#2b1d4d', cps:0, pool:['s1','s2','b1','b3','st','hop','s1s1','bsp','pd'], desc:'Spikes and blocks to jump' },
     { name:'Take 2', speed:9.0, len:680, gap:[4,7], seed:23, sky:'#14284d', cps:0, pool:['s2','b3','st','ps','bb','pd','high','s2s1','ring','st3'], desc:'Faster, and the jump pads start turning up' },
     { name:'Take 3', speed:10.2, len:780, gap:[4,6], seed:37, sky:'#43162b', cps:0, pool:['ps','ring','st3','bb','high','plat','ps2','s2s2','s2s1','pd'], desc:'Faster again, with yellow rings to tap in mid-air' },
+    { name:'Take 4', speed:9.4, len:670, gap:[4,6], seed:41, sky:'#1d3b4d', cps:0, pool:['s2s2','st3','b3','hop','s2s1','pd','bb'], desc:'Pairs of spikes and big steps' },
+    { name:'Take 5', speed:9.6, len:690, gap:[4,6], seed:59, sky:'#3b2050', cps:0, pool:['ring','ps','st','s2','bb','ring','s2s1'], desc:'Lots of rings over spike pits' },
+    { name:'Take 6', speed:9.8, len:700, gap:[4,6], seed:61, sky:'#13403a', cps:0, pool:['plat','ps2','ps','b3','s2s2','st3'], desc:'Running along platforms with gaps in them' },
+    { name:'Take 7', speed:10.0, len:720, gap:[4,6], seed:71, sky:'#4a1f1f', cps:0, pool:['high','hring','pd','s2s1','st','tower'], desc:'Pads, rings and a staircase up into the air' },
+    { name:'Take 8', speed:10.2, len:730, gap:[4,5], seed:83, sky:'#1f2a52', cps:0, pool:['s2s2','bb','ps2','ring','st3','s2s1','plat'], desc:'Less room between the spikes' },
+    { name:'Take 9', speed:10.3, len:740, gap:[4,6], seed:97, sky:'#2f1d47', cps:0, pool:['tower','plat','hring','ring2','high','bb'], desc:'Everything from the last few levels, mixed up' },
+    { name:'Take 10', speed:10.4, len:750, gap:[4,5], seed:101, sky:'#123a46', cps:0, pool:['ring','hring','ps2','s2s2','plat','ring'], desc:'Rings, then spikes, then rings again' },
+    { name:'Take 11', speed:10.5, len:760, gap:[4,5], seed:113, sky:'#45202f', cps:0, pool:['tower','st3','plat','bb','high','pd'], desc:'Up and down blocks the whole way' },
+    { name:'Take 12', speed:10.6, len:760, gap:[4,5], seed:127, sky:'#16324d', cps:0, pool:['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb'], desc:'Fast, with something every few blocks' },
+    { name:'Take 13', speed:10.7, len:770, gap:[4,5], seed:131, sky:'#2c1640', cps:0, pool:['hring','ring2','tower','s3','ps2','bs3'], desc:'The hardest pieces, back to back' },
     { name:'Final cut', speed:10.8, len:820, gap:[4,6], seed:53, sky:'#0f3534', cps:0, pool:['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb'], desc:'The quickest of the lot' }
   ];
   // the Year 3/4 game starts with a very gentle level
@@ -400,7 +412,11 @@ var QS = [
 var NL = CORE.LEVELS.length;
 function zeros(){ var a = []; for(var i = 0; i < NL; i++) a.push(0); return a; }
 var SAVE = { best:zeros(), done:zeros(), qi:0, order:null };
-try{ var sv = JSON.parse(localStorage.getItem('hbdash34') || 'null'); if(sv && sv.best){ SAVE = sv; if(SAVE.best.length !== NL){ SAVE.best = zeros(); SAVE.done = zeros(); } } }catch(e){}
+try{ var sv = JSON.parse(localStorage.getItem('hbdash34') || 'null'); if(sv && sv.best){ SAVE = sv;
+  // older saves had fewer levels: keep the early takes, and move the old last level (Final cut) to the new last place
+  if(SAVE.best.length !== NL){ var ob = SAVE.best, od = SAVE.done; SAVE.best = zeros(); SAVE.done = zeros();
+    for(var oi = 0; oi < ob.length - 1 && oi < NL - 1; oi++){ SAVE.best[oi] = ob[oi]; SAVE.done[oi] = od[oi]; }
+    SAVE.best[NL - 1] = ob[ob.length - 1]; SAVE.done[NL - 1] = od[od.length - 1]; } } }catch(e){}
 function save(){ try{ localStorage.setItem('hbdash34', JSON.stringify(SAVE)); }catch(e){} }
 function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 if(!SAVE.order || SAVE.order.length !== QS.length){ SAVE.order = shuffle(QS.map(function(_, i){ return i; })); SAVE.qi = 0; }
@@ -713,6 +729,10 @@ function renderMenu(){
   });
   $('levels').innerHTML = h;
   [].forEach.call(document.querySelectorAll('.row[data-li]'), function(b){ b.addEventListener('click', function(){ startLevel(+b.getAttribute('data-li')); }); });
+  // start the list at the furthest level they can play
+  var far = 0; for(var k = 0; k < NL; k++) if(k === 0 || SAVE.done[k - 1]) far = k;
+  var row = document.querySelector('.row[data-li="' + far + '"]'), box = $('levels');
+  if(row && box.scrollHeight > box.clientHeight) box.scrollTop = Math.max(0, row.offsetTop - box.offsetTop - 40);
 }
 
 function heroLoop(t){
