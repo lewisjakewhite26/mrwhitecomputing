@@ -216,7 +216,7 @@ var CORE = (function(){
     s1:['^'], s2:['^^'], b1:['#'], b3:['###'], st:['..##','####'], hop:['#...#'],
     pd:['p^^^'], s1s1:['^....^'], bsp:['###..^'],
     s3:['^^^'], ps:['...^...','#######'], ring:['..o..','.....','^^^^^'],
-    st3:['....##','..####','######'], bb:['#^#^#'], high:['.....######','...........','p....^^^^^^'],
+    st3:['......###','...######','#########'], bb:['#^#^#'], high:['.....######','...........','p....^^^^^^'],
     s2s1:['^^...^'], plat:['##^^##^^##'],
     ring2:['..o...o....','...........','^^^^^^^^^^^'], ps2:['..^....^..','##########'],
     bs3:['#...^^^'], s2s2:['^^..^^'], hring:['......o..#####','.........#####','p...^^^^^^^^^^'],
@@ -251,7 +251,7 @@ var CORE = (function(){
   }
 
   function build(li, only){
-    var L = LEVELS[li], r = rng(L.seed), objs = [], gaps = [], x = 14, last = '';
+    var L = LEVELS[li], r = rng(L.seed), objs = [], gaps = [], x = 20, last = '', first = true;
     // younger year groups get the same takes run slower, with more room between pieces
     var E = typeof DASH_EASY !== 'undefined' ? DASH_EASY : { speed:1, gap:0 };
     var speed = Math.round(L.speed * E.speed * 10) / 10, gapR = [L.gap[0] + E.gap, L.gap[1] + E.gap], LEN = Math.round(L.len * E.speed);
@@ -261,6 +261,9 @@ var CORE = (function(){
     if(!pool.length) pool = ['s1', 'b1', 'b3', 'st', 'hop'];
     while(x < LEN){
       var k; do { k = only || pool[Math.floor(r() * pool.length)]; } while(!only && k === last && pool.length > 1);
+      // every take opens with something simple, so nobody is stuck on the very first jump
+      if(first && !only){ var easy = pool.filter(function(e){ return ['s1', 'b1', 'b3', 's1s1', 'hop'].indexOf(e) > -1; }); k = easy.length ? easy[Math.floor(r() * easy.length)] : 's1'; }
+      first = false;
       last = k;
       // a pad needs a long run-up, or a late jump carries you straight over it
       var rows = T[k]; if(rows[rows.length - 1][0] === 'p' && gaps.length && gaps[gaps.length - 1].w < 7){ x += 7 - gaps[gaps.length - 1].w; gaps[gaps.length - 1].w = 7; }
