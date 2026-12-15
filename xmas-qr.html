@@ -23,6 +23,10 @@
   h2{font-size:clamp(1rem,3vh,1.7rem);font-weight:800;margin-top:4px;white-space:nowrap}
   p{color:var(--mut);font-size:clamp(.9rem,2.3vh,1.2rem);margin-top:4px;line-height:1.4}
   a.open{margin-top:1.4vh;color:var(--mut);font-size:15px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--edge)}
+  /* each card shows a picture of what it opens, so nobody has to ask which is which */
+  .one{overflow:hidden}
+  .pic{align-self:stretch;margin:calc(-1 * clamp(16px,3vh,28px)) -14px clamp(12px,2.2vh,20px);aspect-ratio:16/9;background:var(--img) center/cover no-repeat;border-bottom:1px solid var(--edge)}
+  .one .qr{width:54%}
 </style>
 </head>
 <body>
@@ -31,28 +35,32 @@
   <div class="kick">END OF TERM</div>
   <h1>Scan on your iPad</h1>
   <div class="pair">
-    <div class="one">
+    <div class="one" style="--img:url(img/qr/trailer.jpg)">
+      <div class="pic" aria-hidden="true"></div>
       <div class="qr" data-qr="trailer.html"></div>
       <div class="num">FIRST</div>
       <h2>Trailer Studio</h2>
       <p>Film and edit your Christmas trailer.</p>
       <a class="open" href="trailer.html">Open on this screen</a>
     </div>
-    <div class="one">
+    <div class="one" style="--img:url(img/qr/dash.jpg)">
+      <div class="pic" aria-hidden="true"></div>
       <div class="qr" data-qr="dash.html"></div>
       <div class="num">THEN PLAY</div>
       <h2>Mr White-bot Dash</h2>
       <p>A running game where every crash means a question.</p>
       <a class="open" href="dash.html">Open on this screen</a>
     </div>
-    <div class="one">
+    <div class="one" style="--img:url(img/qr/jump.jpg)">
+      <div class="pic" aria-hidden="true"></div>
       <div class="qr" data-qr="jump.html"></div>
       <div class="num">THEN PLAY</div>
       <h2>Mr White-bot Jump</h2>
       <p>Bounce up to the flag at the top of each level.</p>
       <a class="open" href="jump.html">Open on this screen</a>
     </div>
-    <div class="one">
+    <div class="one" style="--img:url(img/qr/smash.jpg)">
+      <div class="pic" aria-hidden="true"></div>
       <div class="qr" data-qr="smash.html"></div>
       <div class="num">THEN PLAY</div>
       <h2>Mr White-bot Smash</h2>
