@@ -145,11 +145,11 @@
     <div class="hero">
       <canvas id="heroCv" width="300" height="300"></canvas>
       <h1>Mr White-bot Dash</h1>
-      <p class="lead">Get Mr White-bot to the end of each take without crashing. When he does crash you&rsquo;ll get a question about making videos: a right answer lets you carry on from that spot, but a wrong one means a short wait and a trip back to the start.</p>
+      <p class="lead">Get Mr White-bot to the end of each take without crashing. If he crashes, you get a question about making videos. Answer it right to carry on from that spot. Answer it wrong and you go back to the start after a short wait.</p>
       <div class="how">
         <div class="k"><svg class="i" viewBox="0 0 256 256" style="font-size:32px;color:var(--yel)"><path data-ic="hand"/></svg></div><div>Tap to jump, or hold to keep jumping.</div>
         <div class="k"><svg class="sw" viewBox="0 0 40 40"><path d="M6 34a14 14 0 0 1 28 0z" fill="#ffd23f"/></svg></div><div>Yellow pads launch you up high.</div>
-        <div class="k"><svg class="sw" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="none" stroke="#ffd23f" stroke-width="5"/></svg></div><div>Touching a yellow ring? Tap and you&rsquo;ll jump again in mid-air.</div>
+        <div class="k"><svg class="sw" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="none" stroke="#ffd23f" stroke-width="5"/></svg></div><div>Tap while you touch a yellow ring to jump again in mid-air.</div>
       </div>
     </div>
     <div class="lv" id="levels"></div>
@@ -227,7 +227,7 @@ var CORE = (function(){
     { name:'Final cut', speed:10.8, len:820, gap:[4,6], seed:53, sky:'#0f3534', cps:0, pool:['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb'], desc:'The quickest of the lot' }
   ];
   // the Year 3/4 game starts with a very gentle level
-  if(typeof DASH_WARMUP !== 'undefined' && DASH_WARMUP) LEVELS.unshift({ name:'Warm up', speed:7.2, len:430, gap:[7,10], seed:5, sky:'#14392f', cps:0, pool:['s1','b1','b3','st','hop','s1s1'], desc:'Slow and roomy, a good one to start on' });
+  if(typeof DASH_WARMUP !== 'undefined' && DASH_WARMUP) LEVELS.unshift({ name:'Warm up', speed:7.2, len:430, gap:[7,10], seed:5, sky:'#14392f', cps:0, pool:['s1','b1','b3','st','hop','s1s1'], desc:'Slow, with plenty of room' });
 
   function rng(seed){ var s = seed >>> 0; return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
@@ -427,7 +427,7 @@ var QS = [
   ['Close-ups, shadows and one clue. Which genre?', 'Mystery', ['Comedy', 'Adventure', 'Sci-fi'], 'Mystery trailers hide things in shadows and close-ups.'],
   ['Pulled faces, then a big surprise. Which genre?', 'Comedy', ['Spooky', 'Mystery', 'Sci-fi'], 'Comedy trailers go for the laugh.'],
   ['What does genre mean?', 'The type of film, like comedy or mystery', ['The length of a film', 'The camera you use', 'The person who films'], 'Genre is the type of film.'],
-  ['In a trailer, why might there be silence just before the title?', 'It makes the title land', ['The sound was too quiet to hear', 'To save time', 'So nobody watches'], 'Silence makes the title stand out.'],
+  ['In a trailer, why might there be silence just before the title?', 'It makes the title stand out', ['The sound was too quiet to hear', 'To save time', 'So nobody watches'], 'A moment of quiet makes everyone notice the title.'],
   ['Why group your shot list by place?', 'So you walk to each place once', ['To make it longer', 'So you can skip shots', 'To use more paper'], 'Grouping by place saves walking back and forth.'],
   ['How many takes should you film of each shot?', 'Three', ['One', 'Ten', 'None'], 'The first go is rarely the best, so film three takes.'],
   ['What is a take?', 'One go at filming a shot', ['A type of camera', 'The title card', 'A storyboard panel'], 'Each time you film the same shot is a take.'],
