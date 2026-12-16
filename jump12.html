@@ -214,9 +214,18 @@
   @media (max-height:560px), (max-width:760px){ .sayq{width:44px;height:44px;font-size:22px;top:12px;right:12px;border-radius:12px} #qText{padding-right:52px} .ans button .qi{width:24px;height:24px} }
   @media (max-width:560px){ .ans{grid-template-columns:1fr} }
 </style>
-</head>
+<style>
+  .fsb{position:fixed;z-index:60;top:calc(env(safe-area-inset-top) + 16px);right:calc(env(safe-area-inset-right) + 18px);width:56px;height:56px;display:none;place-items:center;font-size:26px;border-radius:16px;cursor:pointer}
+  .fsb.dk{background:rgba(255,255,255,.1);color:#fff}
+  html.fsok .fsb{display:grid}
+  html.fsok .hud{padding-right:calc(env(safe-area-inset-right) + 18px + 74px)}
+  .fsb .i{width:1em;height:1em;fill:currentColor}
+  .fsb .o2{display:none} html.isfs .fsb .o1{display:none} html.isfs .fsb .o2{display:block}
+  @media (max-width:900px),(max-height:520px){ .fsb{top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;font-size:21px;border-radius:12px} html.fsok .hud{padding-right:calc(env(safe-area-inset-right) + 18px + 54px)} }
+</style></head>
 <body>
 <canvas id="cv"></canvas>
+<button class="b3 w sq fsb" id="fsBtn" type="button" aria-label="Full screen"><svg class="i o1" viewBox="0 0 256 256"><path d="M220,48V96a12,12,0,0,1-24,0V77l-35.51,35.52a12,12,0,0,1-17-17L179,60H160a12,12,0,0,1,0-24h48A12,12,0,0,1,220,48ZM95.51,143.51,60,179V160a12,12,0,0,0-24,0v48a12,12,0,0,0,12,12H96a12,12,0,0,0,0-24H77l35.52-35.51a12,12,0,0,0-17-17ZM208,148a12,12,0,0,0-12,12v19l-35.51-35.52a12,12,0,0,0-17,17L179,196H160a12,12,0,0,0,0,24h48a12,12,0,0,0,12-12V160A12,12,0,0,0,208,148ZM77,60H96a12,12,0,0,0,0-24H48A12,12,0,0,0,36,48V96a12,12,0,0,0,24,0V77l35.51,35.52a12,12,0,0,0,17-17Z"/></svg><svg class="i o2" viewBox="0 0 256 256"><path d="M140,104V64a12,12,0,0,1,24,0V75l35.51-35.52a12,12,0,0,1,17,17L181,92h11a12,12,0,0,1,0,24H152A12,12,0,0,1,140,104Zm-36,36H64a12,12,0,0,0,0,24H75L39.51,199.51a12,12,0,0,0,17,17L92,181v11a12,12,0,0,0,24,0V152A12,12,0,0,0,104,140Zm77,24h11a12,12,0,0,0,0-24H152a12,12,0,0,0-12,12v40a12,12,0,0,0,24,0V181l35.51,35.52a12,12,0,0,0,17-17ZM104,52A12,12,0,0,0,92,64V75L56.49,39.51a12,12,0,0,0-17,17L75,92H64a12,12,0,0,0,0,24h40a12,12,0,0,0,12-12V64A12,12,0,0,0,104,52Z"/></svg></button>
 
 <div class="hud" id="hud" hidden>
   <button class="b3 w sq" id="bPause" aria-label="Pause"><svg class="i" viewBox="0 0 256 256"><path data-ic="pause"/></svg></button>
@@ -803,5 +812,19 @@ Promise.all(['smile', 'shock', 'stare'].map(loadFace).concat([fontReady])).then(
   });
 })();
 </script>
-</body>
+<script>
+(function(){
+  var d = document, el = d.documentElement, b = d.getElementById('fsBtn');
+  var req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if(!req || d.fullscreenEnabled === false) return;
+  el.classList.add('fsok');
+  function on(){ return !!(d.fullscreenElement || d.webkitFullscreenElement); }
+  function sync(){ el.classList.toggle('isfs', on()); b.setAttribute('aria-label', on() ? 'Leave full screen' : 'Full screen'); setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 120); }
+  b.addEventListener('click', function(){
+    if(on()){ (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
+    else { var p = req.call(el); if(p && p.catch) p.catch(function(){}); }
+  });
+  d.addEventListener('fullscreenchange', sync); d.addEventListener('webkitfullscreenchange', sync);
+})();
+</script></body>
 </html>

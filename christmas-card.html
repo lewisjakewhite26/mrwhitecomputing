@@ -142,6 +142,22 @@
   function fit(){ var r = board.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H); cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px'; }
   window.addEventListener('resize', fit); window.addEventListener('orientationchange', function(){ setTimeout(fit, 200); });
 
+  // No zoom at all. Safari ignores user-scalable=no, so block pinch and double-tap here, and if the page ever ends up zoomed, snap it back.
+  (function(){
+    var vv = window.visualViewport, meta = document.querySelector('meta[name=viewport]'), base = meta.getAttribute('content'), flip = false, t = null;
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function(n){ document.addEventListener(n, function(e){ e.preventDefault(); }, { passive:false }); });
+    document.addEventListener('touchstart', function(e){ if(e.touches.length > 1) e.preventDefault(); }, { passive:false });
+    document.addEventListener('touchmove', function(e){ if(e.touches.length === 1 && e.target.closest('.tools,.steps,.panel')) return; e.preventDefault(); }, { passive:false });
+    document.addEventListener('dblclick', function(e){ e.preventDefault(); }, { passive:false });
+    function unzoom(){
+      if(!vv || vv.scale <= 1.02) return;
+      flip = !flip; meta.setAttribute('content', base.replace('initial-scale=1', flip ? 'initial-scale=1.0' : 'initial-scale=1'));
+      setTimeout(fit, 120);
+    }
+    if(vv) vv.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(unzoom, 250); fit(); });
+    window.addEventListener('orientationchange', function(){ setTimeout(unzoom, 400); });
+  })();
+
   /* ---------- the four front covers ---------- */
   var INK = '#1B1B1F';
   function shape(g, fn, lw){ g.beginPath(); fn(g); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.lineWidth = lw || 7; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); }
