@@ -28,6 +28,8 @@
   .one:hover,.one:focus-visible{border-color:var(--yel);transform:translateY(-3px);outline:none}
   .pic{align-self:stretch;margin:calc(-1 * clamp(16px,3vh,28px)) -14px clamp(12px,2.2vh,20px);aspect-ratio:16/9;background:var(--img) center/cover no-repeat;border-bottom:1px solid var(--edge)}
   .one .qr{width:54%}
+  /* five cards across on this page */
+  .pair{gap:clamp(14px,2vw,28px)} .one{width:min(16.5vw,36vh)} h2{white-space:normal;font-size:clamp(.95rem,2.4vh,1.35rem);line-height:1.15} span.open{margin-top:auto;padding-top:1.4vh;font-size:14px;white-space:nowrap;border-bottom:0} span.open::after{content:'';display:block;margin-top:2px;border-bottom:1px solid var(--edge)}
 </style>
 </head>
 <body>
@@ -66,6 +68,14 @@
       <div class="num">THEN PLAY</div>
       <h2>Mr White-bot Smash</h2>
       <p>Fire balls at towers full of Mr White-bots.</p>
+      <span class="open">Open on this screen</span>
+    </a>
+    <a class="one" style="--img:url(img/qr/story.jpg)" href="storyboard.html">
+      <div class="pic" aria-hidden="true"></div>
+      <div class="qr" data-qr="storyboard.html"></div>
+      <div class="num">OR MAKE</div>
+      <h2>Make a story</h2>
+      <p>Pick a story and make a picture for each part.</p>
       <span class="open">Open on this screen</span>
     </a>
   </div>
