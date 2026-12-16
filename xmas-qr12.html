@@ -22,9 +22,10 @@
   .num{font-family:var(--mono);font-weight:700;color:var(--yel);font-size:clamp(14px,2.2vh,20px);margin-top:2.4vh;letter-spacing:.06em}
   h2{font-size:clamp(1rem,3vh,1.7rem);font-weight:800;margin-top:4px;white-space:nowrap}
   p{color:var(--mut);font-size:clamp(.9rem,2.3vh,1.2rem);margin-top:4px;line-height:1.4}
-  a.open{margin-top:1.4vh;color:var(--mut);font-size:15px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--edge)}
+  span.open{margin-top:1.4vh;color:var(--mut);font-size:15px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--edge)}
   /* each card shows a picture of what it opens, so nobody has to ask which is which */
-  .one{overflow:hidden}
+  .one{overflow:hidden;color:inherit;text-decoration:none;cursor:pointer;transition:border-color .15s,transform .15s}
+  .one:hover,.one:focus-visible{border-color:var(--yel);transform:translateY(-3px);outline:none}
   .pic{align-self:stretch;margin:calc(-1 * clamp(16px,3vh,28px)) -14px clamp(12px,2.2vh,20px);aspect-ratio:16/9;background:var(--img) center/cover no-repeat;border-bottom:1px solid var(--edge)}
   .one .qr{width:54%}
 </style>
@@ -35,38 +36,38 @@
   <div class="kick">END OF TERM</div>
   <h1>Scan on your iPad</h1>
   <div class="pair">
-    <div class="one" style="--img:url(img/qr/card.jpg)">
+    <a class="one" style="--img:url(img/qr/card.jpg)" href="christmas-card.html">
       <div class="pic" aria-hidden="true"></div>
       <div class="qr" data-qr="christmas-card.html"></div>
       <div class="num">FIRST</div>
       <h2>Christmas card</h2>
       <p>Paint your card and write inside it.</p>
-      <a class="open" href="christmas-card.html">Open on this screen</a>
-    </div>
-    <div class="one" style="--img:url(img/qr/dash.jpg)">
+      <span class="open">Open on this screen</span>
+    </a>
+    <a class="one" style="--img:url(img/qr/dash.jpg)" href="dash12.html">
       <div class="pic" aria-hidden="true"></div>
       <div class="qr" data-qr="dash12.html"></div>
       <div class="num">THEN PLAY</div>
       <h2>Mr White-bot Dash</h2>
       <p>A running game where every crash means a question.</p>
-      <a class="open" href="dash12.html">Open on this screen</a>
-    </div>
-    <div class="one" style="--img:url(img/qr/jump.jpg)">
+      <span class="open">Open on this screen</span>
+    </a>
+    <a class="one" style="--img:url(img/qr/jump.jpg)" href="jump12.html">
       <div class="pic" aria-hidden="true"></div>
       <div class="qr" data-qr="jump12.html"></div>
       <div class="num">THEN PLAY</div>
       <h2>Mr White-bot Jump</h2>
       <p>Bounce up to the flag at the top of each level.</p>
-      <a class="open" href="jump12.html">Open on this screen</a>
-    </div>
-    <div class="one" style="--img:url(img/qr/smash.jpg)">
+      <span class="open">Open on this screen</span>
+    </a>
+    <a class="one" style="--img:url(img/qr/smash.jpg)" href="smash12.html">
       <div class="pic" aria-hidden="true"></div>
       <div class="qr" data-qr="smash12.html"></div>
       <div class="num">THEN PLAY</div>
       <h2>Mr White-bot Smash</h2>
       <p>Fire balls at towers full of Mr White-bots.</p>
-      <a class="open" href="smash12.html">Open on this screen</a>
-    </div>
+      <span class="open">Open on this screen</span>
+    </a>
   </div>
 </main>
 <script>
