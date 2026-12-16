@@ -13,8 +13,8 @@
   html,body{margin:0;height:100%;overflow:hidden;background:var(--wall);color:var(--ink);font-family:Andika,system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
   svg.i{width:1em;height:1em;fill:currentColor;flex:none}
   button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
-  .app{position:fixed;inset:0;display:grid;grid-template-columns:auto minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-  .bar{grid-column:1 / 4;display:flex;align-items:center;gap:10px;min-height:58px}
+  .app{position:fixed;inset:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  .bar{grid-column:1 / 3;display:flex;align-items:center;gap:10px;min-height:58px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;margin-right:12px}
   .brand .dot{width:36px;height:36px;border-radius:10px;background:var(--navy);display:grid;place-items:center;font-size:22px;color:#fff}
   .tabs{display:flex;gap:8px;margin-right:auto}
@@ -55,17 +55,6 @@
   .stp.ctl{min-height:84px;width:80px}
   .stp.ctl .i{font-size:28px}
   .sep{width:3px;align-self:stretch;background:var(--edge);border-radius:2px}
-  .steps{grid-column:3;grid-row:2 / 4;background:var(--card);border:2px solid var(--edge);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
-  .steps h2{margin:0;font-size:22px;font-weight:800}
-  .steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-  .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;font-size:17px;line-height:1.25;color:var(--muted);border:2px solid transparent}
-  .steps li b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--edge);display:grid;place-items:center;font-size:15px;color:var(--ink)}
-  .steps li.done{color:#7b8294}
-  .steps li.done b{background:var(--good);color:#fff}
-  .steps li.cur{background:var(--sun-soft);border-color:var(--sun);color:var(--ink);font-size:21px;font-weight:700}
-  .steps li.cur b{background:var(--sun)}
-  .next{margin-top:auto;font-size:21px;font-weight:700;padding:14px;border-radius:14px;background:var(--navy);color:#fff;border:0;display:flex;align-items:center;justify-content:center;gap:10px}
-  .next .i{font-size:24px}
   .sheet{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(27,37,64,.55);padding:20px}
   .sheet.on{display:flex}
   .panel{width:min(1040px,100%);max-height:100%;overflow:auto;background:var(--card);border-radius:24px;padding:26px 30px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
@@ -102,7 +91,6 @@
     <div class="ctx" id="ctx"></div>
     <div class="swrow" id="swrow"></div>
   </div>
-  <aside class="steps" id="steps"></aside>
 </div>
 
 <div class="sheet" id="designSheet"><div class="panel">
@@ -147,7 +135,7 @@
     var vv = window.visualViewport, meta = document.querySelector('meta[name=viewport]'), base = meta.getAttribute('content'), flip = false, t = null;
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(function(n){ document.addEventListener(n, function(e){ e.preventDefault(); }, { passive:false }); });
     document.addEventListener('touchstart', function(e){ if(e.touches.length > 1) e.preventDefault(); }, { passive:false });
-    document.addEventListener('touchmove', function(e){ if(e.touches.length === 1 && e.target.closest('.tools,.steps,.panel')) return; e.preventDefault(); }, { passive:false });
+    document.addEventListener('touchmove', function(e){ if(e.touches.length === 1 && e.target.closest('.tools,.panel')) return; e.preventDefault(); }, { passive:false });
     document.addEventListener('dblclick', function(e){ e.preventDefault(); }, { passive:false });
     function unzoom(){
       if(!vv || vv.scale <= 1.02) return;
@@ -333,7 +321,7 @@
   function endStroke(e){ if(!painter || e.pointerId !== painter.id) return; clearInterval(sprayTimer); sprayTimer = null; painter = null; acted(); }
   cv.addEventListener('pointerup', endStroke); cv.addEventListener('pointercancel', endStroke);
 
-  /* ---------- toolbar, palette, stamp tray, steps ---------- */
+  /* ---------- toolbar, palette, stamp tray ---------- */
   function buildTools(){
     $('tools').innerHTML = PAGE_TOOLS[cur].map(function(t){ return '<button class="tool" type="button" data-t="' + t + '">' + ph(TOOLS[t].i) + TOOLS[t].l + '</button>'; }).join('') + '<button class="tool undo" type="button" id="undo">' + ph('arrow-counter-clockwise') + 'Undo</button>';
     [].forEach.call($('tools').querySelectorAll('[data-t]'), function(b){ b.addEventListener('click', function(){ setTool(b.getAttribute('data-t')); }); });
@@ -365,23 +353,11 @@
     }
   }
   function stepsList(){ return cur === 'cover' ? (design ? DESIGNS[design].steps : []) : INSIDE_STEPS; }
-  function buildSteps(){
-    var L = stepsList(), s = pg(), el = $('steps');
-    if(!L.length){ el.innerHTML = '<h2>Steps</h2>'; return; }
-    var last = s.step >= L.length - 1;
-    el.innerHTML = '<h2>' + (cur === 'cover' ? 'Colour your card' : 'Write inside') + '</h2><ol>' + L.map(function(x, i){ return '<li class="' + (i < s.step ? 'done' : i === s.step ? 'cur' : '') + '" data-i="' + i + '"><b>' + (i < s.step ? ph('check') : (i + 1)) + '</b><span>' + x.t + '</span></li>'; }).join('') + '</ol>' +
-      '<button class="next" type="button" id="nextBtn">' + (last ? (cur === 'cover' ? 'Now write inside' : 'All done') : 'Next step') + ph('arrow-right') + '</button>';
-    [].forEach.call(el.querySelectorAll('li'), function(li){ li.addEventListener('click', function(){ goStep(+li.getAttribute('data-i')); }); });
-    $('nextBtn').addEventListener('click', function(){
-      if(last){ if(cur === 'cover') switchTo('inside'); else ready(true); return; }
-      goStep(s.step + 1);
-    });
-    var c = el.querySelector('li.cur'); if(c && c.scrollIntoView) c.scrollIntoView({ block:'nearest' });
-  }
-  function goStep(i){
-    var L = stepsList(); pg().step = Math.max(0, Math.min(L.length - 1, i));
-    var st = L[pg().step]; if(st){ setTool(st.tool); if(st.col) setColour(st.col); }
-    buildSteps();
+  // No steps: the pupil picks any tool and colour. A page only starts on a sensible tool the first time it opens.
+  function goStep(){
+    var pgs = pg();
+    if(!pgs.started){ pgs.started = true; var st = stepsList()[0]; if(st){ setTool(st.tool); if(st.col) setColour(st.col); } }
+    else setTool(tool);
   }
 
   /* ---------- pages ---------- */
@@ -394,7 +370,7 @@
     if(P[cur].img) cx.putImageData(P[cur].img, 0, 0); else blank();
     $('tabCover').classList.toggle('on', cur === 'cover'); $('tabInside').classList.toggle('on', cur === 'inside');
     $('changeBtn').hidden = cur !== 'cover';
-    buildTools(); goStep(P[cur].step); ready();
+    buildTools(); goStep(); ready();
   }
   function ready(show){
     var cOk = P.cover.acts >= 4, iOk = P.inside.acts >= 1;
@@ -424,7 +400,7 @@
     if(wasInside){ P.inside.img = cx.getImageData(0, 0, W, H); cur = 'cover'; $('tabCover').classList.add('on'); $('tabInside').classList.remove('on'); $('changeBtn').hidden = false; }
     blank(); DESIGNS[k].draw(cx);
     P.cover = { img:null, hist:[], acts:0, step:0 };
-    buildTools(); goStep(0); ready();
+    buildTools(); goStep(); ready();
   }
   $('changeBtn').addEventListener('click', function(){ if(!design || P.cover.acts === 0){ $('designSheet').classList.add('on'); return; } $('changeSheet').classList.add('on'); });
   $('changeYes').addEventListener('click', function(){ $('changeSheet').classList.remove('on'); $('designSheet').classList.add('on'); });
@@ -491,7 +467,7 @@
 
   /* ---------- go ---------- */
   buildTools(); buildSwatches(); buildChooser(); fit(); requestAnimationFrame(fit);
-  setColour('blue'); setTool('fill'); buildSteps(); $('designSheet').classList.add('on');
+  setColour('blue'); setTool('fill'); $('designSheet').classList.add('on');
   poll();
   window.__card = { P:P, get cur(){ return cur; } };
 })();
