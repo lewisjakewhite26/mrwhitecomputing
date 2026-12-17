@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Christmas Activity · iPad</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root{
+    --stage:#0D0F14; --line:#242833; --ink:#F2F3F7; --mute:#9AA1B2;
+    --sunset:linear-gradient(90deg,#FF7A59 0%,#FFB27A 52%,#F2849C 100%);
+    --gold:#F4CB6B; --brass:#C9A063; --good:#62D3A4;
+    --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--stage);color:var(--ink);font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+  button,input{font:inherit;color:inherit;touch-action:manipulation}
+  button{cursor:pointer;background:none;border:0;padding:0}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  .app{position:fixed;inset:0;display:flex;flex-direction:column}
+  .top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));background:var(--sunset);color:#1A0F0D;font-weight:700;font-size:19px}
+  #nameTag{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #roomTag{font-family:var(--mono);letter-spacing:.14em;margin-left:auto}
+
+  .main{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(16px,3vh,30px);width:100%;max-width:720px;margin:0 auto;padding:clamp(20px,4vh,48px) 24px max(20px,env(safe-area-inset-bottom));overflow:auto}
+  .rbadge{margin:0 0 6px;color:var(--brass);font-weight:700;font-size:18px}
+  h1{margin:0;font-size:clamp(28px,4.6vw,42px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+  .clue{margin:16px 0 0;font:700 clamp(30px,6vw,48px) var(--mono);letter-spacing:.1em;white-space:pre-wrap;color:var(--gold)}
+  .panel{display:flex;flex-direction:column;gap:18px;width:100%}
+
+  .field{width:100%;font-size:28px;font-weight:700;padding:14px 0;border:0;border-bottom:3px solid var(--line);border-radius:0;background:transparent;outline:none;-webkit-user-select:text;user-select:text}
+  .field:focus{border-color:var(--gold)}
+  .field::placeholder{color:#6B7285}
+  .btn{min-height:64px;padding:0 28px;border-radius:3px;border:2px solid var(--line);font-weight:700;font-size:22px}
+  .btn.send{background:var(--sunset);border:0;color:#1A0F0D;flex:1}
+  .panel>.btn.send{flex:none}
+  .btn:disabled{opacity:.3}
+  .btnrow{display:flex;gap:12px;width:100%}
+
+  /* number stepper */
+  .stepper{display:grid;grid-template-columns:84px 1fr 84px;align-items:center;gap:12px}
+  .stp{height:84px;border:2px solid var(--line);border-radius:3px;font:700 40px var(--mono)}
+  .stp:active{background:var(--line)}
+  .readout{width:100%;border:0;background:transparent;text-align:center;font:700 clamp(72px,16vw,120px) var(--mono);color:var(--gold);outline:none;-moz-appearance:textfield;-webkit-user-select:text;user-select:text}
+  .readout::-webkit-inner-spin-button{-webkit-appearance:none}
+  .readout::placeholder{color:#4A5061}
+  .slider{position:relative}
+  .slider input{-webkit-appearance:none;appearance:none;width:100%;height:56px;margin:0;background:transparent;touch-action:none}
+  .slider input::-webkit-slider-runnable-track{height:22px;background:repeating-linear-gradient(90deg,var(--brass) 0 2px,transparent 2px calc(10% - .2px)),var(--line)}
+  .slider input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:52px;margin-top:-15px;background:var(--gold);border:0;border-radius:3px}
+  .slider input::-moz-range-track{height:22px;background:var(--line)}
+  .slider input::-moz-range-thumb{width:30px;height:52px;background:var(--gold);border:0;border-radius:3px}
+  .ticks{display:flex;justify-content:space-between;font:500 16px var(--mono);color:var(--mute)}
+
+  /* order it: hairline rows */
+  .order-grid{border-top:1px solid var(--line)}
+  .ocard{display:flex;align-items:center;gap:18px;width:100%;min-height:78px;border-bottom:1px solid var(--line);text-align:left;font-size:24px;font-weight:700}
+  .obadge{flex:none;width:48px;height:48px;border:2px dashed #4A5061;border-radius:3px;display:grid;place-items:center;font:700 24px var(--mono)}
+  .ocard.picked .obadge{background:var(--gold);border:0;color:#1A0F0D}
+
+  /* blind draw */
+  .blind-wrap{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+  .pad-fit{flex:1;min-height:240px;width:100%;container-type:size;display:flex;justify-content:center;align-items:center}
+  .blind-pad{width:min(100%,440px);width:min(100cqw,80cqh);aspect-ratio:4/5;background:#06070A;border:2px solid var(--line);position:relative;display:grid;place-items:center;touch-action:none;overflow:hidden}
+  .blind-hint{color:#6B7285;font-size:22px;font-weight:700;text-align:center;padding:20px;pointer-events:none}
+  .blind-status{position:absolute;bottom:14px;width:100%;text-align:center;color:var(--mute);font:500 16px var(--mono);pointer-events:none}
+
+  .done-box{margin:auto 0;border-top:3px solid var(--good);padding-top:22px}
+  .done-box h2{margin:0 0 8px;font-size:34px;color:var(--good)}
+  .done-box p{margin:0;font-size:21px;color:var(--mute)}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:var(--ink);color:var(--stage);font-size:19px;font-weight:700;padding:14px 22px;border-radius:3px;z-index:30;pointer-events:none;white-space:nowrap}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+
+  /* ===== Christmas theme ===== */
+  :root{--sunset:linear-gradient(180deg,#E0263C,#B40F26);--gold:#FFC93C;--stage:#8E1220;--line:rgba(255,255,255,.22);--ink:#fff;--mute:#F3CDD1}
+  html,body{background:radial-gradient(circle,rgba(255,255,255,.22) 2px,transparent 3px) 0 0/90px 90px,radial-gradient(circle,rgba(255,255,255,.14) 1.5px,transparent 2.5px) 45px 40px/70px 70px,#8E1220}
+  h1,h2,.prompt,.top,button,.btn{font-family:Fredoka,system-ui,sans-serif}
+  .top{color:#fff;border-bottom:8px solid;border-image:repeating-linear-gradient(45deg,#C8102E 0 9px,#FFFFFF 9px 18px) 8}
+
+  .top{font-weight:600}
+  .main{--ink:#3A0D10;--line:#EFD5D8;--mute:#7C585C;--brass:#17603A;--good:#17804E;--bad:#C8102E;color:var(--ink);background:#fff;flex:1;margin:12px auto;width:calc(100% - 24px);border:8px solid;border-image:repeating-linear-gradient(45deg,#C8102E 0 9px,#FFFFFF 9px 18px) 8}
+  h1,.clue,.readout{color:#B40F26}
+  .field:focus{border-color:#B40F26}
+  .field::placeholder{color:#9C7A7E}
+  .btn{border-color:#E4BFC3}
+  .btn.send{color:#fff}
+  .obadge{border-color:#C99BA0}
+  .ocard.picked .obadge{color:#3A0D10}
+  .readout::placeholder{color:#C99BA0}
+  .slider input::-webkit-slider-thumb{background:#B40F26}
+  .blind-pad{background:#2B0A0E}
+  .blind-hint,.blind-status{color:#F3CDD1}
+  .toast{background:#3A0D10;color:#fff}
+  .clue.plain{margin-top:8px;font-family:Fredoka,system-ui,sans-serif;font-size:28px;letter-spacing:0;color:#17603A}
+  .hl{min-height:clamp(96px,18vh,150px);font-size:44px}
+  .panel>.btn.hl.low{background:#17603A}
+  #modeSpot .pic svg{display:block;width:100%;height:auto;touch-action:none}
+  #modeSpot .mapbox{height:52vh;background:#0B2545}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span id="nameTag">Christmas Activity</span>
+    <span id="roomTag" hidden></span>
+  </header>
+
+  <!-- JOIN VIEW -->
+  <div class="main" id="joinView">
+    <h1>Join the game</h1>
+    <div class="panel">
+      <input class="field" id="roomIn" placeholder="Room code" aria-label="Room code" maxlength="6" autocapitalize="characters" autocomplete="off">
+      <input class="field" id="nameIn" placeholder="Your name or team name" aria-label="Your name or team name" maxlength="22" autocomplete="off">
+      <button class="btn send" id="joinBtn">Join game</button>
+    </div>
+  </div>
+
+  <!-- PLAY VIEW -->
+  <div class="main" id="playView" hidden>
+    <div id="qCard">
+      <p class="rbadge" id="pRound">Waiting</p>
+      <h1 id="pPrompt">Eyes on the board</h1>
+      <div class="clue" id="pClue" hidden></div>
+    </div>
+
+    <div class="panel" id="modeText" hidden>
+      <input class="field" id="textIn" placeholder="Type your answer" aria-label="Your answer" maxlength="60" autocomplete="off">
+      <button class="btn send" id="sendTextBtn">Send to the board</button>
+    </div>
+
+    <div class="panel" id="modeNum" hidden>
+      <div class="stepper">
+        <button class="stp" id="numDown" aria-label="One less">−</button>
+        <input class="readout" id="numIn" type="number" inputmode="numeric" min="0" max="100" placeholder="?" aria-label="Your number, 0 to 100">
+        <button class="stp" id="numUp" aria-label="One more">+</button>
+      </div>
+      <div class="slider">
+        <input type="range" id="numRange" min="0" max="100" step="1" value="50" aria-label="Slide to choose a number">
+        <div class="ticks"><span>0</span><span>50</span><span>100</span></div>
+      </div>
+      <button class="btn send" id="sendNumBtn">Send number</button>
+    </div>
+
+    <div class="panel" id="modeOrder" hidden>
+      <div class="order-grid" id="orderGrid"></div>
+      <div class="btnrow">
+        <button class="btn" id="resetOrderBtn">Reset</button>
+        <button class="btn send" id="sendOrderBtn" disabled>Send order</button>
+      </div>
+    </div>
+
+    <div class="blind-wrap" id="modeBlind" hidden>
+      <div class="pad-fit">
+        <div class="blind-pad" id="blindPad">
+          <div class="blind-hint">No peeking.<br>Draw here with your finger.</div>
+          <div class="blind-status" id="blindStatus">0 strokes</div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="clearBlindBtn">Start over</button>
+        <button class="btn send" id="sendBlindBtn" disabled>Send drawing</button>
+      </div>
+    </div>
+
+    <div class="panel" id="modeHl" hidden>
+      <button class="btn send hl" data-hl="h">Higher</button>
+      <button class="btn send hl low" data-hl="l">Lower</button>
+    </div>
+
+    <div class="panel" id="modeSpot" hidden>
+      <div class="pic" id="tapPic"></div>
+      <div class="mapbox" id="tapMap"></div>
+      <button class="btn send" id="sendSpotBtn" disabled>Send my pin</button>
+    </div>
+
+    <div class="done-box" id="doneBox" hidden>
+      <h2 id="doneTitle">Sent to the board</h2>
+      <p id="doneSub">Wait for the next question.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  /* ========== 1. IPAD ZOOM LOCK ========== */
+  ['gesturestart','gesturechange','gestureend'].forEach(function(n){
+    document.addEventListener(n, function(e){ e.preventDefault(); }, { passive:false });
+  });
+  document.addEventListener('touchstart', function(e){ if(e.touches.length > 1 && !e.target.closest('.mapbox')) e.preventDefault(); }, { passive:false });
+  document.addEventListener('touchmove', function(e){ if(e.touches.length > 1 && !e.target.closest('.mapbox')) e.preventDefault(); }, { passive:false });
+  document.addEventListener('dblclick', function(e){ e.preventDefault(); }, { passive:false });
+
+  function picSvg(q, marks){
+    return '<svg viewBox="0 0 ' + Number(q.w) + ' ' + Number(q.h) + '" xmlns="http://www.w3.org/2000/svg"><image href="' + String(q.img).replace(/["<>&]/g, '') + '" width="' + Number(q.w) + '" height="' + Number(q.h) + '"/>' + (marks || '') + '</svg>';
+  }
+  /* satellite picture with no labels or borders: NASA Blue Marble via GIBS (free, no key) */
+  var TILES = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg';
+  function makeMap(el){
+    var m = L.map(el, { center:[35, 25], zoom:3, minZoom:2, maxZoom:8, worldCopyJump:true });
+    L.tileLayer(TILES, { maxNativeZoom:8, maxZoom:8, attribution:'Imagery: NASA GIBS' }).addTo(m);
+    return m;
+  }
+  /* ========== 2. SUPABASE RPC LAYER ========== */
+  var SB_URL = 'https://jpbehlvbrbalrrvmxsnn.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwYmVobHZicmJhbHJydm14c25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODUxNjAsImV4cCI6MjA5NzA2MTE2MH0.g5feQT5m9sQcKMK_R98nHxIpwMc5w27PdvCkx8PzvMg';
+  function rpc(name, args){
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = ctl ? setTimeout(function(){ ctl.abort(); }, 8000) : 0;
+    return fetch(SB_URL + '/rest/v1/rpc/' + name, {
+      method:'POST', cache:'no-store', signal:ctl ? ctl.signal : undefined,
+      headers:{ 'Content-Type':'application/json', apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY },
+      body:JSON.stringify(args)
+    }).then(function(r){ clearTimeout(t); if(!r.ok) throw new Error(r.status); return r.json(); },
+            function(e){ clearTimeout(t); throw e; });
+  }
+
+  function $(id){ return document.getElementById(id); }
+  var toastT = 0;
+  function toast(msg){ var el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ el.classList.remove('on'); }, 2400); }
+
+  /* ========== 3. IDENTITY & JOIN ========== */
+  var qs = new URLSearchParams(location.search);
+  var urlRoom = (qs.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var ROOM = urlRoom || sessionStorage.getItem('hog:p_room') || 'H276J';
+  var NAME = sessionStorage.getItem('hog:p_name') || '';
+  var PID = sessionStorage.getItem('hog:pid');
+  if(!PID){ PID = 'p' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('hog:pid', PID); }
+
+  if(ROOM){ $('roomIn').value = ROOM; if(urlRoom || ROOM === 'H276J') $('roomIn').hidden = true; }
+  if(NAME){ $('nameIn').value = NAME; }
+
+  var joined = false, marked = false;
+  function enterGame(){
+    ROOM = $('roomIn').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    NAME = $('nameIn').value.trim();
+    if(ROOM.length < 4){ toast('Enter the room code'); return; }
+    if(!NAME){ toast('Type your name or team name'); return; }
+    sessionStorage.setItem('hog:p_room', ROOM);
+    sessionStorage.setItem('hog:p_name', NAME);
+    $('nameTag').textContent = NAME;
+    $('roomTag').textContent = ROOM; $('roomTag').hidden = false;
+    $('joinView').hidden = true;
+    $('playView').hidden = false;
+    joined = true;
+    markJoined();
+    poll();
+  }
+  function markJoined(){
+    rpc('live_mark_joined', { p_code:ROOM, p_pupil_id:PID }).then(function(ok){ if(ok) marked = true; }).catch(function(){});
+  }
+
+  /* ========== 4. OFFSCREEN BLIND-DRAW CANVAS ========== */
+  var BW = 480, BH = 600;
+  var offCv = document.createElement('canvas'); offCv.width = BW; offCv.height = BH;
+  var offCx = offCv.getContext('2d');
+  var blindStrokes = 0, drawing = null;
+
+  function resetBlind(){
+    offCx.fillStyle = '#FFFFFF'; offCx.fillRect(0, 0, BW, BH);
+    blindStrokes = 0;
+    $('blindStatus').textContent = '0 strokes';
+    $('sendBlindBtn').disabled = true;
+  }
+  resetBlind();
+
+  function padPos(e){
+    var r = $('blindPad').getBoundingClientRect();
+    return [(e.clientX - r.left) * BW / r.width, (e.clientY - r.top) * BH / r.height];
+  }
+  $('blindPad').addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    if(drawing) return;
+    var p = padPos(e);
+    drawing = { id:e.pointerId, last:p };
+    try{ $('blindPad').setPointerCapture(e.pointerId); }catch(err){}
+    offCx.fillStyle = '#1B1B1F';
+    offCx.beginPath(); offCx.arc(p[0], p[1], 5, 0, Math.PI * 2); offCx.fill();
+    $('blindStatus').textContent = 'Drawing…';
+  });
+  $('blindPad').addEventListener('pointermove', function(e){
+    if(!drawing || e.pointerId !== drawing.id) return;
+    var p = padPos(e);
+    offCx.strokeStyle = '#1B1B1F'; offCx.lineWidth = 10; offCx.lineCap = 'round'; offCx.lineJoin = 'round';
+    offCx.beginPath(); offCx.moveTo(drawing.last[0], drawing.last[1]); offCx.lineTo(p[0], p[1]); offCx.stroke();
+    drawing.last = p;
+  });
+  function endBlind(e){
+    if(!drawing || e.pointerId !== drawing.id) return;
+    drawing = null;
+    blindStrokes++;
+    $('blindStatus').textContent = blindStrokes + ' stroke' + (blindStrokes === 1 ? '' : 's');
+    $('sendBlindBtn').disabled = blindStrokes < 2;
+  }
+  $('blindPad').addEventListener('pointerup', endBlind);
+  $('blindPad').addEventListener('pointercancel', endBlind);
+  $('clearBlindBtn').addEventListener('click', resetBlind);
+
+  /* ========== 5. ORDER IT UI ========== */
+  var orderItems = [], orderPick = [];
+  function shuffle(a){ var b = a.slice(); for(var i = b.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = b[i]; b[i] = b[j]; b[j] = t; } return b; }
+  function renderOrder(){
+    $('orderGrid').innerHTML = orderItems.map(function(it){
+      var idx = orderPick.indexOf(it.id);
+      return '<button class="ocard' + (idx > -1 ? ' picked' : '') + '" type="button" data-oid="' + it.id + '">' +
+        '<span class="obadge">' + (idx > -1 ? idx + 1 : '') + '</span>' +
+        '<span>' + it.label + '</span></button>';
+    }).join('');
+    $('sendOrderBtn').disabled = orderPick.length !== orderItems.length;
+  }
+  $('orderGrid').addEventListener('click', function(e){
+    var b = e.target.closest('[data-oid]'); if(!b) return;
+    var id = b.getAttribute('data-oid');
+    var idx = orderPick.indexOf(id);
+    if(idx > -1) orderPick.splice(idx, 1);
+    else orderPick.push(id);
+    renderOrder();
+  });
+  $('resetOrderBtn').addEventListener('click', function(){ orderPick = []; renderOrder(); });
+
+  /* ========== NUMBER STEPPER ========== */
+  var numMax = 100;
+  function setMax(m){
+    numMax = m;
+    $('numIn').max = m; $('numIn').setAttribute('aria-label', 'Your number, 0 to ' + m); $('numRange').max = m;
+    var t = document.querySelectorAll('.slider .ticks span'); t[1].textContent = m / 2; t[2].textContent = m;
+  }
+  function setNum(v){
+    v = Math.max(0, Math.min(numMax, Math.round(v)));
+    $('numIn').value = v; $('numRange').value = v;
+  }
+  function stepNum(d){ var v = $('numIn').value; setNum(v === '' ? numMax / 2 : Number(v) + d); }
+  $('numDown').addEventListener('click', function(){ stepNum(-1); });
+  $('numUp').addEventListener('click', function(){ stepNum(1); });
+  $('numRange').addEventListener('input', function(){ setNum(Number(this.value)); });
+  $('numRange').addEventListener('pointerup', function(){ setNum(Number(this.value)); });
+  $('numIn').addEventListener('input', function(){ if(this.value !== '') $('numRange').value = this.value; });
+
+  /* ========== FIND IT: tap the picture or the map ========== */
+  var pin = null, tmap = null, tmark = null;
+  function setSpot(q){
+    var scene = q.scene;
+    var isMap = scene === 'map';
+    pin = null; $('sendSpotBtn').disabled = true;
+    $('tapPic').hidden = isMap; $('tapMap').hidden = !isMap;
+    if(!isMap){ $('tapPic').innerHTML = picSvg(q); return; }
+    if(!window.L){ $('tapMap').textContent = 'The map did not load.'; return; }
+    if(!tmap){
+      tmap = makeMap($('tapMap'));
+      tmap.on('click', function(e){
+        pin = { lat:e.latlng.lat, lng:e.latlng.wrap().lng };
+        if(tmark) tmark.setLatLng(e.latlng); else tmark = L.circleMarker(e.latlng, { radius:11, color:'#fff', weight:4, fillColor:'#C8102E', fillOpacity:1 }).addTo(tmap);
+        $('sendSpotBtn').disabled = false;
+      });
+    }
+    if(tmark){ tmark.remove(); tmark = null; }
+    setTimeout(function(){ tmap.invalidateSize(); tmap.setView([35, 25], 3, { animate:false }); }, 50);
+  }
+  $('tapPic').addEventListener('click', function(e){
+    var svg = $('tapPic').querySelector('svg'); if(!svg) return;
+    var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    var p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    var w = svg.viewBox.baseVal.width, h = svg.viewBox.baseVal.height;
+    if(p.x < 0 || p.x > w || p.y < 0 || p.y > h) return;
+    pin = { x:Math.round(p.x / w * 1000) / 1000, y:Math.round(p.y / h * 1000) / 1000 };
+    var old = svg.querySelector('#myPin'); if(old) old.remove();
+    var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.id = 'myPin'; c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', w * 0.018);
+    c.setAttribute('fill', 'none'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', w * 0.008);
+    svg.appendChild(c);
+    $('sendSpotBtn').disabled = false;
+  });
+
+  /* ========== 6. QUESTION SYNC & SUBMIT ========== */
+  var curQ = null, sentKey = sessionStorage.getItem('hog:sent'), busy = false;
+  function keyOf(q){ return q.qid + (q.n ? '~' + q.n : ''); }
+  function hideModes(){
+    ['modeText','modeNum','modeOrder','modeBlind','modeHl','modeSpot','doneBox'].forEach(function(id){ $(id).hidden = true; });
+  }
+  function done(title, sub){
+    hideModes();
+    $('doneTitle').textContent = title;
+    $('doneSub').textContent = sub;
+    $('doneBox').hidden = false;
+  }
+
+  function applyQuestion(q){
+    var key = keyOf(q), isNew = !curQ || keyOf(curQ) !== key;
+    curQ = q;
+    var round = String(q.round || 'Christmas Activity').split(' · ');
+    $('pRound').textContent = round[1] || round[0];
+    $('pPrompt').textContent = q.prompt || 'Eyes on the board';
+    var extra = q.clue || (q.mode === 'hl' ? q.cat : '');
+    $('pClue').hidden = !extra; $('pClue').textContent = extra || ''; $('pClue').classList.toggle('plain', q.mode === 'hl');
+    $('qCard').hidden = (q.mode === 'blind' && q.open && sentKey !== key);
+
+    if(q.mode === 'watch'){ done('Practice go', 'Watch the board.'); return; }
+    if(sentKey === key){ done('Sent to the board', 'Eyes on the board for the reveal.'); return; }
+    if(!q.open){ done('Round locked', 'Look up at the board.'); return; }
+    if(isNew || $('doneBox').hidden === false){
+      hideModes();
+      if(q.mode === 'text'){
+        if(isNew) $('textIn').value = '';
+        $('modeText').hidden = false;
+      } else if(q.mode === 'hl'){
+        $('modeHl').hidden = false;
+      } else if(q.mode === 'spot'){
+        $('modeSpot').hidden = false;
+        if(isNew || !pin) setSpot(q);
+      } else if(q.mode === 'number' || q.mode === 'hlnum'){
+        if(isNew){ setMax(q.max || 100); $('numIn').value = ''; $('numRange').value = numMax / 2; }
+        $('modeNum').hidden = false;
+      } else if(q.mode === 'order'){
+        if(isNew){ orderItems = shuffle(q.items || []); orderPick = []; }
+        renderOrder();
+        $('modeOrder').hidden = false;
+      } else if(q.mode === 'blind'){
+        if(isNew) resetBlind();
+        $('modeBlind').hidden = false;
+      }
+    }
+  }
+
+  function poll(){
+    if(!joined || busy || document.hidden) return;
+    busy = true;
+    rpc('live_get_room?select=question&limit=1', { p_code:ROOM }).then(function(rows){
+      var r = rows && rows[0];
+      if(!r || !r.question || r.question === '__ended__'){
+        hideModes();
+        $('qCard').hidden = false;
+        $('pRound').textContent = 'Waiting';
+        $('pPrompt').textContent = 'Waiting for the teacher to start';
+        return;
+      }
+      if(!marked) markJoined();
+      try{
+        var q = JSON.parse(r.question);
+        if(q && q.qid) applyQuestion(q);
+      }catch(e){}
+    }).catch(function(){}).then(function(){ busy = false; });
+  }
+  setInterval(poll, 2000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) poll(); });
+
+  function submitPayload(kind, content, btn){
+    if(!curQ || !curQ.open){ toast('Round is locked'); return; }
+    var key = keyOf(curQ);
+    btn.disabled = true;
+    rpc('live_submit_answer', { p_code:ROOM, p_kind:kind, p_content:content }).then(function(id){
+      if(id){
+        sentKey = key; sessionStorage.setItem('hog:sent', key);
+        if(document.activeElement) document.activeElement.blur();
+        applyQuestion(curQ);
+      } else {
+        toast('Round has closed');
+      }
+    }).catch(function(){
+      toast('Didn’t send. Try again.');
+    }).then(function(){ btn.disabled = false; });
+  }
+
+  $('joinBtn').addEventListener('click', enterGame);
+  $('sendTextBtn').addEventListener('click', function(){
+    var v = $('textIn').value.trim();
+    if(!v){ toast('Type an answer first'); return; }
+    submitPayload('text', JSON.stringify({ qid:keyOf(curQ), pid:PID, name:NAME, val:v }), $('sendTextBtn'));
+  });
+  $('sendNumBtn').addEventListener('click', function(){
+    var v = $('numIn').value.trim(), n = Number(v);
+    if(v === '' || !isFinite(n) || n < 0 || n > numMax){ toast('Choose a number from 0 to ' + numMax); return; }
+    submitPayload('text', JSON.stringify({ qid:keyOf(curQ), pid:PID, name:NAME, val:n }), $('sendNumBtn'));
+  });
+  $('sendOrderBtn').addEventListener('click', function(){
+    if(orderPick.length !== orderItems.length) return;
+    submitPayload('text', JSON.stringify({ qid:keyOf(curQ), pid:PID, name:NAME, val:orderPick }), $('sendOrderBtn'));
+  });
+  $('sendBlindBtn').addEventListener('click', function(){
+    if(blindStrokes < 2){ toast('Draw a bit more first'); return; }
+    var jpg = offCv.toDataURL('image/jpeg', 0.8);
+    var payload = keyOf(curQ) + '|' + PID + '|' + encodeURIComponent(NAME) + '|' + jpg;
+    submitPayload('drawing', payload, $('sendBlindBtn'));
+  });
+  $('sendSpotBtn').addEventListener('click', function(){
+    if(pin) submitPayload('text', JSON.stringify({ qid:keyOf(curQ), pid:PID, name:NAME, val:pin }), $('sendSpotBtn'));
+  });
+  document.querySelectorAll('[data-hl]').forEach(function(b){
+    b.addEventListener('click', function(){ submitPayload('text', JSON.stringify({ qid:keyOf(curQ), pid:PID, name:NAME, val:b.getAttribute('data-hl') }), b); });
+  });
+  if(urlRoom && NAME) enterGame();
+})();
+</script>
+</body>
+</html>
