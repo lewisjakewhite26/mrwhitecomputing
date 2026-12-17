@@ -489,7 +489,7 @@
       var r = rows && rows[0];
       // the Christmas quiz has started on this code: take this iPad to it
       if(r && /^\{"v":1,"qid":/.test(r.question || '') && Date.now() - (+(/"t":(\d+)/.exec(r.question) || [])[1] || 0) < 3 * 3600000){ location.replace('hog-ipad.html?room=' + ROOM); return; }
-      if(!r || r.question === ENDED){
+      if(!r || r.question === ENDED || /^\{"v":1,"qid":/.test(r.question || '')){
         active = false;
         if(ROOM === CODE) return rpc('live_set_question', { p_code:CODE, p_token:TOKEN, p_question:'card|Design a Christmas card' }).then(function(){ busy = false; poll(); });
         return;

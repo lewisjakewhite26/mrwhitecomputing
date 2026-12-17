@@ -283,50 +283,50 @@
   /* ========== 1. EDITABLE QUESTION PACK ========== */
   var QUESTIONS = [
     // ROUND 1: ANSWER SMASH
-    { qid:'r1q1', round:'Round 1 · Answer Smash', mode:'text', cat:'Smash the two answers together!',
+    { qid:'r1q1', round:'Round 1 · Answer Smash', mode:'text', cat:'Smash the two answers together',
       prompt:'A festive baked pie + An electric Pokémon',
       sub:'The end of the first word overlaps the start of the second.',
       answer:'Mince Pi-kachu' },
-    { qid:'r1q2', round:'Round 1 · Answer Smash', mode:'text', cat:'Smash the two answers together!',
+    { qid:'r1q2', round:'Round 1 · Answer Smash', mode:'text', cat:'Smash the two answers together',
       prompt:'A red-nosed reindeer + A clever sea mammal',
       answer:'Ru-dolph-in' },
-    { qid:'r1q3', round:'Round 1 · Answer Smash', mode:'text', cat:'Smash the two answers together!',
+    { qid:'r1q3', round:'Round 1 · Answer Smash', mode:'text', cat:'Smash the two answers together',
       prompt:'What you hang by the fireplace + A giant movie ape',
       answer:'Stoc-king Kong' },
-    { qid:'r1q4', round:'Round 1 · Answer Smash', mode:'text', cat:'Smash the two answers together!',
+    { qid:'r1q4', round:'Round 1 · Answer Smash', mode:'text', cat:'Smash the two answers together',
       prompt:'The big bird on Christmas dinner + What you type on',
       answer:'Tur-keyboard' },
 
     // ROUND 2: BLIND DRAW
-    { qid:'r2q1', round:'Round 2 · Blind Draw', mode:'blind', cat:'Blank screen challenge!',
+    { qid:'r2q1', round:'Round 2 · Blind Draw', mode:'blind', cat:'Blank screen challenge',
       prompt:'Draw a SNOWMAN without seeing your screen',
-      sub:'Include a hat, scarf, carrot nose and buttons. Best (or funniest) wins points!',
-      answer:'Tap any drawing to spotlight it and award points!' },
-    { qid:'r2q2', round:'Round 2 · Blind Draw', mode:'blind', cat:'Blank screen challenge!',
+      sub:'Include a hat, scarf, carrot nose and buttons. Best (or funniest) wins points',
+      answer:'Tap any drawing to spotlight it and award points' },
+    { qid:'r2q2', round:'Round 2 · Blind Draw', mode:'blind', cat:'Blank screen challenge',
       prompt:'Draw a REINDEER without seeing your screen',
       sub:'Antlers, four legs and a glowing nose. Good luck…',
-      answer:'Tap any drawing to spotlight it and award points!' },
+      answer:'Tap any drawing to spotlight it and award points' },
 
     // ROUND 3: DISTINCTLY AVERAGE
-    { qid:'r3q1', round:'Round 3 · Distinctly Average', mode:'number', cat:'Closest to the class average wins!',
+    { qid:'r3q1', round:'Round 3 · Distinctly Average', mode:'number', cat:'Closest to the class average wins',
       prompt:'How many Brussels sprouts would you eat for £50?',
-      sub:'Pick a number from 0 to 100. Aim for the exact class average!' },
-    { qid:'r3q2', round:'Round 3 · Distinctly Average', mode:'number', cat:'Closest to the class average wins!',
+      sub:'Pick a number from 0 to 100. Aim for the exact class average' },
+    { qid:'r3q2', round:'Round 3 · Distinctly Average', mode:'number', cat:'Closest to the class average wins',
       prompt:'What % of this class will still be awake at midnight on Christmas Eve?',
       sub:'Enter a number from 0 to 100.' },
-    { qid:'r3q3', round:'Round 3 · Distinctly Average', mode:'number', cat:'Closest to the class average wins!',
+    { qid:'r3q3', round:'Round 3 · Distinctly Average', mode:'number', cat:'Closest to the class average wins',
       prompt:'How many times can you hear the same Christmas song before you have had enough?',
       sub:'Enter a number from 0 to 100.' },
 
     // ROUND 4: MISSING VOWELS
     { qid:'r4q1', round:'Round 4 · Missing Vowels', mode:'text', cat:'Category: Christmas Films',
-      prompt:'Put the vowels back in!', clue:'HM LN', answer:'Home Alone' },
+      prompt:'Put the vowels back in', clue:'HM LN', answer:'Home Alone' },
     { qid:'r4q2', round:'Round 4 · Missing Vowels', mode:'text', cat:'Category: Christmas Films',
-      prompt:'Put the vowels back in!', clue:'TH PLR XPRSS', answer:'The Polar Express' },
+      prompt:'Put the vowels back in', clue:'TH PLR XPRSS', answer:'The Polar Express' },
     { qid:'r4q3', round:'Round 4 · Missing Vowels', mode:'text', cat:'Category: Christmas Dinner',
-      prompt:'Put the vowels back in!', clue:'PGS N BLNKTS', answer:'Pigs in Blankets' },
+      prompt:'Put the vowels back in', clue:'PGS N BLNKTS', answer:'Pigs in Blankets' },
     { qid:'r4q4', round:'Round 4 · Missing Vowels', mode:'text', cat:'Category: Christmas Songs',
-      prompt:'Put the vowels back in!', clue:'JNGL BLLS', answer:'Jingle Bells' },
+      prompt:'Put the vowels back in', clue:'JNGL BLLS', answer:'Jingle Bells' },
 
     // ROUND 5: ORDER IT (items MUST be listed in the CORRECT order 1 → 4; iPads shuffle them automatically)
     { qid:'r5q1', round:'Round 5 · Order It', mode:'order', cat:'Oldest → Newest',
@@ -386,10 +386,10 @@
     var list = [
       ['How many gifts are there in total in The Twelve Days of Christmas?', 500, '364'],
       ['How many miles did Mary travel from Nazareth to Bethlehem?', 500, 'about 70 miles, through Samaria'],
-      ['How many Brussels sprouts did the kitchen staff cook for Christmas dinner day?', 5000],
+      ['How many Brussels sprouts did the kitchen staff cook for Christmas dinner day?', 3000, 'about 1,500, at two and a half per child'],
       ['How many times do you sing \u201cla\u201d in all three verses of Deck the Halls?', 200, '96']
     ].map(function(x, i){
-      return { qid:'r3q' + (i + 1), round:round, mode:'number', max:x[1], fact:x[2], cat:'Closest to the class average wins!', prompt:x[0], sub:'Pick a number from 0 to ' + x[1] + '. Aim for the class average.' };
+      return { qid:'r3q' + (i + 1), round:round, mode:'number', max:x[1], fact:x[2], cat:'Closest to the class average wins', prompt:x[0], sub:'Pick a number from 0 to ' + x[1] + '. Aim for the class average.' };
     });
     var old = QUESTIONS.filter(function(q){ return q.round === round; }).length;
     QUESTIONS.splice.apply(QUESTIONS, [at, old].concat(list));
@@ -537,7 +537,7 @@
     };
     return rpc('live_set_question', { p_code:ROOM, p_token:TOKEN, p_question:JSON.stringify(payload) });
   }
-  function clearAll(){ return rpc('live_clear_all', { p_code:ROOM, p_token:TOKEN }); }
+  // no live_clear_all here: this code also holds the class's Christmas cards, and a new round already starts empty
   // collect what has arrived BEFORE the push, because the push starts a new database round
   function pushQuestion(){ return queue(function(){ return poll(true).then(sendQuestion); }); }
 
@@ -569,7 +569,7 @@
     $('prevBtn').disabled = qIdx === 0;
     $('nextBtn').disabled = qIdx === QUESTIONS.length - 1;
     render();
-    if(clearBoard){ queue(function(){ return clearAll().then(sendQuestion); }); }
+    if(clearBoard){ queue(sendQuestion); }
     else pushQuestion();
   }
 
@@ -707,7 +707,7 @@
     else if(d.kind === 'number') html = '<div class="d-num"><b>\u2212</b><strong id="dNum">?</strong><b>+</b></div>';
     else if(d.kind === 'hl') html = '<div class="d-two"><div class="d-btn" id="dHigh">Higher</div><div class="d-btn low">Lower</div></div>';
     else if(d.kind === 'order') html = '<div class="d-list">' + d.items.map(function(t, i){ return '<div id="dItem' + i + '"><i></i>' + esc(t) + '</div>'; }).join('') + '</div>';
-    else if(d.kind === 'blind') html = '<div class="d-pad" id="dPad"><svg viewBox="0 0 200 140"><path id="dLine" pathLength="100" d="M100 10L60 60H80L45 100H85V128H115V100H155L120 60H140Z"/></svg><p>No peeking. Draw with your finger.</p></div>';
+    else if(d.kind === 'blind') html = '<div class="d-pad" id="dPad"><svg viewBox="0 0 200 140"><path id="dLine" pathLength="100" d="M100 10L60 60H80L45 100H85V128H115V100H155L120 60H140Z"/></svg><p>Draw with your finger.</p></div>';
     else html = '<div class="d-pic">' + picSvg(d, '<circle id="dPin" cx="' + d.tap[0] + '" cy="' + d.tap[1] + '" r="45" fill="none" stroke="#FFD23F" stroke-width="16" style="display:none"/>') + '</div>';
     if(d.kind !== 'hl') html += '<div class="d-btn" id="dSend">Send</div>';
     $('demo').innerHTML = '<div class="ipad">' + html + '</div><p class="d-step" id="dStep">Press Show me</p>';
@@ -948,7 +948,7 @@
   $('lockBtn').addEventListener('click', function(){ setLocked(!locked); });
   $('clearBtn').addEventListener('click', function(){ // start this question again
     resetAnswers(); newRun(); revealed = false; locked = false; $('lockBtn').textContent = 'Lock iPads'; stopTimer(); render();
-    queue(function(){ return clearAll().then(sendQuestion); });
+    queue(sendQuestion);
   });
   $('prevBtn').addEventListener('click', function(){ if(qIdx > 0) loadQuestion(qIdx - 1, true); });
   $('nextBtn').addEventListener('click', function(){ if(qIdx < QUESTIONS.length - 1) loadQuestion(qIdx + 1, true); });
