@@ -102,6 +102,12 @@
   .panel>.btn.hl.low{background:#17603A}
   #modeSpot .pic svg{display:block;width:100%;height:auto;touch-action:none}
   #modeSpot .mapbox{height:52vh;background:#0B2545}
+
+  .wall-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .wtile{min-height:clamp(84px,14vh,150px);border:3px solid #B40F26;border-radius:3px;background:#fff;color:#3A0D10;font-weight:700;font-size:clamp(18px,3vw,26px)}
+  .wtile.sel{background:#B40F26;color:#fff}
+  .wtile.g0{background:#FFE08A;border-color:#C79A12}.wtile.g1{background:#BFE3C8;border-color:#19603A}
+  .wtile.g2{background:#C7DCF5;border-color:#3E6EA8}.wtile.g3{background:#E3CDEB;border-color:#6B3A86}
 </style>
 </head>
 <body>
@@ -153,6 +159,11 @@
         <button class="btn" id="resetOrderBtn">Reset</button>
         <button class="btn send" id="sendOrderBtn" disabled>Send order</button>
       </div>
+    </div>
+
+    <div class="panel" id="modeWall" hidden>
+      <div class="wall-grid" id="wallGrid"></div>
+      <button class="btn send" id="sendWallBtn" disabled>Send groups</button>
     </div>
 
     <div class="blind-wrap" id="modeBlind" hidden>
@@ -382,7 +393,7 @@
   var curQ = null, sentKey = sessionStorage.getItem('hog:sent'), busy = false;
   function keyOf(q){ return q.qid + (q.n ? '~' + q.n : ''); }
   function hideModes(){
-    ['modeText','modeNum','modeOrder','modeBlind','modeHl','modeSpot','doneBox'].forEach(function(id){ $(id).hidden = true; });
+    ['modeText','modeNum','modeOrder','modeWall','modeBlind','modeHl','modeSpot','doneBox'].forEach(function(id){ $(id).hidden = true; });
   }
   function done(title, sub){
     hideModes();
@@ -417,6 +428,10 @@
       } else if(q.mode === 'number' || q.mode === 'hlnum'){
         if(isNew){ setMax(q.max || 100); $('numIn').value = ''; $('numRange').value = numMax / 2; }
         $('modeNum').hidden = false;
+      } else if(q.mode === 'wall'){
+        if(isNew){ wallItems = q.items || []; wallGroups = []; wallSel = []; }
+        renderWall();
+        $('modeWall').hidden = false;
       } else if(q.mode === 'order'){
         if(isNew){ orderItems = shuffle(q.items || []); orderPick = []; }
         renderOrder();
@@ -477,6 +492,32 @@
     var v = $('numIn').value.trim(), n = Number(v);
     if(v === '' || !isFinite(n) || n < 0 || n > numMax){ toast('Choose a number from 0 to ' + numMax); return; }
     submitPayload('text', JSON.stringify({ qid:keyOf(curQ), pid:PID, name:NAME, val:n }), $('sendNumBtn'));
+  });
+  /* connections: four taps make a group; tapping a grouped word breaks that group up */
+  var wallItems = [], wallGroups = [], wallSel = [];
+  function renderWall(){
+    $('wallGrid').innerHTML = wallItems.map(function(it){
+      var g = -1; wallGroups.forEach(function(ids, i){ if(ids && ids.indexOf(it.id) >= 0) g = i; });
+      return '<button class="wtile' + (g >= 0 ? ' g' + g : wallSel.indexOf(it.id) >= 0 ? ' sel' : '') + '" data-wid="' + it.id + '">' + it.label + '</button>';
+    }).join('');
+    $('sendWallBtn').disabled = !wallGroups.some(Boolean);
+  }
+  $('wallGrid').addEventListener('click', function(e){
+    var b = e.target.closest('[data-wid]'); if(!b) return;
+    var id = b.getAttribute('data-wid'), done = false;
+    wallGroups.forEach(function(ids, i){ if(ids && ids.indexOf(id) >= 0){ wallGroups[i] = null; done = true; } });
+    if(!done){
+      var at = wallSel.indexOf(id);
+      if(at >= 0) wallSel.splice(at, 1); else wallSel.push(id);
+      if(wallSel.length === 4){
+        var slot = 0; while(wallGroups[slot]) slot++;
+        wallGroups[slot] = wallSel; wallSel = [];
+      }
+    }
+    renderWall();
+  });
+  $('sendWallBtn').addEventListener('click', function(){
+    submitPayload('text', JSON.stringify({ qid:keyOf(curQ), pid:PID, name:NAME, val:wallGroups.filter(Boolean) }), $('sendWallBtn'));
   });
   $('sendOrderBtn').addEventListener('click', function(){
     if(orderPick.length !== orderItems.length) return;

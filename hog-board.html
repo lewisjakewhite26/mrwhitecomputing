@@ -141,6 +141,8 @@
   h1,h2,.prompt,.top,button,.btn{font-family:Fredoka,system-ui,sans-serif}
   .top{color:#fff;border-bottom:8px solid;border-image:repeating-linear-gradient(45deg,#C8102E 0 9px,#FFFFFF 9px 18px) 8}
 
+  main{display:flex;flex-direction:column}
+  #fit{width:100%;margin:auto 0;flex:none}
   .top{height:66px}
   .top .round{margin:0;flex:1;display:flex;justify-content:center;align-items:center;gap:14px;font-family:Fredoka,sans-serif;font-size:30px;font-weight:600}
   .top .round::before,.top .round::after{content:"";width:92px;height:44px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2056%22%3E%3Cg%20fill%3D%22%231F7A45%22%20stroke%3D%22%230F4A29%22%20stroke-width%3D%222%22%3E%3Cpath%20transform%3D%22translate%2860%2030%29%20rotate%28184%29%20scale%28.9%29%22%20d%3D%22M0%200C8-4%2010-14%2018-12C20-20%2030-18%2034-24C38-16%2046-18%2050-12C58-12%2056-4%2064%200C56%204%2058%2012%2050%2012C46%2018%2038%2016%2034%2024C30%2018%2020%2020%2018%2012C10%2014%208%204%200%200Z%22/%3E%3Cpath%20transform%3D%22translate%2860%2030%29%20rotate%28-4%29%20scale%28.9%29%22%20d%3D%22M0%200C8-4%2010-14%2018-12C20-20%2030-18%2034-24C38-16%2046-18%2050-12C58-12%2056-4%2064%200C56%204%2058%2012%2050%2012C46%2018%2038%2016%2034%2024C30%2018%2020%2020%2018%2012C10%2014%208%204%200%200Z%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23E3192F%22%20stroke%3D%22%237E0815%22%20stroke-width%3D%222%22%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2227%22%20r%3D%228%22/%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2227%22%20r%3D%228%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2239%22%20r%3D%228%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2224%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2224%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%2236%22%20r%3D%222%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
@@ -171,6 +173,11 @@
   .demo .ipad{display:inline-flex;flex-direction:column;gap:8px;width:min(560px,100%);padding:14px 18px;border:10px solid #2B2B30;border-radius:18px;background:#fff;text-align:left}
   .d-field{border-bottom:3px solid #E4BFC3;padding:8px 0;font-size:clamp(20px,3.4vh,32px);font-weight:700;min-height:1.6em}
   .d-field span{color:#9C7A7E}
+  .d-steps{list-style:none;margin:0;padding:0}
+  .d-steps li{display:flex;align-items:center;gap:12px;padding:.8vh 8px;border:3px solid transparent;font-size:clamp(17px,2.6vh,28px);font-weight:700}
+  .d-steps li i{font-style:normal;font-family:var(--mono);width:1.4em;flex:none;color:#B40F26}
+  .d-steps li.hit{border-color:var(--gold);background:#FFF3C4}
+  .demo.reverse .ipad{width:min(720px,100%)}
   .d-btn{padding:clamp(6px,1.2vh,12px);border-radius:4px;background:var(--sunset);color:#fff;text-align:center;font:600 clamp(18px,3vh,28px) Fredoka,sans-serif}
   .d-btn.low{background:#17603A}
   .d-two{display:grid;gap:10px}
@@ -195,6 +202,30 @@
   .rv button{height:clamp(64px,11vh,104px);padding:0 48px;border-radius:6px;background:var(--sunset);color:#fff;font-size:clamp(24px,4vh,38px);font-weight:600}
   .rv button.alt{background:#17603A}
   .rv p{width:100%;margin:0;text-align:center;color:#B40F26;font-weight:700}
+
+  /* whiteboard sizes: readable from the back of the room */
+  .top{height:clamp(66px,8.4vh,96px)}
+  .top .code{font-size:clamp(26px,3.6vh,40px)}
+  .top .round{font-size:clamp(30px,4.4vh,48px)}
+  .top span{font-size:clamp(18px,2.8vh,30px)}
+  .dock button{height:clamp(44px,6vh,66px);font-size:clamp(16px,2.3vh,25px);padding:0 clamp(12px,1.4vw,26px)}
+  .gallery{grid-template-columns:repeat(auto-fill,minmax(clamp(160px,21vh,290px),1fr))}
+  .art .who{font-size:22px}
+  .art .pt{height:44px;font-size:20px}
+  main.spotting .cat{font-size:clamp(18px,3vh,32px)}
+  main.spotting .prompt{font-size:clamp(34px,6vh,66px)}
+  main.spotting .answer .big{font-size:clamp(26px,4vh,44px)}
+
+  /* connections wall */
+  .cwall{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+  .cwall b,.d-wall div{display:grid;place-items:center;min-height:clamp(52px,8.4vh,92px);border:3px solid #B40F26;font-size:clamp(19px,3.4vh,36px);text-align:center}
+  .wname{margin:6px 0 4px;font-weight:700;font-size:clamp(17px,2.6vh,28px)}
+  .cwall.w0 b{background:#FFE08A;border-color:#C79A12}.cwall.w1 b{background:#BFE3C8;border-color:#19603A}
+  .cwall.w2 b{background:#C7DCF5;border-color:#3E6EA8}.cwall.w3 b{background:#F6C6CC;border-color:#B40F26}
+  .d-wall{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .d-wall div{min-height:clamp(40px,6vh,70px);font-size:clamp(16px,2.6vh,28px);font-weight:700}
+  .d-wall .g0{background:#FFE08A;border-color:#C79A12}.d-wall .g1{background:#BFE3C8;border-color:#19603A}
+  .demo.wall .ipad{width:min(720px,100%)}
 </style>
 </head>
 <body>
@@ -208,6 +239,7 @@
 </header>
 
 <main>
+<div id="fit">
   <p class="cat" id="rCat"></p>
   <h1 class="prompt" id="promptTxt">Loading…</h1>
   <p class="sub" id="subTxt" hidden></p>
@@ -232,6 +264,7 @@
   <div class="stage" id="stage" hidden><div class="pic" id="pic"></div><div class="mapbox" id="mapBox"></div></div>
   <div class="demo" id="demo" hidden></div>
   <div class="board" id="grid"></div>
+</div>
 </main>
 
 <nav class="dock" aria-label="Teacher controls">
@@ -372,7 +405,7 @@
       ['Mr White\u2019s shoe size', 11],
       ['Letters in \u201cRudolph the Red-Nosed Reindeer\u201d', 26],
       ['Gold rings sent over all twelve days', 40],
-      ['How many reindeer pull Santa\u2019s sleigh, including Rudolph?', 9]
+      ['How many reindeer pull Santa\u2019s sleigh?', 9]
     ];
     list.forEach(function(x, i){
       var q = { qid:'hl' + (i + 1), round:'Round · Higher or Lower', mode:'hlnum', cat:'Type your number', prompt:x[0], value:x[1] };
@@ -408,10 +441,24 @@
   spot('m1', 'map', 'Zoom in and tap. Closest wins', 'Find Bethlehem', 'Bethlehem', null);
   var BETHLEHEM = [31.705, 35.202];
 
+  /* ========== CONNECTIONS ========== */
+  (function(){
+    var groups = [
+      ['Santa\u2019s reindeer', ['Dancer','Vixen','Donner','Comet']],
+      ['On the Christmas dinner plate', ['Sprouts','Turkey','Parsnips','Potatoes']],
+      ['On a snowman', ['Carrot','Coal','Scarf','Hat']],
+      ['In the nativity', ['Shepherd','Angel','Donkey','Star']]
+    ];
+    // a fixed muddle, the same on the board and every iPad: [group, word]
+    var mix = [[2,0],[0,3],[1,1],[3,3],[1,0],[3,1],[2,3],[0,0],[3,0],[1,3],[0,1],[2,2],[0,2],[2,1],[1,2],[3,2]];
+    var ids = 'kqzmfxbtwhrdnjpv';   // ids give nothing away
+    var items = mix.map(function(m, i){ return { id:ids[i], label:groups[m[0]][1][m[1]] }; });
+    QUESTIONS.push({ qid:'cw1', round:'Round \u00b7 Connections', mode:'wall', cat:'Find the four groups of four', prompt:'Christmas Connections', items:items,
+      groups:groups.map(function(g, gi){ return { name:g[0], ids:mix.map(function(m, i){ return m[0] === gi ? ids[i] : ''; }).filter(Boolean) }; }) });
+  })();
   /* ========== REVERSE VOICE ========== */
   // Record the backwards version, drop the file in hog-audio/ and list it here. The board flips it.
   var REVERSE = [
-    { file:'hog-audio/ding-dong.wav', answer:'Ding Dong Merrily on High' },
     { file:'hog-audio/father-christmas.wav', answer:'Father Christmas' },
     { file:'hog-audio/feliz-navidad.wav', answer:'Feliz Navidad' },
     { file:'hog-audio/jingle-bells.wav', answer:'Jingle Bells' },
@@ -438,10 +485,11 @@
     'Blind Draw':{ kind:'blind', cat:'Your iPad stays dark while you draw', prompt:'Draw a CHRISTMAS TREE without seeing your screen', answer:'' },
     'Distinctly Average':{ kind:'number', cat:'Closest to the class average wins', prompt:'How many baubles belong on the perfect Christmas tree?', answer:'24' },
     'Missing Vowels':{ kind:'text', cat:'Category: Christmas Songs', prompt:'Put the vowels back in', clue:'WWSH YMR RYCHR STMS', answer:'We Wish You a Merry Christmas' },
+    'Connections':{ kind:'wall', cat:'Tap four that belong together', prompt:'Two groups of four', answer:'', items:['Red','Cat','Blue','Dog','Green','Fish','Yellow','Rabbit'], taps:[[0,2,4,6],[1,3,5,7]] },
     'Order It':{ kind:'order', cat:'Tap them in order: first, second, third, fourth', prompt:'Order these from SMALLEST to BIGGEST', answer:'', items:['Christmas tree','Snowflake','Santa\u2019s sleigh','Mince pie'], order:[1,3,0,2] },
     'Higher or Lower':{ kind:'hl', cat:'Higher or lower than 10?', prompt:'Days of Christmas in the famous song', answer:'Higher' },
     'Find It':{ kind:'spot', cat:'Tap the picture, then send your pin', prompt:'Find a Christmas cracker', answer:'', img:'hog-img/dinner.jpg', w:1600, h:1200, tap:[300,965] },
-    'Reverse Voice':{ kind:'text', cat:'Listen, then type what you hear', prompt:'What is Mr White saying?', answer:'Merry Christmas everyone' }
+    'Reverse Voice':{ kind:'reverse', cat:'How the backwards voice is made', prompt:'What is Mr White saying?', answer:'Ding Dong Merrily on High' }
   };
   (function(){
     var seen = {};
@@ -631,6 +679,13 @@
     return { avg:avg, ranked:nums };
   }
 
+  function wallFound(q, val){
+    if(!Array.isArray(val)) return 0;
+    return q.groups.filter(function(g){
+      return val.some(function(v){ return Array.isArray(v) && v.length === 4 && g.ids.every(function(id){ return v.indexOf(id) >= 0; }); });
+    }).length;
+  }
+  function wallPoints(q, val){ var n = wallFound(q, val); return n === 4 ? 5 : n; }
   function scoreOrder(arr, items){
     if(!Array.isArray(arr)) return 0;
     var hits = 0;
@@ -699,13 +754,39 @@
 
   /* the pretend iPad on the board */
   var demoTimers = [], demoDone = false;
-  function stopDemo(){ demoTimers.forEach(clearTimeout); demoTimers = []; demoDone = false; }
+  function stopDemo(){ demoTimers.forEach(clearTimeout); demoTimers = []; demoDone = false; demoRun++; stopClip(); }
   function later(ms, fn){ demoTimers.push(setTimeout(fn, ms)); }
+  // the four recordings behind one clip, played in order so the class can hear how it is made
+  var STEPS = [
+    ['hog-audio/demo-1-normal.wav', 'Mr White says it normally'],
+    ['hog-audio/demo-2-backwards.wav', 'The computer plays that backwards'],
+    ['hog-audio/demo-3-copying.wav', 'Mr White copies the backwards noise'],
+    ['hog-audio/demo-4-flipped.wav', 'The computer flips his copy. This is your clue']
+  ];
+  var demoRun = 0;
+  function playStep(i, run, done){
+    var moved = false;
+    function on(ms){ if(moved || run !== demoRun) return; moved = true; later(ms, done); }
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume();
+    fetch(STEPS[i][0]).then(function(r){ if(!r.ok) throw new Error(); return r.arrayBuffer(); })
+      .then(function(buf){ return new Promise(function(ok, no){ audioCtx.decodeAudioData(buf, ok, no); }); })
+      .then(function(audio){
+        if(run !== demoRun) return;
+        stopClip();
+        playing = audioCtx.createBufferSource(); playing.buffer = audio; playing.connect(audioCtx.destination); playing.start();
+        on(audio.duration * 1000 + 900);
+      })
+      .catch(function(){ if(run !== demoRun) return; $('dStep').textContent = 'That clip would not play'; on(1500); });
+  }
   function buildDemo(q){
     var d = q.demo, html = '';
+    if(d.kind === 'reverse') html = '<ol class="d-steps">' + STEPS.map(function(x, i){ return '<li id="dStage' + i + '"><i>' + (i + 1) + '</i>' + x[1] + '</li>'; }).join('') + '</ol><div class="d-field" id="dField"><span>Type what you hear</span></div>';
+    else
     if(d.kind === 'text') html = '<div class="d-field" id="dField"><span>Type your answer</span></div>';
     else if(d.kind === 'number') html = '<div class="d-num"><b>\u2212</b><strong id="dNum">?</strong><b>+</b></div>';
     else if(d.kind === 'hl') html = '<div class="d-two"><div class="d-btn" id="dHigh">Higher</div><div class="d-btn low">Lower</div></div>';
+    else if(d.kind === 'wall') html = '<div class="d-wall">' + d.items.map(function(t, i){ return '<div id="dItem' + i + '">' + esc(t) + '</div>'; }).join('') + '</div>';
     else if(d.kind === 'order') html = '<div class="d-list">' + d.items.map(function(t, i){ return '<div id="dItem' + i + '"><i></i>' + esc(t) + '</div>'; }).join('') + '</div>';
     else if(d.kind === 'blind') html = '<div class="d-pad" id="dPad"><svg viewBox="0 0 200 140"><path id="dLine" pathLength="100" d="M100 10L60 60H80L45 100H85V128H115V100H155L120 60H140Z"/></svg><p>Draw with your finger.</p></div>';
     else html = '<div class="d-pic">' + picSvg(d, '<circle id="dPin" cx="' + d.tap[0] + '" cy="' + d.tap[1] + '" r="45" fill="none" stroke="#FFD23F" stroke-width="16" style="display:none"/>') + '</div>';
@@ -717,6 +798,29 @@
     var q = currentQ(), d = q.demo;
     stopDemo(); buildDemo(q); $('mvClue').textContent = q.clue || '';
     var step = function(t){ $('dStep').textContent = t; }, t = 600;
+    function finish(){
+      step(d.kind === 'hl' ? 'That is it. One tap sends it' : 'Sent. That is your answer on the board');
+      demoDone = true; if(q.clue) $('mvClue').textContent = d.answer;
+      if(d.kind === 'blind') $('dPad').classList.add('shown');
+    }
+    if(d.kind === 'reverse'){
+      var run = demoRun;
+      (function next(i){
+        if(i < STEPS.length){
+          step('Listen');
+          for(var k = 0; k < STEPS.length; k++) $('dStage' + k).classList.toggle('hit', k === i);
+          playStep(i, run, function(){ next(i + 1); });
+          return;
+        }
+        $('dStage3').classList.remove('hit');
+        step('Now type what you think he said, then press Send');
+        d.answer.split('').forEach(function(c, j){ later(110 * (j + 1), function(){ $('dField').textContent = d.answer.slice(0, j + 1); }); });
+        var end = 110 * d.answer.length;
+        later(end + 800, function(){ $('dSend').classList.add('hit'); });
+        later(end + 2000, finish);
+      })(0);
+      return;
+    }
     if(d.kind === 'text'){
       step('Tap the box and type your answer');
       d.answer.split('').forEach(function(c, i){ t += 110; later(t, function(){ $('dField').textContent = d.answer.slice(0, i + 1); }); });
@@ -726,6 +830,9 @@
     } else if(d.kind === 'hl'){
       step('Tap Higher or Lower');
       t += 900; later(t, function(){ $('dHigh').classList.add('hit'); });
+    } else if(d.kind === 'wall'){
+      step('Tap four words that go together');
+      d.taps.forEach(function(group, gi){ group.forEach(function(k){ t += 650; later(t, function(){ $('dItem' + k).classList.add('g' + gi); }); }); t += 700; });
     } else if(d.kind === 'order'){
       step('Tap them one at a time, in order');
       d.order.forEach(function(k, i){ t += 900; later(t, function(){ var el = $('dItem' + k); el.classList.add('hit'); el.querySelector('i').textContent = i + 1; }); });
@@ -738,20 +845,44 @@
       t += 900; later(t, function(){ $('dPin').style.display = ''; });
     }
     if(d.kind !== 'hl'){ t += 1000; later(t, function(){ step('Then press Send'); $('dSend').classList.add('hit'); }); }
-    t += 1200; later(t, function(){
-      step(d.kind === 'hl' ? 'That is it. One tap sends it' : 'Sent. That is your answer on the board');
-      demoDone = true; if(q.clue) $('mvClue').textContent = d.answer;
-      if(d.kind === 'blind') $('dPad').classList.add('shown');
-    });
+    t += 1200; later(t, finish);
   }
 
+  /* ---------- fill the whiteboard: enlarge each screen as far as it will go without scrolling ---------- */
+  var fitting = 0;
+  function fit(){
+    if(fitting) return;
+    fitting = requestAnimationFrame(function(){
+      fitting = 0;
+      var m = document.querySelector('main'), box = $('fit');
+      if(currentQ().mode === 'spot' && !currentQ().demo){                // pictures and map: grow the picture itself, not the page
+        box.style.zoom = 1;
+        var pic = currentQ().scene === 'map' ? $('mapBox') : $('pic').querySelector('svg');
+        if(!pic) return;
+        // fill everything under the question; the list of names sits below, a scroll away
+        var above = pic.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop;
+        var h = Math.max(m.clientHeight * .6, m.clientHeight - above - 22);
+        pic.style.height = pic.style.maxHeight = h + 'px';
+        if(currentQ().scene === 'map' && bmap) bmap.invalidateSize();
+        return;
+      }
+      function fits(z){ box.style.zoom = z; return m.scrollHeight <= m.clientHeight + 1 && m.scrollWidth <= m.clientWidth + 1; }
+      var lo = 1, hi = 2.6;
+      for(var i = 0; i < 9; i++){ var mid = (lo + hi) / 2; if(fits(mid)) lo = mid; else hi = mid; }
+      box.style.zoom = lo;
+    });
+  }
+  window.addEventListener('resize', fit);
+  document.addEventListener('load', fit, true);                        // pictures arriving
+  if(document.fonts) document.fonts.ready.then(fit);
+  new MutationObserver(fit).observe(document.querySelector('main'), { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden', 'class'] });
   function render(){
     var q = currentQ(), info = q.mode === 'number' ? computeAverage() : null;
     $('subCount').textContent = subs.length;
     $('revealBtn').textContent = revealed ? 'Hide' : 'Reveal';
-    $('autoScoreBtn').disabled = !(revealed && !autoScored && ((q.mode === 'number' && info) || (q.mode === 'order' && subs.length)));
+    $('autoScoreBtn').disabled = !(revealed && !autoScored && ((q.mode === 'number' && info) || ((q.mode === 'order' || q.mode === 'wall') && subs.length)));
 
-    $('answerBox').hidden = !revealed || q.mode === 'blind';
+    $('answerBox').hidden = !revealed || q.mode === 'blind' || q.mode === 'wall';
     $('answerBox').classList.toggle('number', q.mode === 'number' && !!info);
     document.querySelector('main').classList.toggle('shown', revealed);
     $('orderKey').hidden = q.mode !== 'order';
@@ -793,6 +924,17 @@
       $('revealBtn').textContent = 'Show me'; $('autoScoreBtn').disabled = true;
       $('answerBox').hidden = true; if(q.clue) $('mvClue').textContent = demoDone ? q.demo.answer : q.clue;
       g.innerHTML = ''; return;
+    }
+    if(q.mode === 'wall'){
+      var word = {}; q.items.forEach(function(it){ word[it.id] = it.label; });
+      var tile = function(id){ return '<b>' + esc(word[id]) + '</b>'; };
+      var wall = revealed
+        ? q.groups.map(function(gr, i){ return '<p class="wname w' + i + '">' + esc(gr.name) + '</p><div class="cwall w' + i + '">' + gr.ids.map(tile).join('') + '</div>'; }).join('')
+        : '<div class="cwall">' + q.items.map(function(it){ return tile(it.id); }).join('') + '</div>';
+      var who = subs.length ? '<div class="rows' + (revealed ? '' : ' ready') + '">' + subs.map(function(s){
+        return '<div class="row"><span class="who">' + esc(s.name) + '</span>' + (revealed ? '<span class="note">' + wallFound(q, s.val) + ' of 4</span>' + ptBtn(s) : '') + hideBtn(s) + '</div>';
+      }).join('') + '</div>' : '';
+      g.innerHTML = wall + who; return;
     }
     if(!subs.length){ g.innerHTML = '<p class="empty">Waiting for answers</p>'; return; }
     if(!revealed){
@@ -917,6 +1059,8 @@
       var info = computeAverage();
       if(!info) return;
       info.ranked.forEach(function(r){ if(r.rank <= 3) give(r.sub, 4 - r.rank); }); // +3 / +2 / +1, ties share
+    } else if(q.mode === 'wall'){
+      subs.forEach(function(s){ var p = wallPoints(q, s.val); if(p > 0) give(s, p); });
     } else if(q.mode === 'order'){
       subs.forEach(function(s){ var p = scoreOrder(s.val, q.items); if(p > 0) give(s, p); });
     }
