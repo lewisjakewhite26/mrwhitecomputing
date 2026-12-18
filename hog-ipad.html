@@ -108,6 +108,55 @@
   .wtile.sel{background:#B40F26;color:#fff}
   .wtile.g0{background:#FFE08A;border-color:#C79A12}.wtile.g1{background:#BFE3C8;border-color:#19603A}
   .wtile.g2{background:#C7DCF5;border-color:#3E6EA8}.wtile.g3{background:#E3CDEB;border-color:#6B3A86}
+  #fullBtn{background:none;border:0;color:#fff;padding:0;width:44px;height:44px;display:grid;place-items:center;margin-left:14px}
+  #fullBtn[hidden]{display:none}
+  .keys{display:flex;flex-direction:column;gap:8px}
+  .krow{display:flex;gap:6px;justify-content:center}
+  .key{flex:1;min-width:0;max-width:64px;height:clamp(50px,7vh,64px);display:grid;place-items:center;border:2px solid #E4BFC3;border-radius:4px;background:#fff;color:#3A0D10;font-weight:600;font-size:24px;touch-action:manipulation}
+  .key:active{background:#B40F26;color:#fff}
+  .key.wide{max-width:104px;flex:1.6;font-size:20px}
+  .key.space{max-width:none;flex:6}
+  .numpad{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .numpad .key{max-width:none}
+  .picwrap{overflow:auto;-webkit-overflow-scrolling:touch}
+  .picwrap.zoomed{max-height:52vh}
+  #modeSpot .picwrap.zoomed .pic{width:240%}
+  #modeSpot .picwrap.zoomed svg{touch-action:pan-x pan-y}
+  #changeBtn{margin-top:18px;min-width:280px}
+  #changeBtn[hidden]{display:none}
+  .stepper{justify-content:center}
+  .stepper{display:flex}
+  .stepper .readout{flex:1;width:100%;text-align:center;padding-left:0;padding-right:0}
+  #doneSub{font-size:24px;line-height:1.4}
+  #doneTitle{font-size:40px}
+  @media (orientation:landscape) and (max-height:900px){
+    #playView{gap:8px;padding-top:10px;padding-bottom:10px}
+    #playView h1{font-size:28px}
+    #playView .panel{gap:8px}
+    .stepper .readout{height:76px;font-size:56px}
+    .slider input{height:40px}
+    .numpad .key,.key{height:46px}
+    #modeNum .btn,#modeSpot .btn,#modeWall .btn,#modeText .btn{min-height:52px;height:52px}
+    .wtile{min-height:0;height:calc((100vh - 330px)/4)}
+    .wall-grid{gap:8px}
+    #modeSpot .picwrap{align-self:center;width:min(100%,calc((100vh - 350px)*1.333))}
+    #modeSpot .picwrap.zoomed{max-height:calc(100vh - 350px)}
+    #modeSpot .mapbox{height:calc(100vh - 290px)}
+    .krow{gap:6px}.keys{gap:6px}
+  }
+  #playBtn{margin-top:18px;min-width:280px;min-height:72px;font-size:24px}
+  #playBtn[hidden]{display:none}
+  #game{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;padding:12px;background:#8E1220}
+  #game[hidden]{display:none}
+  .gbox{flex:1;min-height:0;display:flex;flex-direction:column;border:10px solid;border-image:repeating-linear-gradient(45deg,#C8102E 0 9px,#fff 9px 18px) 10;background:#fff}
+  .gtop{display:flex;align-items:center;gap:16px;padding:10px 14px;color:#3A0D10;font-family:Fredoka,system-ui,sans-serif}
+  .gtop h2{margin:0;font-size:26px;color:#B40F26}
+  .gtop p{margin:0 0 0 auto;font-weight:600;font-size:18px;white-space:nowrap}
+  .gtop button{min-height:52px;padding:0 24px;border:0;border-radius:4px;background:#B40F26;color:#fff;font:600 20px Fredoka,system-ui,sans-serif}
+  .gbar{height:12px;background:#F6D5D9}
+  .gbar i{display:block;height:100%;width:0;background:#17603A}
+  #gCv{flex:1;min-height:0;width:100%;display:block;touch-action:none}
+  .ghow{margin:0;padding:10px;text-align:center;color:#3A0D10;font:600 20px Fredoka,system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -115,14 +164,16 @@
   <header class="top">
     <span id="nameTag">Christmas Activity</span>
     <span id="roomTag" hidden></span>
+    <button id="fullBtn" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   </header>
 
   <!-- JOIN VIEW -->
   <div class="main" id="joinView">
     <h1>Join the game</h1>
     <div class="panel">
-      <input class="field" id="roomIn" placeholder="Room code" aria-label="Room code" maxlength="6" autocapitalize="characters" autocomplete="off">
-      <input class="field" id="nameIn" placeholder="Your name or team name" aria-label="Your name or team name" maxlength="22" autocomplete="off">
+      <input class="field" id="roomIn" placeholder="Room code" aria-label="Room code" maxlength="6" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="none">
+      <input class="field" id="nameIn" placeholder="First name or team name" aria-label="First name or team name" maxlength="22" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="none">
+      <div class="keys" data-for="nameIn" data-go="joinBtn"></div>
       <button class="btn send" id="joinBtn">Join game</button>
     </div>
   </div>
@@ -131,25 +182,25 @@
   <div class="main" id="playView" hidden>
     <div id="qCard">
       <p class="rbadge" id="pRound">Waiting</p>
-      <h1 id="pPrompt">Eyes on the board</h1>
+      <h1 id="pPrompt">Look at the board</h1>
       <div class="clue" id="pClue" hidden></div>
     </div>
 
     <div class="panel" id="modeText" hidden>
-      <input class="field" id="textIn" placeholder="Type your answer" aria-label="Your answer" maxlength="60" autocomplete="off">
+      <input class="field" id="textIn" placeholder="Type your answer" aria-label="Your answer" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="none">
+      <div class="keys" data-for="textIn" data-go="sendTextBtn"></div>
       <button class="btn send" id="sendTextBtn">Send to the board</button>
     </div>
 
     <div class="panel" id="modeNum" hidden>
       <div class="stepper">
-        <button class="stp" id="numDown" aria-label="One less">−</button>
-        <input class="readout" id="numIn" type="number" inputmode="numeric" min="0" max="100" placeholder="?" aria-label="Your number, 0 to 100">
-        <button class="stp" id="numUp" aria-label="One more">+</button>
+        <input class="readout" id="numIn" type="number" inputmode="none" min="0" max="100" placeholder="?" aria-label="Your number, 0 to 100">
       </div>
       <div class="slider">
-        <input type="range" id="numRange" min="0" max="100" step="1" value="50" aria-label="Slide to choose a number">
+        <input type="range" id="numRange" min="0" max="100" step="1" value="0" aria-label="Slide to choose a number">
         <div class="ticks"><span>0</span><span>50</span><span>100</span></div>
       </div>
+      <div class="numpad" id="numPad"></div>
       <button class="btn send" id="sendNumBtn">Send number</button>
     </div>
 
@@ -157,6 +208,7 @@
       <div class="order-grid" id="orderGrid"></div>
       <div class="btnrow">
         <button class="btn" id="resetOrderBtn">Reset</button>
+        <button class="btn" id="undoOrderBtn">Undo</button>
         <button class="btn send" id="sendOrderBtn" disabled>Send order</button>
       </div>
     </div>
@@ -175,6 +227,7 @@
       </div>
       <div class="btnrow">
         <button class="btn" id="clearBlindBtn">Start over</button>
+        <button class="btn" id="undoBlindBtn">Undo line</button>
         <button class="btn send" id="sendBlindBtn" disabled>Send drawing</button>
       </div>
     </div>
@@ -185,7 +238,8 @@
     </div>
 
     <div class="panel" id="modeSpot" hidden>
-      <div class="pic" id="tapPic"></div>
+      <div class="picwrap" id="picWrap"><div class="pic" id="tapPic"></div></div>
+      <button class="btn" id="zoomBtn">Zoom in</button>
       <div class="mapbox" id="tapMap"></div>
       <button class="btn send" id="sendSpotBtn" disabled>Send my pin</button>
     </div>
@@ -193,9 +247,18 @@
     <div class="done-box" id="doneBox" hidden>
       <h2 id="doneTitle">Sent to the board</h2>
       <p id="doneSub">Wait for the next question.</p>
+      <button class="btn" id="changeBtn" hidden>Change my answer</button>
+      <button class="btn send" id="playBtn" hidden>Play while you wait</button>
     </div>
   </div>
 </div>
+
+<div id="game" hidden><div class="gbox">
+  <div class="gtop"><h2>Santa Hat Dash</h2><p id="gAtt">Go 1</p><button type="button" id="gClose">Close</button></div>
+  <div class="gbar"><i id="gBar"></i></div>
+  <canvas id="gCv"></canvas>
+  <p class="ghow">Tap to jump over the hats. Hold to keep jumping.</p>
+</div></div>
 
 <div class="toast" id="toast" role="status"></div>
 
@@ -237,13 +300,38 @@
   var toastT = 0;
   function toast(msg){ var el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ el.classList.remove('on'); }, 2400); }
 
+  /* ========== OUR OWN KEYBOARD: the iPad one never opens, nothing autocorrects ========== */
+  var BACK = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9l6 6M18 9l-6 6"/></svg>';
+  function keyHtml(k, label, cls){ return '<button type="button" class="key ' + (cls || '') + '" data-k="' + k + '">' + (label || k) + '</button>'; }
+  document.querySelectorAll('.keys').forEach(function(box){
+    var input = $(box.getAttribute('data-for'));
+    box.innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map(function(row, i){
+      return '<div class="krow">' + row.split('').map(function(c){ return keyHtml(c); }).join('') + (i === 2 ? '<button type="button" class="key wide" data-k="del" aria-label="Delete">' + BACK + '</button>' : '') + '</div>';
+    }).join('') + '<div class="krow">' + keyHtml('-') + keyHtml("'") + keyHtml(' ', 'Space', 'space') + '</div>';
+    box.addEventListener('click', function(e){
+      var b = e.target.closest('[data-k]'); if(!b) return;
+      var k = b.getAttribute('data-k'), v = input.value;
+      if(k === 'del') v = v.slice(0, -1);
+      else if(v.length < input.maxLength) v += (!v || /[ -]$/.test(v)) ? k : k.toLowerCase();
+      input.value = v;
+    });
+    input.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); $(box.getAttribute('data-go')).click(); } });
+  });
+  function isFull(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+  var fullFn = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+  function goFull(){ if(isFull() || !fullFn) return; try{ var p = fullFn.call(document.documentElement); if(p && p.catch) p.catch(function(){}); }catch(e){} }
+  if(fullFn){
+    $('fullBtn').hidden = false;
+    $('fullBtn').addEventListener('click', function(){ if(isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else goFull(); });
+  }
+
   /* ========== 3. IDENTITY & JOIN ========== */
   var qs = new URLSearchParams(location.search);
   var urlRoom = (qs.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   var ROOM = urlRoom || sessionStorage.getItem('hog:p_room') || 'H276J';
   var NAME = sessionStorage.getItem('hog:p_name') || '';
-  var PID = sessionStorage.getItem('hog:pid');
-  if(!PID){ PID = 'p' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('hog:pid', PID); }
+  var PID = localStorage.getItem('hog:pid');
+  if(!PID){ PID = 'p' + Math.random().toString(36).slice(2, 10); localStorage.setItem('hog:pid', PID); }
 
   if(ROOM){ $('roomIn').value = ROOM; if(urlRoom || ROOM === 'H276J') $('roomIn').hidden = true; }
   if(NAME){ $('nameIn').value = NAME; }
@@ -336,6 +424,22 @@
   });
   $('resetOrderBtn').addEventListener('click', function(){ orderPick = []; renderOrder(); });
 
+  $('undoOrderBtn').addEventListener('click', function(){ orderPick.pop(); renderOrder(); });
+  /* undo one line; Start over needs a second tap */
+  var shots = [];
+  $('blindPad').addEventListener('pointerdown', function(){ if(!drawing) shots.push({ img:offCx.getImageData(0, 0, BW, BH), n:blindStrokes }); }, true);
+  $('undoBlindBtn').addEventListener('click', function(){
+    var s = shots.pop(); if(!s) return;
+    offCx.putImageData(s.img, 0, 0); blindStrokes = s.n;
+    $('blindStatus').textContent = blindStrokes + ' stroke' + (blindStrokes === 1 ? '' : 's');
+  });
+  var armed = 0;
+  function disarm(){ clearTimeout(armed); armed = 0; $('clearBlindBtn').textContent = 'Start over'; }
+  $('clearBlindBtn').removeEventListener('click', resetBlind);
+  $('clearBlindBtn').addEventListener('click', function(){
+    if(!armed){ $('clearBlindBtn').textContent = 'Tap again to wipe'; armed = setTimeout(disarm, 2500); return; }
+    disarm(); shots = []; resetBlind();
+  });
   /* ========== NUMBER STEPPER ========== */
   var numMax = 100;
   function setMax(m){
@@ -347,9 +451,16 @@
     v = Math.max(0, Math.min(numMax, Math.round(v)));
     $('numIn').value = v; $('numRange').value = v;
   }
-  function stepNum(d){ var v = $('numIn').value; setNum(v === '' ? numMax / 2 : Number(v) + d); }
-  $('numDown').addEventListener('click', function(){ stepNum(-1); });
-  $('numUp').addEventListener('click', function(){ stepNum(1); });
+  $('numPad').innerHTML = ['1','2','3','4','5','del','6','7','8','9','0','clear'].map(function(k){
+    return '<button class="key' + (k.length > 1 ? ' wide' : '') + '" data-n="' + k + '"' + (k === 'del' ? ' aria-label="Delete">' + BACK : k === 'clear' ? '>Clear' : '>' + k) + '</button>';
+  }).join('');
+  $('numPad').addEventListener('click', function(e){
+    var b = e.target.closest('[data-n]'); if(!b) return;
+    var k = b.getAttribute('data-n'), v = $('numIn').value;
+    v = k === 'clear' ? '' : k === 'del' ? v.slice(0, -1) : String(Number(v + k));
+    if(v !== '' && Number(v) > numMax){ toast('The biggest number is ' + numMax); return; }
+    $('numIn').value = v; $('numRange').value = v === '' ? 0 : v;
+  });
   $('numRange').addEventListener('input', function(){ setNum(Number(this.value)); });
   $('numRange').addEventListener('pointerup', function(){ setNum(Number(this.value)); });
   $('numIn').addEventListener('input', function(){ if(this.value !== '') $('numRange').value = this.value; });
@@ -359,6 +470,7 @@
   function setSpot(q){
     var scene = q.scene;
     var isMap = scene === 'map';
+    $('picWrap').hidden = isMap; $('zoomBtn').hidden = isMap; $('picWrap').classList.remove('zoomed'); $('zoomBtn').textContent = 'Zoom in';
     pin = null; $('sendSpotBtn').disabled = true;
     $('tapPic').hidden = isMap; $('tapMap').hidden = !isMap;
     if(!isMap){ $('tapPic').innerHTML = picSvg(q); return; }
@@ -389,8 +501,19 @@
     $('sendSpotBtn').disabled = false;
   });
 
+  /* a greyed button says what is still needed */
+  function say(btn, text){ if($(btn).textContent !== text) $(btn).textContent = text; }
+  setInterval(function(){
+    say('sendOrderBtn', $('sendOrderBtn').disabled && orderPick.length < orderItems.length ? 'Tap all four first' : 'Send order');
+    say('sendBlindBtn', blindStrokes < 2 ? 'Draw first' : 'Send drawing');
+    if(blindStrokes < 2) $('sendBlindBtn').disabled = true;
+    say('sendSpotBtn', pin ? 'Send my pin' : 'Tap your spot first');
+    var n = wallGroups.filter(Boolean).length;
+    say('sendWallBtn', n ? 'Send ' + n + ' of 4 groups' : 'Tap four words first');
+  }, 150);
+
   /* ========== 6. QUESTION SYNC & SUBMIT ========== */
-  var curQ = null, sentKey = sessionStorage.getItem('hog:sent'), busy = false;
+  var editing = false, curQ = null, sentKey = sessionStorage.getItem('hog:sent'), busy = false;
   function keyOf(q){ return q.qid + (q.n ? '~' + q.n : ''); }
   function hideModes(){
     ['modeText','modeNum','modeOrder','modeWall','modeBlind','modeHl','modeSpot','doneBox'].forEach(function(id){ $(id).hidden = true; });
@@ -405,15 +528,22 @@
   function applyQuestion(q){
     var key = keyOf(q), isNew = !curQ || keyOf(curQ) !== key;
     curQ = q;
+    if(isNew) editing = false;
+    $('changeBtn').hidden = true;
+    $('playBtn').hidden = !q.lobby;
+    if(q.lobby){ $('qCard').hidden = true; done('You\u2019re in', 'Waiting for everyone to join.'); return; }
+    Game.close();
     var round = String(q.round || 'Christmas Activity').split(' · ');
     $('pRound').textContent = round[1] || round[0];
-    $('pPrompt').textContent = q.prompt || 'Eyes on the board';
+    $('pPrompt').textContent = q.prompt || 'Look at the board';
     var extra = q.clue || (q.mode === 'hl' ? q.cat : '');
     $('pClue').hidden = !extra; $('pClue').textContent = extra || ''; $('pClue').classList.toggle('plain', q.mode === 'hl');
     $('qCard').hidden = (q.mode === 'blind' && q.open && sentKey !== key);
 
+    if(q.intro){ $('qCard').hidden = true; done(q.intro, q.prompt); return; }
     if(q.mode === 'watch'){ done('Practice go', 'Watch the board.'); return; }
-    if(sentKey === key){ done('Sent to the board', 'Eyes on the board for the reveal.'); return; }
+    if(q.res){ var mine = q.res[PID]; $('qCard').hidden = false; if(mine) done(mine[0], mine[1]); else done('Look at the board', q.all || ''); return; }
+    if(sentKey === key && !editing){ done('Sent to the board', 'Now look at the board.'); $('changeBtn').hidden = !q.open; return; }
     if(!q.open){ done('Round locked', 'Look up at the board.'); return; }
     if(isNew || $('doneBox').hidden === false){
       hideModes();
@@ -426,7 +556,7 @@
         $('modeSpot').hidden = false;
         if(isNew || !pin) setSpot(q);
       } else if(q.mode === 'number' || q.mode === 'hlnum'){
-        if(isNew){ setMax(q.max || 100); $('numIn').value = ''; $('numRange').value = numMax / 2; }
+        if(isNew){ setMax(q.max || 100); $('numIn').value = ''; $('numRange').value = 0; }
         $('modeNum').hidden = false;
       } else if(q.mode === 'wall'){
         if(isNew){ wallItems = q.items || []; wallGroups = []; wallSel = []; }
@@ -437,7 +567,7 @@
         renderOrder();
         $('modeOrder').hidden = false;
       } else if(q.mode === 'blind'){
-        if(isNew) resetBlind();
+        if(isNew){ resetBlind(); shots = []; }
         $('modeBlind').hidden = false;
       }
     }
@@ -453,6 +583,7 @@
         $('qCard').hidden = false;
         $('pRound').textContent = 'Waiting';
         $('pPrompt').textContent = 'Waiting for the teacher to start';
+        $('doneBox').hidden = false; $('doneTitle').textContent = 'You\u2019re in'; $('doneSub').textContent = ''; $('playBtn').hidden = false;
         return;
       }
       if(!marked) markJoined();
@@ -471,7 +602,7 @@
     btn.disabled = true;
     rpc('live_submit_answer', { p_code:ROOM, p_kind:kind, p_content:content }).then(function(id){
       if(id){
-        sentKey = key; sessionStorage.setItem('hog:sent', key);
+        editing = false; sentKey = key; sessionStorage.setItem('hog:sent', key);
         if(document.activeElement) document.activeElement.blur();
         applyQuestion(curQ);
       } else {
@@ -482,7 +613,9 @@
     }).then(function(){ btn.disabled = false; });
   }
 
-  $('joinBtn').addEventListener('click', enterGame);
+  $('changeBtn').addEventListener('click', function(){ editing = true; applyQuestion(curQ); });
+  $('zoomBtn').addEventListener('click', function(){ var on = $('picWrap').classList.toggle('zoomed'); $('zoomBtn').textContent = on ? 'Zoom out' : 'Zoom in'; });
+  $('joinBtn').addEventListener('click', function(){ goFull(); enterGame(); });
   $('sendTextBtn').addEventListener('click', function(){
     var v = $('textIn').value.trim();
     if(!v){ toast('Type an answer first'); return; }
@@ -535,6 +668,263 @@
   document.querySelectorAll('[data-hl]').forEach(function(b){
     b.addEventListener('click', function(){ submitPayload('text', JSON.stringify({ qid:keyOf(curQ), pid:PID, name:NAME, val:b.getAttribute('data-hl') }), b); });
   });
+  /* ========== WAITING GAME: the lessons' dash engine, dressed for Christmas ========== */
+  var Game = (function(){
+    var DASH_WARMUP = true, DASH_EASY = { speed:.85, gap:1 };
+/*CORE*/
+var CORE = (function(){
+  // units are blocks; y is up from the ground; the cube is one block
+  var DT = 1/240, G = 95, V0 = 20.2, PADV = 27.5, ORBV = 19.5, BUF = 0.12;
+
+  // templates: rows top to bottom, bottom row sits on the ground
+  // # block   ^ spike   p jump pad   o jump ring
+  var T = {
+    s1:['^'], s2:['^^'], b1:['#'], b3:['###'], st:['..##','####'], hop:['#...#'],
+    pd:['p^^^'], s1s1:['^....^'], bsp:['###..^'],
+    s3:['^^^'], ps:['...^...','#######'], ring:['..o..','.....','^^^^^'],
+    st3:['......###','...######','#########'], bb:['#^#^#'], high:['.....######','...........','p....^^^^^^'],
+    s2s1:['^^...^'], plat:['##^^##^^##'],
+    ring2:['..o...o....','...........','^^^^^^^^^^^'], ps2:['..^....^..','##########'],
+    bs3:['#...^^^'], s2s2:['^^..^^'], hring:['......o..#####','.........#####','p...^^^^^^^^^^'],
+    tower:['......##','....##..','..##....','##......']
+  };
+  // about 70 seconds each when played straight through; with crashes and questions the set takes about 45 minutes
+  var LEVELS = [
+    { name:'Take 1', speed:8.2, len:610, gap:[5,8], seed:11, sky:'#2b1d4d', cps:0, pool:['s1','s2','b1','b3','st','hop','s1s1','bsp','pd'], desc:'Spikes and blocks to jump' },
+    { name:'Take 2', speed:9.0, len:680, gap:[4,7], seed:23, sky:'#14284d', cps:0, pool:['s2','b3','st','ps','bb','pd','high','s2s1','ring','st3'], desc:'Faster, and the jump pads start turning up' },
+    { name:'Take 3', speed:10.2, len:780, gap:[4,6], seed:37, sky:'#43162b', cps:0, pool:['ps','ring','st3','bb','high','plat','ps2','s2s2','s2s1','pd'], desc:'Faster again, with yellow rings to tap in mid-air' },
+    { name:'Take 4', speed:9.4, len:670, gap:[4,6], seed:41, sky:'#1d3b4d', cps:0, pool:['s2s2','st3','b3','hop','s2s1','pd','bb'], desc:'Pairs of spikes and big steps' },
+    { name:'Take 5', speed:9.6, len:690, gap:[4,6], seed:59, sky:'#3b2050', cps:0, pool:['ring','ps','st','s2','bb','ring','s2s1'], desc:'Lots of rings over spike pits' },
+    { name:'Take 6', speed:9.8, len:700, gap:[4,6], seed:61, sky:'#13403a', cps:0, pool:['plat','ps2','ps','b3','s2s2','st3'], desc:'Running along platforms with gaps in them' },
+    { name:'Take 7', speed:10.0, len:720, gap:[4,6], seed:71, sky:'#4a1f1f', cps:0, pool:['high','hring','pd','s2s1','st','tower'], desc:'Jump pads and high blocks' },
+    { name:'Take 8', speed:10.2, len:730, gap:[4,5], seed:83, sky:'#1f2a52', cps:0, pool:['s2s2','bb','ps2','ring','st3','s2s1','plat'], desc:'Less room between the spikes' },
+    { name:'Take 9', speed:10.3, len:740, gap:[4,6], seed:97, sky:'#2f1d47', cps:0, pool:['tower','plat','hring','ring2','high','bb'], desc:'Everything from the last few levels, mixed up' },
+    { name:'Take 10', speed:10.4, len:750, gap:[4,5], seed:101, sky:'#123a46', cps:0, pool:['ring','hring','ps2','s2s2','plat','ring'], desc:'Rings, then spikes, then rings again' },
+    { name:'Take 11', speed:10.5, len:760, gap:[4,5], seed:113, sky:'#45202f', cps:0, pool:['tower','st3','plat','bb','high','pd'], desc:'Up and down blocks the whole way' },
+    { name:'Take 12', speed:10.6, len:760, gap:[4,5], seed:127, sky:'#16324d', cps:0, pool:['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb'], desc:'Fast, with something every few blocks' },
+    { name:'Take 13', speed:10.7, len:770, gap:[4,5], seed:131, sky:'#2c1640', cps:0, pool:['hring','ring2','tower','s3','ps2','bs3'], desc:'The hardest pieces, back to back' },
+    { name:'Final cut', speed:10.8, len:820, gap:[4,6], seed:53, sky:'#0f3534', cps:0, pool:['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb'], desc:'The quickest of the lot' }
+  ];
+  // the Year 3/4 game starts with a very gentle level
+  if(typeof DASH_WARMUP !== 'undefined' && DASH_WARMUP) LEVELS.unshift({ name:'Warm up', speed:7.2, len:430, gap:[7,10], seed:5, sky:'#14392f', cps:0, pool:['s1','b1','b3','st','hop','s1s1'], desc:'Slow, with plenty of room' });
+
+  function rng(seed){ var s = seed >>> 0; return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+  function stamp(rows, x0, out){
+    var h = rows.length, w = 0;
+    rows.forEach(function(r, i){ w = Math.max(w, r.length); for(var c = 0; c < r.length; c++){ var ch = r[c]; if(ch !== '.') out.push({ t:ch, x:x0 + c, y:h - 1 - i }); } });
+    return w;
+  }
+
+  function build(li, only){
+    var L = LEVELS[li], r = rng(L.seed), objs = [], gaps = [], x = 20, last = '', first = true;
+    // younger year groups get the same takes run slower, with more room between pieces
+    var E = typeof DASH_EASY !== 'undefined' ? DASH_EASY : { speed:1, gap:0 };
+    var speed = Math.round(L.speed * E.speed * 10) / 10, gapR = [L.gap[0] + E.gap, L.gap[1] + E.gap], LEN = Math.round(L.len * E.speed);
+    // some pieces need a fast run: slower than this, a jump runs out of air over the spikes (checked with the solver below)
+    var MINSP = { s2:8.4, s2s1:8.4, s2s2:8.4, hring:8.4, tower:10.5, st3:8.4, ring:8, pd:7.2, high:7.2, ring2:10.4, s3:99, bs3:99 };
+    var pool = L.pool.filter(function(k){ return !(MINSP[k] > speed); });
+    if(!pool.length) pool = ['s1', 'b1', 'b3', 'st', 'hop'];
+    while(x < LEN){
+      var k; do { k = only || pool[Math.floor(r() * pool.length)]; } while(!only && k === last && pool.length > 1);
+      // every take opens with something simple, so nobody is stuck on the very first jump
+      if(first && !only){ var easy = pool.filter(function(e){ return ['s1', 'b1', 'b3', 's1s1', 'hop'].indexOf(e) > -1; }); k = easy.length ? easy[Math.floor(r() * easy.length)] : 's1'; }
+      first = false;
+      last = k;
+      // a pad needs a long run-up, or a late jump carries you straight over it
+      var rows = T[k]; if(rows[rows.length - 1][0] === 'p' && gaps.length && gaps[gaps.length - 1].w < 7){ x += 7 - gaps[gaps.length - 1].w; gaps[gaps.length - 1].w = 7; }
+      var w = stamp(T[k], x, objs);
+      var g = gapR[0] + Math.floor(r() * (gapR[1] - gapR[0] + 1));
+      if(T[k].join('').indexOf('o') >= 0) g = Math.max(g, 6); // time to land after a ring
+      gaps.push({ x:x + w, w:g });
+      x += w + g;
+    }
+    var len = x + 4;
+    var cps = [];
+    for(var c = 1; c <= L.cps; c++){
+      var want = len * c / (L.cps + 1), best = gaps[0];
+      gaps.forEach(function(gp){ if(gp.w >= 4 && Math.abs(gp.x - want) < Math.abs(best.x - want)) best = gp; });
+      cps.push(best.x + 1);
+    }
+    objs.forEach(function(o, i){ o.id = i + 1; });
+    var wd = world(objs, len, speed, cps); wd.gaps = gaps; return wd;
+  }
+  // the start of the empty run of ground just before x: a safe place to carry on from
+  function resumeAt(w, x){ var best = 0; (w.gaps || []).forEach(function(g){ if(g.w >= 3 && g.x <= x - 0.5) best = g.x; }); return best; }
+
+  function world(objs, len, speed, cps){
+    var grid = {};
+    objs.forEach(function(o){ (grid[o.x] = grid[o.x] || []).push(o); });
+    var solid = {};
+    objs.forEach(function(o){ if(o.t === '#') solid[o.x + ',' + o.y] = 1; });
+    return { objs:objs, grid:grid, solid:solid, len:len, speed:speed, cps:cps || [] };
+  }
+
+  function spawn(x){ return { x:x || 0, y:0, vy:0, g:true, dead:false, won:false, used:0, fresh:0, rot:0, air:0 }; }
+
+  function hit(ax, ay, aw, ah, bx, by, bw, bh){ return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by; }
+
+  // strict widens every hazard, so a level that passes strict has room for error
+  function step(w, s, held, strict){
+    if(s.dead || s.won) return;
+    var m = strict ? (typeof strict === 'number' ? strict : 0.08) : 0, mb = Math.min(m, 0.08), py0 = s.y;
+    s.x += w.speed * DT;
+    if(s.fresh > 0) s.fresh -= DT;
+    if(held && s.g){ s.vy = V0; s.g = false; s.fresh = 0; }
+    s.vy -= G * DT; s.y += s.vy * DT;
+    var g = false;
+    if(s.y <= 0){ s.y = 0; s.vy = 0; g = true; }
+    var cx = Math.floor(s.x);
+    for(var gx = cx - 1; gx <= cx + 2; gx++){
+      var col = w.grid[gx]; if(!col) continue;
+      for(var i = 0; i < col.length; i++){
+        var o = col[i];
+        // after five crashes on the same piece, that piece goes see-through and can't hurt you
+        if(w.ghostTo && o.x >= w.ghostFrom && o.x < w.ghostTo && (o.t === '#' || o.t === '^')) continue;
+        if(o.t === '#'){
+          if(!hit(s.x, s.y, 1, 1, o.x, o.y, 1, 1)) continue;
+          if(s.vy <= 0 && py0 >= o.y + 1 - 0.3 + mb){ s.y = o.y + 1; s.vy = 0; g = true; }
+          else if(hit(s.x + .1 - mb, s.y + .1 - mb, .8 + 2 * mb, .8 + 2 * mb, o.x, o.y, 1, 1)){ s.dead = true; return; }
+        } else if(o.t === '^'){
+          if(hit(s.x + .12, s.y + .1, .76, .8, o.x + .38 - m, o.y, .24 + 2 * m, .5 + m)){ s.dead = true; return; }
+        } else if(o.t === 'p'){
+          if(s.used !== o.id && hit(s.x, s.y, 1, 1, o.x + .1, o.y, .8, .3)){ s.vy = PADV; g = false; s.used = o.id; }
+        } else if(o.t === 'o'){
+          if(s.used !== o.id && s.fresh > 0 && hit(s.x, s.y, 1, 1, o.x - .15 + m, o.y - .15 + m, 1.3 - 2 * m, 1.3 - 2 * m)){ s.vy = ORBV; g = false; s.used = o.id; s.fresh = 0; }
+        }
+      }
+    }
+    s.g = g;
+    if(g){ s.air = 0; } else s.air += DT;
+    if(s.x >= w.len) s.won = true;
+  }
+
+  function nearRing(w, s){
+    var cx = Math.floor(s.x);
+    for(var gx = cx - 1; gx <= cx + 2; gx++){ var col = w.grid[gx]; if(!col) continue;
+      for(var i = 0; i < col.length; i++){ var o = col[i]; if(o.t === 'o' && s.used !== o.id && hit(s.x, s.y, 1, 1, o.x - .15, o.y - .15, 1.3, 1.3)) return true; } }
+    return false;
+  }
+
+  // breadth-first search over taps at 60 per second: can a perfect player finish?
+  function solve(w, strict, from){
+    var front = [spawn(from || 0)], tick = 0, best = 0;
+    while(front.length){
+      var next = [], seen = {};
+      for(var f = 0; f < front.length; f++){
+        var s0 = front[f], acts = (s0.g || nearRing(w, s0)) ? [0, 1] : [0];
+        for(var a = 0; a < acts.length; a++){
+          var s = Object.assign({}, s0);
+          if(acts[a] && !s.g) s.fresh = BUF;
+          for(var k = 0; k < 4; k++) step(w, s, acts[a] && k === 0 ? true : false, strict);
+          if(s.won) return { ok:true };
+          if(s.dead){ best = Math.max(best, s.x); continue; }
+          var key = s.y.toFixed(2) + '|' + s.vy.toFixed(1) + '|' + s.used;
+          if(!seen[key]){ seen[key] = 1; next.push(s); }
+        }
+      }
+      if(next.length > 600) next.length = 600;
+      front = next; tick++;
+    }
+    return { ok:false, at:best };
+  }
+
+  return { DT:DT, BUF:BUF, T:T, LEVELS:LEVELS, build:build, resumeAt:resumeAt, world:world, stamp:stamp, spawn:spawn, step:step, solve:solve };
+})();
+
+    var cv = $('gCv'), cx = cv.getContext('2d'), W = 0, H = 0, U = 60, DPR = 1, raf = 0, g = null, level = 0, held = false;
+    var faces = {};
+    ['smile','shock'].forEach(function(n){ var im = new Image(); im.src = 'whiteflix/img/face_' + n + '.webp'; faces[n] = im; });
+    var flakes = []; for(var i = 0; i < 60; i++) flakes.push({ x:Math.random(), y:Math.random(), r:1 + Math.random() * 2.5, v:.03 + Math.random() * .06 });
+
+    function size(){
+      DPR = Math.min(window.devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); U = Math.min(H / 9, W / 12);
+    }
+    function start(){
+      g = { w:CORE.build(level), s:CORE.spawn(0), acc:0, last:performance.now(), att:g && g.level === level ? g.att + 1 : 1, level:level, wait:0, rot:0 };
+      held = false;
+      $('gAtt').textContent = 'Go ' + g.att;
+    }
+    function poly(points, fill){ cx.beginPath(); points.forEach(function(p, i){ cx[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); cx.closePath(); cx.fillStyle = fill; cx.fill(); }
+    function disc(x, y, r, fill){ cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fillStyle = fill; cx.fill(); }
+    function candy(x, y, w, h){
+      cx.save(); cx.beginPath(); cx.rect(x, y, w, h); cx.clip();
+      cx.fillStyle = '#fff'; cx.fillRect(x, y, w, h);
+      var step = U * .36;
+      for(var k = x - h - step; k < x + w + step; k += step) poly([[k, y + h], [k + step / 2, y + h], [k + step / 2 + h, y], [k + h, y]], '#D11532');
+      cx.restore();
+    }
+    // a Santa hat, drawn over one block: (x, y) is its bottom left
+    function hat(x, y){
+      cx.beginPath(); cx.moveTo(x + U * .12, y - U * .2);
+      cx.quadraticCurveTo(x + U * .36, y - U * .98, x + U * .66, y - U * .86);
+      cx.quadraticCurveTo(x + U * .9, y - U * .78, x + U * .88, y - U * .2);
+      cx.closePath(); cx.fillStyle = '#E3192F'; cx.fill(); cx.lineWidth = U * .045; cx.strokeStyle = '#FF9AA6'; cx.stroke();
+      disc(x + U * .86, y - U * .6, U * .13, '#fff');
+      cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(x + U * .04, y - U * .25, U * .92, U * .25, U * .12); cx.fill();
+    }
+    function draw(now){
+      var s = g.s, gy = H - Math.max(U * 1.6, H * .24), camX = s.x - W / U * .28, sx = function(x){ return (x - camX) * U; }, sy = function(y){ return gy - y * U; };
+      cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      var sky = cx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0B1D3F'); sky.addColorStop(1, '#23497A'); cx.fillStyle = sky; cx.fillRect(0, 0, W, H);
+      flakes.forEach(function(f){ var x = (((f.x * W - camX * U * .15) % W) + W) % W, y = ((f.y + now / 1000 * f.v) % 1) * H; disc(x, y, f.r, 'rgba(255,255,255,.75)'); });
+      // distant snowy trees
+      var trees = Math.ceil((W + 200) / 190), span = trees * 190;   // evenly spaced, never on top of each other
+      for(var t = 0; t < trees; t++){
+        var tx = (((t * 190 - camX * U * .3) % span) + span) % span - 100, th = U * (1.8 + (t * 7 % 4) * .45);
+        poly([[tx - th * .34, gy], [tx, gy - th], [tx + th * .34, gy]], '#123B45');
+        poly([[tx - th * .12, gy - th * .64], [tx, gy - th], [tx + th * .12, gy - th * .64]], '#DDEBFF');
+      }
+      cx.fillStyle = '#EEF5FF'; cx.fillRect(0, gy, W, H - gy);
+      candy(0, gy, W + U, U * .22);
+      var from = Math.floor(camX) - 1, to = Math.ceil(camX + W / U) + 1;
+      for(var gx = from; gx <= to; gx++){
+        (g.w.grid[gx] || []).forEach(function(o){
+          var x = sx(o.x), y = sy(o.y);
+          if(o.t === '#'){ candy(x, y - U, U, U); cx.fillStyle = '#17603A'; cx.fillRect(x + U * .13, y - U * .87, U * .74, U * .74); disc(x + U / 2, y - U / 2, U * .09, '#FFC93C'); }
+          else if(o.t === '^') hat(x, y);
+          else if(o.t === 'p'){ cx.beginPath(); cx.arc(x + U / 2, y, U * .42, Math.PI, 0); cx.fillStyle = '#FFC93C'; cx.fill(); }
+          else if(o.t === 'o'){ cx.beginPath(); cx.arc(x + U / 2, y - U / 2, U * .36, 0, 7); cx.lineWidth = U * .15; cx.strokeStyle = '#FFC93C'; cx.stroke(); }
+        });
+      }
+      // Mr White-bot
+      var face = faces[g.wait ? 'shock' : 'smile'], n = U;
+      cx.save(); cx.translate(sx(s.x) + n / 2, sy(s.y) - n / 2); cx.rotate(g.rot);
+      cx.fillStyle = '#E8ECF4'; cx.beginPath(); cx.roundRect(-n / 2, -n / 2, n, n, n * .16); cx.fill();
+      cx.fillStyle = '#171a20'; cx.beginPath(); cx.roundRect(-n * .36, -n * .36, n * .72, n * .72, n * .08); cx.fill();
+      if(face.complete && face.naturalWidth) cx.drawImage(face, -n * .31, -n * .31, n * .62, n * .62);
+      cx.restore();
+    }
+    function frame(now){
+      raf = requestAnimationFrame(frame);
+      var dt = Math.min(.1, (now - g.last) / 1000); g.last = now;
+      if(g.wait){ if(now >= g.wait){ if(g.s.won) level = (level + 1) % 4; start(); } }
+      else {
+        g.acc += dt;
+        while(g.acc >= CORE.DT && !g.wait){
+          g.acc -= CORE.DT;
+          CORE.step(g.w, g.s, held, false);
+          if(g.s.dead || g.s.won) g.wait = now + (g.s.won ? 1200 : 700);
+        }
+        g.rot = g.s.g ? Math.round(g.rot / (Math.PI / 2)) * (Math.PI / 2) : g.rot + dt * Math.PI * 2.2;
+        $('gBar').style.width = Math.min(100, g.s.x / g.w.len * 100) + '%';
+        if(g.s.won) $('gAtt').textContent = 'You made it';
+      }
+      draw(now);
+    }
+    function open(){ $('game').hidden = false; size(); g = null; start(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    function close(){ if($('game').hidden) return; $('game').hidden = true; cancelAnimationFrame(raf); held = false; }
+    function release(){ held = false; }
+    cv.addEventListener('pointerdown', function(e){ e.preventDefault(); held = true; if(g) g.s.fresh = CORE.BUF; });
+    addEventListener('pointerup', release); addEventListener('pointercancel', release);
+    addEventListener('resize', function(){ if(!$('game').hidden) size(); });
+    $('gClose').addEventListener('click', close);
+    $('playBtn').addEventListener('click', open);
+    return { close:close };
+  })();
+
+
   if(urlRoom && NAME) enterGame();
 })();
 </script>

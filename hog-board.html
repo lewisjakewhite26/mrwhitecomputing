@@ -226,6 +226,39 @@
   .d-wall div{min-height:clamp(40px,6vh,70px);font-size:clamp(16px,2.6vh,28px);font-weight:700}
   .d-wall .g0{background:#FFE08A;border-color:#C79A12}.d-wall .g1{background:#BFE3C8;border-color:#19603A}
   .demo.wall .ipad{width:min(720px,100%)}
+  .dock button[hidden]{display:none}
+  .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+  .rbtn{display:flex;align-items:center;gap:16px;min-height:clamp(64px,10vh,110px);padding:0 20px;border:3px solid #E4BFC3;background:#fff;color:#3A0D10;font-weight:600;font-size:clamp(20px,3vh,30px);text-align:left}
+  .rbtn b{color:#B40F26;font-size:1.5em;width:1.2em;flex:none}
+  .rbtn.here{border-color:#B40F26;background:#FDECEE}
+  #askModal .inner{max-width:760px;text-align:center}
+  #askModal{z-index:80}
+  main.many .rows{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
+  main.many .row{padding-top:2px;padding-bottom:2px;min-height:0}
+
+  #intro{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;overflow:hidden;cursor:pointer;color:#fff;font-family:Fredoka,system-ui,sans-serif;text-align:center;background:radial-gradient(circle at 50% 70%,#C8182F 0,#8E1220 48%,#5E0A14 100%)}
+  #intro[hidden]{display:none}
+  #intro p{margin:0}
+  .in-words{animation:inWords .7s 1s cubic-bezier(.2,1.5,.4,1) both;position:relative;z-index:2}
+  .in-round{font-weight:700;font-size:19vmin;line-height:1;color:#FFC93C;text-shadow:0 .7vmin 0 #3A0D10}
+  .in-name{font-weight:600;font-size:8vmin;line-height:1.2}
+  .in-gift{position:relative;width:42vmin;animation:inShake .8s .1s both}
+  .in-gift svg{display:block;width:100%;height:auto;overflow:visible}
+  .in-lid{transform-box:fill-box;transform-origin:center;animation:inLid .8s .9s cubic-bezier(.3,.6,.5,1) forwards}
+  .in-bits{position:absolute;left:50%;top:43%}
+  .in-bits i{position:absolute;width:1.5vmin;height:2.6vmin;opacity:0;animation:inBit 1.5s ease-out forwards}
+  #intro .in-go{font-size:3.6vmin;color:#F3CDD1;animation:inFade .4s 2.2s both}
+  @keyframes inShake{0%,100%{transform:rotate(0)}15%,45%,75%{transform:rotate(-5deg)}30%,60%,90%{transform:rotate(5deg)}}
+  @keyframes inLid{to{transform:translate(70vmax,-90vmax) rotate(220deg)}}
+  @keyframes inWords{from{opacity:0;transform:translateY(24vmin) scale(.2)}to{opacity:1;transform:none}}
+  @keyframes inBit{0%{opacity:1;transform:translate(0,0) rotate(0)}65%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 16vmin)) rotate(var(--r))}}
+  @keyframes inFade{from{opacity:0}to{opacity:1}}
+  .d-num{justify-content:center}
+  .in-rays{transform-origin:150px 122px;animation:inRays .6s 1s ease-out both}
+  @keyframes inRays{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+  .modal .mbtn{font-size:clamp(17px,2.6vh,28px);min-height:clamp(48px,6.4vh,70px);padding-left:28px;padding-right:28px}
+  .modal .adj{min-width:48px;min-height:44px;font-size:24px}
+  #lbList .x{width:auto;padding:0 8px;font-size:clamp(14px,2vh,20px);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -234,7 +267,7 @@
   <button class="code" id="qrBtn" title="Show the QR code"><span class="code" id="codeTxt">-----</span></button>
   <b class="round" id="rBadge"></b>
   <span class="num" id="qCount"></span>
-  <span><span class="num" id="subCount">0</span> in</span>
+  <span><span class="num" id="subCount">0</span> <span id="subWord">answers</span></span>
   <span class="clock" id="timerRead" hidden>0:45</span>
 </header>
 
@@ -271,13 +304,14 @@
   <button id="prevBtn">Prev</button>
   <button id="nextBtn">Next</button>
   <span class="rule"></span>
-  <button id="lockBtn">Lock iPads</button>
   <button id="revealBtn" class="main">Reveal</button>
   <button id="autoScoreBtn" disabled>Award Points</button>
   <button id="timerBtn">Timer</button>
   <span class="gap"></span>
+  <button id="roundsBtn">Rounds</button>
   <button id="lbBtn">Leaderboard</button>
   <button id="clearBtn" class="quiet">Clear answers</button>
+  <button id="fullBtn" class="quiet">Full screen</button>
 </nav>
 
 <div class="modal" id="qrModal"><div class="inner">
@@ -286,11 +320,31 @@
   <div class="bigcode code" id="qrCodeTxt"></div>
   <div class="url" id="qrUrlTxt"></div>
   <div class="acts-row">
-    <button class="mbtn main" data-close="qrModal">Ready to play</button>
+    <button class="mbtn main" data-close="qrModal" id="readyBtn">Ready to play</button>
     <button class="mbtn" id="newRoomBtn">New game</button>
     <a class="mbtn" href="index.html">Back to hub</a>
   </div>
 </div></div>
+
+<div class="modal" id="roundsModal"><div class="inner">
+  <h2>Rounds</h2>
+  <div class="rgrid" id="roundList"></div>
+  <div class="acts-row">
+    <button class="mbtn" id="pracBtn"></button>
+    <button class="mbtn" id="lenBtn"></button>
+    <button class="mbtn main" data-close="roundsModal">Close</button>
+  </div>
+</div></div>
+
+<div class="modal" id="askModal"><div class="inner">
+  <h2 id="askTxt"></h2>
+  <div class="acts-row">
+    <button class="mbtn main" id="askYes"></button>
+    <button class="mbtn" data-close="askModal">Cancel</button>
+  </div>
+</div></div>
+
+<div id="intro" hidden></div>
 
 <div class="modal" id="spotModal"><div class="inner">
   <h2 id="spotName"></h2>
@@ -337,7 +391,7 @@
       answer:'Tap any drawing to spotlight it and award points' },
     { qid:'r2q2', round:'Round 2 · Blind Draw', mode:'blind', cat:'Blank screen challenge',
       prompt:'Draw a REINDEER without seeing your screen',
-      sub:'Antlers, four legs and a glowing nose. Good luck…',
+      sub:'Give it antlers and a glowing nose. Good luck.',
       answer:'Tap any drawing to spotlight it and award points' },
 
     // ROUND 3: DISTINCTLY AVERAGE
@@ -357,7 +411,7 @@
     { qid:'r4q2', round:'Round 4 · Missing Vowels', mode:'text', cat:'Category: Christmas Films',
       prompt:'Put the vowels back in', clue:'TH PLR XPRSS', answer:'The Polar Express' },
     { qid:'r4q3', round:'Round 4 · Missing Vowels', mode:'text', cat:'Category: Christmas Dinner',
-      prompt:'Put the vowels back in', clue:'PGS N BLNKTS', answer:'Pigs in Blankets' },
+      prompt:'Put the vowels back in', clue:'CRNBRRY SC', answer:'Cranberry Sauce' },
     { qid:'r4q4', round:'Round 4 · Missing Vowels', mode:'text', cat:'Category: Christmas Songs',
       prompt:'Put the vowels back in', clue:'JNGL BLLS', answer:'Jingle Bells' },
 
@@ -399,7 +453,7 @@
   /* ========== HIGHER OR LOWER ========== */
   (function(){
     var list = [
-      ['How many days until Christmas?', 7],
+      ['How many days until Christmas?', (function(){ var n = new Date(), t = new Date(n.getFullYear(), 11, 25), d = new Date(n.getFullYear(), n.getMonth(), n.getDate()); if(d > t) t.setFullYear(t.getFullYear() + 1); return Math.round((t - d) / 864e5); })()],
       ['Lords a-leaping in The Twelve Days of Christmas', 10],
       ['Kilometres Rudolph ran at our Rudolph Run', 18],
       ['Mr White\u2019s shoe size', 11],
@@ -413,6 +467,20 @@
       QUESTIONS.push(q);
     });
   })();
+  /* ========== MORE BLIND DRAW ========== */
+  (function(){
+    var at = -1;
+    QUESTIONS.forEach(function(q, i){ if(q.mode === 'blind') at = i; });
+    var like = QUESTIONS[at];
+    var more = [
+      ['SANTA', 'Give him a beard and a big belt.'],
+      ['CHRISTMAS PRESENT', 'Don\u2019t forget the bow.'],
+      ['CHRISTMAS PUDDING', 'Put some holly on top.']
+    ].map(function(x, i){
+      return { qid:'r2q' + (i + 3), round:like.round, mode:'blind', cat:like.cat, prompt:'Draw a ' + x[0] + ' without seeing your screen', sub:x[1], answer:like.answer };
+    });
+    QUESTIONS.splice.apply(QUESTIONS, [at + 1, 0].concat(more));
+  })();
   /* ========== DISTINCTLY AVERAGE ========== */
   (function(){
     var at = QUESTIONS.findIndex(function(q){ return q.qid === 'r3q1'; }), round = QUESTIONS[at].round;
@@ -422,7 +490,7 @@
       ['How many Brussels sprouts did the kitchen staff cook for Christmas dinner day?', 3000, 'about 1,500, at two and a half per child'],
       ['How many times do you sing \u201cla\u201d in all three verses of Deck the Halls?', 200, '96']
     ].map(function(x, i){
-      return { qid:'r3q' + (i + 1), round:round, mode:'number', max:x[1], fact:x[2], cat:'Closest to the class average wins', prompt:x[0], sub:'Pick a number from 0 to ' + x[1] + '. Aim for the class average.' };
+      return { qid:'r3q' + (i + 1), round:round, mode:'number', max:x[1], fact:x[2], cat:'Closest to the class average wins', prompt:x[0], sub:'Pick a number from 0 to ' + x[1] + '.' };
     });
     var old = QUESTIONS.filter(function(q){ return q.round === round; }).length;
     QUESTIONS.splice.apply(QUESTIONS, [at, old].concat(list));
@@ -489,7 +557,7 @@
     'Order It':{ kind:'order', cat:'Tap them in order: first, second, third, fourth', prompt:'Order these from SMALLEST to BIGGEST', answer:'', items:['Christmas tree','Snowflake','Santa\u2019s sleigh','Mince pie'], order:[1,3,0,2] },
     'Higher or Lower':{ kind:'hl', cat:'Higher or lower than 10?', prompt:'Days of Christmas in the famous song', answer:'Higher' },
     'Find It':{ kind:'spot', cat:'Tap the picture, then send your pin', prompt:'Find a Christmas cracker', answer:'', img:'hog-img/dinner.jpg', w:1600, h:1200, tap:[300,965] },
-    'Reverse Voice':{ kind:'reverse', cat:'How the backwards voice is made', prompt:'What is Mr White saying?', answer:'Ding Dong Merrily on High' }
+    'Reverse Voice':{ kind:'reverse', cat:'How Mr White makes the clue', prompt:'What is Mr White saying?', answer:'Ding Dong Merrily on High' }
   };
   (function(){
     var seen = {};
@@ -520,7 +588,21 @@
   function closeModal(id){ $(id).classList.remove('on'); }
   function openModal(id){ $(id).classList.add('on'); }
   document.addEventListener('click', function(e){ var c = e.target.closest('[data-close]'); if(c) closeModal(c.getAttribute('data-close')); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') ['qrModal','spotModal','lbModal'].forEach(closeModal); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') ['qrModal','spotModal','lbModal','roundsModal','askModal'].forEach(closeModal); });
+  var askFn = null;
+  function ask(msg, yes, fn){ $('askTxt').textContent = msg; $('askYes').textContent = yes; askFn = fn; openModal('askModal'); }
+  $('askYes').addEventListener('click', function(){ closeModal('askModal'); if(askFn) askFn(); });
+  function isFull(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+  function goFull(){
+    var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+    if(isFull() || !f) return;
+    try{ var p = f.call(d); if(p && p.catch) p.catch(function(){}); }catch(e){}
+  }
+  function toggleFull(){ if(isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else goFull(); }
+  $('fullBtn').addEventListener('click', toggleFull);
+  document.addEventListener('fullscreenchange', function(){ $('fullBtn').textContent = isFull() ? 'Exit full screen' : 'Full screen'; });
+  function load(k, d){ try{ return JSON.parse(localStorage.getItem('hog:' + k + ':' + ROOM)) || d; }catch(e){ return d; } }
+  function save(k, v){ try{ localStorage.setItem('hog:' + k + ':' + ROOM, JSON.stringify(v)); }catch(e){} }
 
   /* ========== 3. ROOM & STATE ========== */
   var CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -532,12 +614,12 @@
   var qIdx = Number(sessionStorage.getItem('hog:qIdx') || 0);
   if(qIdx < 0 || qIdx >= QUESTIONS.length) qIdx = 0;
   var revealed = false, locked = false, autoScored = false;
+  var lobby = true;   // until the teacher presses Ready, iPads wait and can play the waiting game
   // "run" changes each time a question is (re)started, so iPads can answer it again
   var run = sessionStorage.getItem('hog:run') || randStr(4);
   var subs = [];           // latest submission per iPad for the current question
   var byPid = {};          // kept on the board: the database drops older rounds on every lock
   var hidden = {};         // answerId -> true
-  var awarded = {};        // answerId -> points given on this question
   var scores = {};         // teamName -> number
   try{ scores = JSON.parse(localStorage.getItem('hog:scores:' + ROOM) || '{}'); }catch(e){ scores = {}; }
   function has(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
@@ -550,12 +632,28 @@
     scores[name] = Math.max(0, (has(scores, name) ? scores[name] : 0) + delta);
     saveScores();
   }
+  // points are remembered per question and name, so playing a question again replaces them and never doubles them
+  var given = load('given', {}), names = load('names', {}), blocked = load('blocked', {});
+  function pts(name){ var g = given[currentQ().qid]; return (g && g[name]) || 0; }
+  function setAward(name, p){
+    var id = currentQ().qid, g = given[id] || (given[id] = {});
+    addScore(name, p - (g[name] || 0)); g[name] = p; save('given', given);
+  }
+  function teamName(pid, name){
+    var key = pid + '|' + name;
+    if(names[key]) return names[key];
+    var used = Object.keys(names).map(function(k){ return names[k].toLowerCase(); }), shown = name, n = 2;
+    while(used.indexOf(shown.toLowerCase()) >= 0) shown = name + ' ' + n++;
+    names[key] = shown; save('names', names);
+    return shown;
+  }
+  function newGame(){ scores = {}; given = {}; names = {}; blocked = {}; saveScores(); save('given', given); save('names', names); save('blocked', blocked); resetAnswers(); loadQuestion(first(), true); }
   function ensureTeam(name){
     if(name && !has(scores, name)){ scores[name] = 0; saveScores(); }
   }
   function qKey(){ return currentQ().qid + '~' + run; }
   function newRun(){ run = randStr(4); sessionStorage.setItem('hog:run', run); }
-  function resetAnswers(){ subs = []; byPid = {}; hidden = {}; awarded = {}; autoScored = false; }
+  function resetAnswers(){ subs = []; byPid = {}; hidden = {}; autoScored = false; }
 
   /* ========== 4. QR CODE ========== */
   function buildQR(){
@@ -583,6 +681,9 @@
       prompt:q.prompt, clue:q.clue || '', open:!locked,
       items:q.items ? q.items.map(function(it){ return { id:it.id, label:it.label }; }) : null
     };
+    if(lobby){ payload.mode = 'watch'; payload.lobby = true; payload.prompt = ''; payload.clue = ''; payload.items = null; }
+    else if(introOn){ payload.mode = 'watch'; payload.intro = 'Round ' + roundNo(q); payload.prompt = roundName(q); payload.cat = ''; payload.clue = ''; }
+    else if(revealed && !q.demo){ var r = results(q); payload.res = r.res; payload.all = r.all; }
     return rpc('live_set_question', { p_code:ROOM, p_token:TOKEN, p_question:JSON.stringify(payload) });
   }
   // no live_clear_all here: this code also holds the class's Christmas cards, and a new round already starts empty
@@ -591,7 +692,6 @@
 
   function setLocked(v){
     locked = v;
-    $('lockBtn').textContent = locked ? 'Unlock iPads' : 'Lock iPads';
     pushQuestion();
   }
 
@@ -606,16 +706,16 @@
     var q = currentQ(), parts = q.round.split(' · ');
     $('rBadge').textContent = (parts[1] || q.round) + (q.demo ? ' practice' : '');
     $('rCat').textContent = q.cat || '';
-    $('qCount').textContent = (qIdx + 1) + ' of ' + QUESTIONS.length;
+    var act = active();
+    $('qCount').textContent = (act.indexOf(qIdx) + 1 || 1) + ' of ' + act.length;
     $('promptTxt').textContent = q.prompt;
     $('subTxt').hidden = !q.sub; $('subTxt').textContent = q.sub || '';
     stopClip(); $('rv').hidden = !q.audio; $('rvMsg').hidden = true;
     $('oc').hidden = !q.clue; $('ocCat').textContent = (q.cat || '').replace('Category: ', '');
     document.querySelector('main').classList.toggle('vowels', !!q.clue);
-    $('lockBtn').textContent = 'Lock iPads';
     stopDemo(); if(q.demo) buildDemo(q); else $('demo').innerHTML = '';
-    $('prevBtn').disabled = qIdx === 0;
-    $('nextBtn').disabled = qIdx === QUESTIONS.length - 1;
+    $('prevBtn').disabled = step(-1) < 0;
+    $('nextBtn').disabled = step(1) < 0;
     render();
     if(clearBoard){ queue(sendQuestion); }
     else pushQuestion();
@@ -653,12 +753,14 @@
       rows.forEach(function(r){
         var p = parseRow(r);
         if(!p || hidden[p.id]) return;
+        p.name = teamName(p.pid, p.name);
+        if(blocked[p.name]) return;
         var old = byPid['$' + p.pid];
         if(old && (old.id === p.id || old.ts > p.ts)) return;
         ensureTeam(p.name);
         byPid['$' + p.pid] = p; changed = true; // latest submission per iPad wins
       });
-      if(changed){ rebuild(); render(); }
+      if(changed){ rebuild(); if(revealed){ autoMark(); syncResults(); } render(); }
     }).catch(function(){}).then(function(){ polling = null; });
     return polling;
   }
@@ -694,7 +796,7 @@
   }
 
   function ptBtn(s){
-    var p = awarded[s.id];
+    var p = pts(s.name);
     return '<button class="pt' + (p ? ' on' : '') + '" data-pt="' + esc(s.id) + '" title="' + (p ? 'Undo' : 'Give 1 point') + '">+' + (p || 1) + '</button>';
   }
   function hideBtn(s){ return '<button class="x" data-hide="' + esc(s.id) + '" title="Remove this answer" aria-label="Remove answer from ' + esc(s.name) + '">×</button>'; }
@@ -761,7 +863,7 @@
     ['hog-audio/demo-1-normal.wav', 'Mr White says it normally'],
     ['hog-audio/demo-2-backwards.wav', 'The computer plays that backwards'],
     ['hog-audio/demo-3-copying.wav', 'Mr White copies the backwards noise'],
-    ['hog-audio/demo-4-flipped.wav', 'The computer flips his copy. This is your clue']
+    ['hog-audio/demo-4-flipped.wav', 'The computer flips his copy, and that\u2019s your clue']
   ];
   var demoRun = 0;
   function playStep(i, run, done){
@@ -784,7 +886,7 @@
     if(d.kind === 'reverse') html = '<ol class="d-steps">' + STEPS.map(function(x, i){ return '<li id="dStage' + i + '"><i>' + (i + 1) + '</i>' + x[1] + '</li>'; }).join('') + '</ol><div class="d-field" id="dField"><span>Type what you hear</span></div>';
     else
     if(d.kind === 'text') html = '<div class="d-field" id="dField"><span>Type your answer</span></div>';
-    else if(d.kind === 'number') html = '<div class="d-num"><b>\u2212</b><strong id="dNum">?</strong><b>+</b></div>';
+    else if(d.kind === 'number') html = '<div class="d-num"><strong id="dNum">?</strong></div>';
     else if(d.kind === 'hl') html = '<div class="d-two"><div class="d-btn" id="dHigh">Higher</div><div class="d-btn low">Lower</div></div>';
     else if(d.kind === 'wall') html = '<div class="d-wall">' + d.items.map(function(t, i){ return '<div id="dItem' + i + '">' + esc(t) + '</div>'; }).join('') + '</div>';
     else if(d.kind === 'order') html = '<div class="d-list">' + d.items.map(function(t, i){ return '<div id="dItem' + i + '"><i></i>' + esc(t) + '</div>'; }).join('') + '</div>';
@@ -799,7 +901,7 @@
     stopDemo(); buildDemo(q); $('mvClue').textContent = q.clue || '';
     var step = function(t){ $('dStep').textContent = t; }, t = 600;
     function finish(){
-      step(d.kind === 'hl' ? 'That is it. One tap sends it' : 'Sent. That is your answer on the board');
+      step(d.kind === 'hl' ? 'That\u2019s it, one tap sends it' : 'Sent, and your answer\u2019s on the board');
       demoDone = true; if(q.clue) $('mvClue').textContent = d.answer;
       if(d.kind === 'blind') $('dPad').classList.add('shown');
     }
@@ -822,10 +924,10 @@
       return;
     }
     if(d.kind === 'text'){
-      step('Tap the box and type your answer');
+      step('Tap the letters to spell your answer');
       d.answer.split('').forEach(function(c, i){ t += 110; later(t, function(){ $('dField').textContent = d.answer.slice(0, i + 1); }); });
     } else if(d.kind === 'number'){
-      step('Pick your number');
+      step('Slide, or tap the numbers');
       for(var n = 1; n <= Number(d.answer); n++) (function(v){ t += 80; later(t, function(){ $('dNum').textContent = v; }); })(n);
     } else if(d.kind === 'hl'){
       step('Tap Higher or Lower');
@@ -837,9 +939,9 @@
       step('Tap them one at a time, in order');
       d.order.forEach(function(k, i){ t += 900; later(t, function(){ var el = $('dItem' + k); el.classList.add('hit'); el.querySelector('i').textContent = i + 1; }); });
     } else if(d.kind === 'blind'){
-      step('Draw with your finger. You cannot see the lines');
+      step('Draw with your finger. You can\u2019t see the lines');
       later(t, function(){ $('dPad').classList.add('draw'); }); t += 3600;
-      later(t, function(){ step('Only the board shows your drawing, at the end'); });
+      later(t, function(){ step('Your drawing shows up on the board at the end'); });
     } else {
       step('Tap the thing you are looking for');
       t += 900; later(t, function(){ $('dPin').style.display = ''; });
@@ -867,7 +969,7 @@
         return;
       }
       function fits(z){ box.style.zoom = z; return m.scrollHeight <= m.clientHeight + 1 && m.scrollWidth <= m.clientWidth + 1; }
-      var lo = 1, hi = 2.6;
+      var lo = .55, hi = 2.6;
       for(var i = 0; i < 9; i++){ var mid = (lo + hi) / 2; if(fits(mid)) lo = mid; else hi = mid; }
       box.style.zoom = lo;
     });
@@ -879,6 +981,9 @@
   function render(){
     var q = currentQ(), info = q.mode === 'number' ? computeAverage() : null;
     $('subCount').textContent = subs.length;
+    $('subWord').textContent = subs.length === 1 ? 'answer' : 'answers';
+    $('autoScoreBtn').hidden = !!q.demo || q.mode === 'text' || q.mode === 'blind';
+    document.querySelector('main').classList.toggle('many', subs.length > 12);
     $('revealBtn').textContent = revealed ? 'Hide' : 'Reveal';
     $('autoScoreBtn').disabled = !(revealed && !autoScored && ((q.mode === 'number' && info) || ((q.mode === 'order' || q.mode === 'wall') && subs.length)));
 
@@ -953,7 +1058,7 @@
     } else if(q.mode === 'blind'){
       g.innerHTML = '<div class="gallery">' + subs.map(function(s){
         if(!s.img) return '';
-        return '<figure class="art' + (awarded[s.id] ? ' won' : '') + '" style="margin:0"><img src="' + s.img + '" data-spot="' + esc(s.id) + '" alt="Drawing by ' + esc(s.name) + '">' +
+        return '<figure class="art' + (pts(s.name) ? ' won' : '') + '" style="margin:0"><img src="' + s.img + '" data-spot="' + esc(s.id) + '" alt="Drawing by ' + esc(s.name) + '">' +
           '<figcaption class="cap"><span class="who">' + esc(s.name) + '</span>' + ptBtn(s) + hideBtn(s) + '</figcaption></figure>';
       }).join('') + '</div>';
     } else if(q.mode === 'number'){
@@ -983,18 +1088,54 @@
   }
 
   function findSub(id){ return subs.filter(function(s){ return s.id === id; })[0]; }
-  function togglePoint(s){
-    if(awarded[s.id]){ addScore(s.name, -awarded[s.id]); delete awarded[s.id]; }
-    else { awarded[s.id] = 1; addScore(s.name, 1); }
-    render();
+  function togglePoint(s){ setAward(s.name, pts(s.name) ? 0 : 1); render(); syncResults(); }
+
+  /* ---------- typed answers mark themselves; any tick can be taken off ---------- */
+  function norm(v){ return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function editDistance(a, b){
+    var row = []; for(var j = 0; j <= b.length; j++) row[j] = j;
+    for(var i = 1; i <= a.length; i++){ var prev = row[0]; row[0] = i; for(j = 1; j <= b.length; j++){ var t = row[j]; row[j] = Math.min(t + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+    return row[b.length];
   }
+  function close(said, answer){
+    var a = norm(said), b = norm(answer);
+    if(!a || !b) return false;
+    return editDistance(a, b) <= (b.length >= 12 ? 2 : b.length >= 6 ? 1 : 0);
+  }
+  function autoMark(){
+    var q = currentQ(); if(q.mode !== 'text') return;
+    var g = given[q.qid] || {};
+    subs.forEach(function(s){ if(g[s.name] === undefined && close(s.val, q.answer)) setAward(s.name, 1); });
+  }
+
+  /* ---------- what each iPad is told after Reveal ---------- */
+  function results(q){
+    var res = {}, info = q.mode === 'number' ? computeAverage() : null;
+    var shown = q.mode === 'order' ? q.items.map(function(it){ return it.label; }).join(', ')
+      : q.mode === 'hl' || q.mode === 'hlnum' ? String(q.value) : q.mode === 'number' ? (q.fact || (info ? info.avg.toFixed(1) : '')) : q.mode === 'blind' || q.mode === 'wall' ? '' : q.answer;
+    subs.forEach(function(s){
+      var p = pts(s.name), head, line = shown ? 'Answer: ' + shown : '';
+      if(q.mode === 'text') head = p ? 'You got it' : 'Not this time';
+      else if(q.mode === 'spot' && q.scene === 'map') head = goodPin(s.val) ? 'You were ' + kmTo(s.val) + ' km away' : 'Look at the board';
+      else if(q.mode === 'spot' || q.mode === 'hl' || q.mode === 'hlnum') head = correct(q, s) ? 'You got it' : 'Not this time';
+      else if(q.mode === 'number'){ head = 'You said ' + s.val; line = (info ? 'Class average: ' + info.avg.toFixed(1) : '') + (q.fact ? '. Real answer: ' + q.fact : ''); }
+      else if(q.mode === 'order') head = (Array.isArray(s.val) ? s.val.filter(function(id, i){ return q.items[i] && q.items[i].id === id; }).length : 0) + ' of ' + q.items.length + ' in the right place';
+      else if(q.mode === 'wall') head = 'You found ' + wallFound(q, s.val) + ' of 4 groups';
+      else head = p ? 'You got a point' : 'Look at the board';
+      if(p) line += (line ? '. ' : '') + 'Points for this one: ' + p;
+      res[s.pid] = [head, line];
+    });
+    return { res:res, all:shown ? 'Answer: ' + shown : '' };
+  }
+  var syncT = 0;
+  function syncResults(){ clearTimeout(syncT); syncT = setTimeout(function(){ if(revealed) pushQuestion(); }, 600); }
 
   $('grid').addEventListener('click', function(e){
     var hb = e.target.closest('[data-hide]');
     if(hb){
       var hid = hb.getAttribute('data-hide');
       rpc('live_hide_answer', { p_code:ROOM, p_token:TOKEN, p_id:hid }).then(function(){
-        hidden[hid] = true;
+        hidden[hid] = true; if(revealed) syncResults();
         Object.keys(byPid).forEach(function(k){ if(byPid[k].id === hid) delete byPid[k]; });
         rebuild(); render();
       }).catch(function(){});
@@ -1007,7 +1148,7 @@
   });
 
   var spotSub = null;
-  function spotLabel(){ $('spotPtBtn').textContent = awarded[spotSub.id] ? 'Point given (undo)' : '+1 point'; }
+  function spotLabel(){ $('spotPtBtn').textContent = pts(spotSub.name) ? 'Point given (undo)' : '+1 point'; }
   function openSpotlight(s){
     spotSub = s;
     $('spotName').textContent = s.name;
@@ -1023,7 +1164,7 @@
 
   /* clip player: forwards = the recording flipped; "backwards" = the recording as made */
   var audioCtx = null, playing = null;
-  function stopClip(){ if(playing){ try{ playing.stop(); }catch(e){} playing = null; } }
+  function stopClip(){ if(playing){ playing.onended = null; try{ playing.stop(); }catch(e){} playing = null; } }
   function playClip(flip){
     var file = currentQ().audio;
     if(!file) return;
@@ -1036,7 +1177,11 @@
         if(currentQ().audio !== file) return;
         if(flip) for(var i = 0; i < audio.numberOfChannels; i++) audio.getChannelData(i).reverse();
         stopClip();
-        playing = audioCtx.createBufferSource(); playing.buffer = audio; playing.connect(audioCtx.destination); playing.start();
+        (function go(times){
+          playing = audioCtx.createBufferSource(); playing.buffer = audio; playing.connect(audioCtx.destination);
+          if(times > 1) playing.onended = function(){ var me = playing; setTimeout(function(){ if(playing === me) go(times - 1); }, 800); };
+          playing.start();
+        })(flip ? 2 : 1);
       })
       .catch(function(){ $('rvMsg').textContent = 'That clip would not play: ' + file; $('rvMsg').hidden = false; });
   }
@@ -1047,14 +1192,15 @@
   $('revealBtn').addEventListener('click', function(){
     if(currentQ().demo){ runDemo(); return; }
     revealed = !revealed;
-    if(revealed) setLocked(true);
+    if(revealed) autoMark();
+    setLocked(revealed);
     render();
   });
 
   $('autoScoreBtn').addEventListener('click', function(){
     if(autoScored) return;
     var q = currentQ();
-    function give(s, p){ awarded[s.id] = (awarded[s.id] || 0) + p; addScore(s.name, p); }
+    function give(s, p){ setAward(s.name, p); }
     if(q.mode === 'number'){
       var info = computeAverage();
       if(!info) return;
@@ -1068,6 +1214,7 @@
     else if(q.mode === 'spot' || q.mode === 'hl' || q.mode === 'hlnum') subs.forEach(function(s){ if(correct(q, s)) give(s, q.mode === 'spot' ? 2 : 1); });
     autoScored = true;
     render();
+    syncResults();
     renderLeaderboard();
     openModal('lbModal');
   });
@@ -1089,17 +1236,106 @@
     }, 1000);
   });
 
-  $('lockBtn').addEventListener('click', function(){ setLocked(!locked); });
   $('clearBtn').addEventListener('click', function(){ // start this question again
-    resetAnswers(); newRun(); revealed = false; locked = false; $('lockBtn').textContent = 'Lock iPads'; stopTimer(); render();
-    queue(sendQuestion);
+    ask('Clear the answers and start this question again?', 'Clear answers', function(){
+      resetAnswers(); newRun(); revealed = false; locked = false; stopTimer(); render();
+      queue(sendQuestion);
+    });
   });
-  $('prevBtn').addEventListener('click', function(){ if(qIdx > 0) loadQuestion(qIdx - 1, true); });
-  $('nextBtn').addEventListener('click', function(){ if(qIdx < QUESTIONS.length - 1) loadQuestion(qIdx + 1, true); });
-  $('qrBtn').addEventListener('click', function(){ openModal('qrModal'); });
+  function goNext(){
+    if(introOn){ endIntro(); return; }
+    var i = step(1); if(i < 0) return;
+    var fresh = QUESTIONS[i].round.split(' \u00b7 ')[1] !== roundName(currentQ());
+    if(fresh) showIntro(QUESTIONS[i]);
+    loadQuestion(i, true);
+  }
+  function goPrev(){
+    var i = step(-1); if(i < 0) return;
+    hideIntro();
+    ask('Go back? The answers on that question start again. Points already given stay.', 'Go back', function(){ loadQuestion(i, true); });
+  }
+  $('prevBtn').addEventListener('click', goPrev);
+  $('nextBtn').addEventListener('click', goNext);
+  $('qrBtn').addEventListener('click', function(){ setJoinButtons(); openModal('qrModal'); });
   $('newRoomBtn').addEventListener('click', function(){
-    if(!confirm('Reset all scores and go back to the first question?')) return;
-    scores = {}; saveScores(); loadQuestion(0, true);
+    var start = function(){ lobby = false; closeModal('qrModal'); goFull(); showIntro(QUESTIONS[first()]); newGame(); };
+    if(Object.keys(scores).length) ask('Start a new class? Scores go back to nothing.', 'New class', start); else start();
+  });
+  $('readyBtn').addEventListener('click', function(){
+    goFull();
+    var was = lobby; lobby = false;
+    if(qIdx === first() && !Object.keys(scores).length){ showIntro(currentQ()); pushQuestion(); }
+    else if(was) pushQuestion();
+  });
+  function setJoinButtons(){
+    var old = Object.keys(scores).length > 0;
+    $('readyBtn').textContent = old ? 'Carry on' : 'Ready to play';
+    $('newRoomBtn').textContent = old ? 'New class' : 'New game';
+  }
+
+  /* ---------- rounds: menu, skipping practice, short game ---------- */
+  var opts = load('opts', { practice:true, short:false });
+  function roundName(q){ return q.round.split(' \u00b7 ')[1]; }
+  function roundList(){ var seen = []; QUESTIONS.forEach(function(q){ if(seen.indexOf(roundName(q)) < 0) seen.push(roundName(q)); }); return seen; }
+  function roundNo(q){ return roundList().indexOf(roundName(q)) + 1; }
+  function skipped(i){
+    var q = QUESTIONS[i];
+    if(q.demo) return !opts.practice;
+    if(!opts.short) return false;
+    return QUESTIONS.slice(0, i).filter(function(x){ return !x.demo && roundName(x) === roundName(q); }).length >= 2;
+  }
+  function active(){ return QUESTIONS.map(function(q, i){ return i; }).filter(function(i){ return !skipped(i); }); }
+  function step(d){ for(var i = qIdx + d; i >= 0 && i < QUESTIONS.length; i += d) if(!skipped(i)) return i; return -1; }
+  function first(){ return active()[0]; }
+  function drawRounds(){
+    $('roundList').innerHTML = roundList().map(function(n, i){ return '<button class="rbtn' + (n === roundName(currentQ()) ? ' here' : '') + '" data-round="' + i + '"><b>' + (i + 1) + '</b>' + esc(n) + '</button>'; }).join('');
+    $('pracBtn').textContent = opts.practice ? 'Practice goes: on' : 'Practice goes: off';
+    $('lenBtn').textContent = opts.short ? 'Game: short' : 'Game: full';
+  }
+  function setOpt(k){ opts[k] = !opts[k]; save('opts', opts); drawRounds(); var act = active(); $('qCount').textContent = (act.indexOf(qIdx) + 1 || 1) + ' of ' + act.length; $('prevBtn').disabled = step(-1) < 0; $('nextBtn').disabled = step(1) < 0; }
+  $('roundsBtn').addEventListener('click', function(){ drawRounds(); openModal('roundsModal'); });
+  $('pracBtn').addEventListener('click', function(){ setOpt('practice'); });
+  $('lenBtn').addEventListener('click', function(){ setOpt('short'); });
+  $('roundList').addEventListener('click', function(e){
+    var b = e.target.closest('[data-round]'); if(!b) return;
+    var name = roundList()[Number(b.getAttribute('data-round'))];
+    var i = active().filter(function(k){ return roundName(QUESTIONS[k]) === name; })[0];
+    closeModal('roundsModal');
+    showIntro(QUESTIONS[i]); loadQuestion(i, true);
+  });
+
+  /* ---------- round intro: a present bursts open ---------- */
+  var introOn = false;
+  function showIntro(q){
+    var colours = ['#FFC93C','#FFFFFF','#2FBF71','#FF5A6E','#7FC4FF'], bits = '';
+    for(var i = 0; i < 44; i++){
+      var a = -Math.PI / 2 + (i / 43 - .5) * 2.7, far = 30 + (i * 37 % 29);
+      bits += '<i style="--x:' + (Math.cos(a) * far * 1.5).toFixed(1) + 'vmin;--y:' + (Math.sin(a) * far).toFixed(1) + 'vmin;--r:' + (i * 83 % 360) + 'deg;background:' + colours[i % 5] + ';animation-delay:' + (.9 + (i % 7) * .025).toFixed(3) + 's"></i>';
+    }
+    $('intro').innerHTML =
+      '<div class="in-words"><p class="in-round">Round ' + roundNo(q) + '</p><p class="in-name">' + esc(roundName(q)) + '</p></div>' +
+      '<div class="in-gift"><div class="in-bits">' + bits + '</div>' +
+      '<svg viewBox="0 0 300 260" aria-hidden="true">' +
+        '<g class="in-rays" fill="#FFC93C"><path opacity=".35" d="M66 102L14 72L32 48ZM106 96L76 38L106 28ZM141 90L136 22L164 22L159 90ZM194 96L194 28L224 38ZM234 102L268 48L286 72Z"/></g>' +
+        '<g class="in-box"><path d="M55 112L77 90H223L245 112Z" fill="#0F4A29"/><rect x="55" y="112" width="190" height="140" fill="#1F7A45"/><rect x="131" y="112" width="38" height="140" fill="#FFC93C"/><path d="M55 112L77 122H223L245 112Z" fill="#FFE9A8"/><path d="M55 112L35 132H55ZM245 112L265 132H245Z" fill="#2A9458"/></g>' +
+        '<g class="in-lid"><rect x="40" y="78" width="220" height="36" fill="#2A9458"/><rect x="128" y="78" width="44" height="36" fill="#FFC93C"/>' +
+        '<path d="M150 78C120 30 76 42 92 66C102 82 130 80 150 78ZM150 78C180 30 224 42 208 66C198 82 170 80 150 78Z" fill="#FFC93C" stroke="#C79A12" stroke-width="4"/></g>' +
+      '</svg></div>' +
+      '<p class="in-go">Tap to start</p>';
+    $('intro').hidden = false;
+    introOn = true;
+  }
+  function hideIntro(){ introOn = false; $('intro').hidden = true; }
+  function endIntro(){ hideIntro(); pushQuestion(); }
+  $('intro').addEventListener('click', endIntro);
+
+  /* keyboard or clicker */
+  document.addEventListener('keydown', function(e){
+    if(document.querySelector('.modal.on') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); goNext(); }
+    else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); goPrev(); }
+    else if(e.key === ' '){ e.preventDefault(); if(introOn) endIntro(); else $('revealBtn').click(); }
+    else if(e.key === 'f' || e.key === 'F') toggleFull();
   });
 
   function renderLeaderboard(){
@@ -1107,28 +1343,42 @@
     list.sort(function(a, b){ return b.pts - a.pts || a.name.localeCompare(b.name); });
     if(!list.length){ $('lbList').innerHTML = '<p class="empty">No teams yet</p>'; return; }
     list.forEach(function(e, i){ e.rank = (i && e.pts === list[i - 1].pts) ? list[i - 1].rank : i + 1; });
+    function del(e){ return '<button class="x" data-ban="' + esc(e.name) + '" aria-label="Remove the name ' + esc(e.name) + '">Remove</button>'; }
     function adj(e, d){ return '<button class="adj" data-adj="' + d + '" data-nm="' + esc(e.name) + '" aria-label="' + (d > 0 ? 'Add a point to ' : 'Take a point from ') + esc(e.name) + '">' + (d > 0 ? '+' : '−') + '</button>'; }
     $('lbList').innerHTML = podium(list.slice(0, 3).map(function(e){
-      return { name:e.name, val:e.pts, note:e.pts === 1 ? 'point' : 'points', rank:e.rank, acts:adj(e, -1) + adj(e, 1) };
+      return { name:e.name, val:e.pts, note:e.pts === 1 ? 'point' : 'points', rank:e.rank, acts:adj(e, -1) + adj(e, 1) + del(e) };
     })) + (list.length > 3 ? '<div class="rows">' + list.slice(3).map(function(e){
-      return '<div class="row"><span class="rank">' + e.rank + '</span><span class="who">' + esc(e.name) + '</span>' + adj(e, -1) + '<span class="val">' + e.pts + '</span>' + adj(e, 1) + '</div>';
+      return '<div class="row"><span class="rank">' + e.rank + '</span><span class="who">' + esc(e.name) + '</span>' + adj(e, -1) + '<span class="val">' + e.pts + '</span>' + adj(e, 1) + del(e) + '</div>';
     }).join('') + '</div>' : '');
   }
   $('lbBtn').addEventListener('click', function(){ renderLeaderboard(); openModal('lbModal'); });
   $('lbList').addEventListener('click', function(e){
+    var ban = e.target.closest('[data-ban]');
+    if(ban){
+      var who = ban.getAttribute('data-ban');
+      ask('Remove “' + who + '” from the game?', 'Remove name', function(){
+        blocked[who] = true; save('blocked', blocked); delete scores[who]; saveScores();
+        Object.keys(byPid).forEach(function(k){ if(byPid[k].name === who) delete byPid[k]; });
+        rebuild(); render(); renderLeaderboard();
+      });
+      return;
+    }
     var b = e.target.closest('[data-adj]'); if(!b) return;
     addScore(b.getAttribute('data-nm'), Number(b.getAttribute('data-adj')));
     renderLeaderboard();
   });
   $('resetScoresBtn').addEventListener('click', function(){
-    if(!confirm('Zero all scores?')) return;
-    Object.keys(scores).forEach(function(k){ scores[k] = 0; });
-    saveScores(); renderLeaderboard();
+    ask('Set every score to nothing?', 'Reset scores', function(){
+      Object.keys(scores).forEach(function(k){ scores[k] = 0; });
+      given = {}; save('given', given); saveScores(); renderLeaderboard();
+    });
   });
 
   /* ========== 10. BOOT ========== */
   buildQR();
+  if(skipped(qIdx)) qIdx = step(1) < 0 ? first() : step(1);
   loadQuestion(qIdx, false);
+  setJoinButtons();
   openModal('qrModal');
 })();
 </script>
