@@ -854,7 +854,7 @@
       rpc(lite ? 'live_get_room?select=question,round&limit=1' : 'live_get_room', { p_code:ROOM }).then(function(rows){
         var r = rows && rows[0];
         // the Christmas quiz has started on this code: take this iPad to it
-        if(r && /^\{"v":1,"qid":/.test(r.question || '') && Date.now() - (+(/"t":(\d+)/.exec(r.question) || [])[1] || 0) < 3 * 3600000){ location.replace('hog-ipad.html?room=' + ROOM); return; }
+        if(r && /^\{"v":1,"qid":/.test(r.question || '') && Date.now() - (+(/"t":(\d+)/.exec(r.question) || [])[1] || 0) < 3 * 3600000){ location.replace('christmas-quiz-ipad.html?room=' + ROOM); return; }
         if(!r || r.question === ENDED || /^\{"v":1,"qid":/.test(r.question || '')){
           active = false; $('taskText').textContent = 'Waiting for your teacher';
           // nobody has set the class code up yet: do it from here, with the first task, so the iPads never wait on the board

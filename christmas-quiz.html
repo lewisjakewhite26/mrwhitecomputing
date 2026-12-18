@@ -657,7 +657,7 @@
 
   /* ========== 4. QR CODE ========== */
   function buildQR(){
-    var url = new URL('hog-ipad.html?room=' + ROOM, location.href).href;
+    var url = new URL('christmas-quiz-ipad.html?room=' + ROOM, location.href).href;
     $('codeTxt').textContent = ROOM;
     $('qrCodeTxt').textContent = ROOM;
     $('qrUrlTxt').textContent = url;
@@ -666,7 +666,7 @@
       var qr = qrcode(0, 'M'); qr.addData(url); qr.make();
       box.innerHTML = qr.createSvgTag({ scalable:true, margin:2 });
     } else {
-      box.innerHTML = '<p>Open hog-ipad.html and type code ' + ROOM + '</p>';
+      box.innerHTML = '<p>Open christmas-quiz-ipad.html and type code ' + ROOM + '</p>';
     }
   }
 
