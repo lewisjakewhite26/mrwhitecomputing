@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#8E1220"><title>Santa Hat Dash</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#8E1220;overscroll-behavior:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+  #game{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;padding:12px;background:#8E1220}
+  #game[hidden]{display:none}
+  .gbox{flex:1;min-height:0;display:flex;flex-direction:column;border:10px solid;border-image:repeating-linear-gradient(45deg,#C8102E 0 9px,#fff 9px 18px) 10;background:#fff}
+  .gtop{display:flex;align-items:center;gap:16px;padding:10px 14px;color:#3A0D10;font-family:Fredoka,system-ui,sans-serif}
+  .gtop h2{margin:0;font-size:26px;color:#B40F26}
+  .gtop p{margin:0 0 0 auto;font-weight:600;font-size:18px;white-space:nowrap}
+  .gtop button{min-height:52px;padding:0 24px;border:0;border-radius:4px;background:#B40F26;color:#fff;font:600 20px Fredoka,system-ui,sans-serif}
+  .gbar{height:12px;background:#F6D5D9}
+  .gbar i{display:block;height:100%;width:0;background:#17603A}
+  #gCv{flex:1;min-height:0;width:100%;display:block;touch-action:none}
+  .ghow{margin:0;padding:10px;text-align:center;color:#3A0D10;font:600 20px Fredoka,system-ui,sans-serif}
+#playBtn,#gClose{display:none}
+</style></head><body>
+<button id="playBtn" type="button">Play</button>
+<div id="game" hidden><div class="gbox">
+  <div class="gtop"><h2>Santa Hat Dash</h2><p id="gAtt">Go 1</p><button type="button" id="gClose">Close</button></div>
+  <div class="gbar"><i id="gBar"></i></div>
+  <canvas id="gCv"></canvas>
+  <p class="ghow">Tap to jump over the hats. Hold to keep jumping.</p>
+</div></div>
+<script>
+function $(id){ return document.getElementById(id); }
+  /* ========== WAITING GAME: the lessons' dash engine, dressed for Christmas ========== */
+  var Game = (function(){
+    var DASH_WARMUP = true, DASH_EASY = { speed:.85, gap:1 };
+/*CORE*/
+var CORE = (function(){
+  // units are blocks; y is up from the ground; the cube is one block
+  var DT = 1/240, G = 95, V0 = 20.2, PADV = 27.5, ORBV = 19.5, BUF = 0.12;
+
+  // templates: rows top to bottom, bottom row sits on the ground
+  // # block   ^ spike   p jump pad   o jump ring
+  var T = {
+    s1:['^'], s2:['^^'], b1:['#'], b3:['###'], st:['..##','####'], hop:['#...#'],
+    pd:['p^^^'], s1s1:['^....^'], bsp:['###..^'],
+    s3:['^^^'], ps:['...^...','#######'], ring:['..o..','.....','^^^^^'],
+    st3:['......###','...######','#########'], bb:['#^#^#'], high:['.....######','...........','p....^^^^^^'],
+    s2s1:['^^...^'], plat:['##^^##^^##'],
+    ring2:['..o...o....','...........','^^^^^^^^^^^'], ps2:['..^....^..','##########'],
+    bs3:['#...^^^'], s2s2:['^^..^^'], hring:['......o..#####','.........#####','p...^^^^^^^^^^'],
+    tower:['......##','....##..','..##....','##......']
+  };
+  // about 70 seconds each when played straight through; with crashes and questions the set takes about 45 minutes
+  var LEVELS = [
+    { name:'Take 1', speed:8.2, len:610, gap:[5,8], seed:11, sky:'#2b1d4d', cps:0, pool:['s1','s2','b1','b3','st','hop','s1s1','bsp','pd'], desc:'Spikes and blocks to jump' },
+    { name:'Take 2', speed:9.0, len:680, gap:[4,7], seed:23, sky:'#14284d', cps:0, pool:['s2','b3','st','ps','bb','pd','high','s2s1','ring','st3'], desc:'Faster, and the jump pads start turning up' },
+    { name:'Take 3', speed:10.2, len:780, gap:[4,6], seed:37, sky:'#43162b', cps:0, pool:['ps','ring','st3','bb','high','plat','ps2','s2s2','s2s1','pd'], desc:'Faster again, with yellow rings to tap in mid-air' },
+    { name:'Take 4', speed:9.4, len:670, gap:[4,6], seed:41, sky:'#1d3b4d', cps:0, pool:['s2s2','st3','b3','hop','s2s1','pd','bb'], desc:'Pairs of spikes and big steps' },
+    { name:'Take 5', speed:9.6, len:690, gap:[4,6], seed:59, sky:'#3b2050', cps:0, pool:['ring','ps','st','s2','bb','ring','s2s1'], desc:'Lots of rings over spike pits' },
+    { name:'Take 6', speed:9.8, len:700, gap:[4,6], seed:61, sky:'#13403a', cps:0, pool:['plat','ps2','ps','b3','s2s2','st3'], desc:'Running along platforms with gaps in them' },
+    { name:'Take 7', speed:10.0, len:720, gap:[4,6], seed:71, sky:'#4a1f1f', cps:0, pool:['high','hring','pd','s2s1','st','tower'], desc:'Jump pads and high blocks' },
+    { name:'Take 8', speed:10.2, len:730, gap:[4,5], seed:83, sky:'#1f2a52', cps:0, pool:['s2s2','bb','ps2','ring','st3','s2s1','plat'], desc:'Less room between the spikes' },
+    { name:'Take 9', speed:10.3, len:740, gap:[4,6], seed:97, sky:'#2f1d47', cps:0, pool:['tower','plat','hring','ring2','high','bb'], desc:'Everything from the last few levels, mixed up' },
+    { name:'Take 10', speed:10.4, len:750, gap:[4,5], seed:101, sky:'#123a46', cps:0, pool:['ring','hring','ps2','s2s2','plat','ring'], desc:'Rings, then spikes, then rings again' },
+    { name:'Take 11', speed:10.5, len:760, gap:[4,5], seed:113, sky:'#45202f', cps:0, pool:['tower','st3','plat','bb','high','pd'], desc:'Up and down blocks the whole way' },
+    { name:'Take 12', speed:10.6, len:760, gap:[4,5], seed:127, sky:'#16324d', cps:0, pool:['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb'], desc:'Fast, with something every few blocks' },
+    { name:'Take 13', speed:10.7, len:770, gap:[4,5], seed:131, sky:'#2c1640', cps:0, pool:['hring','ring2','tower','s3','ps2','bs3'], desc:'The hardest pieces, back to back' },
+    { name:'Final cut', speed:10.8, len:820, gap:[4,6], seed:53, sky:'#0f3534', cps:0, pool:['s3','ring2','ps2','bs3','s2s2','hring','plat','high','tower','ring','bb'], desc:'The quickest of the lot' }
+  ];
+  // the Year 3/4 game starts with a very gentle level
+  if(typeof DASH_WARMUP !== 'undefined' && DASH_WARMUP) LEVELS.unshift({ name:'Warm up', speed:7.2, len:430, gap:[7,10], seed:5, sky:'#14392f', cps:0, pool:['s1','b1','b3','st','hop','s1s1'], desc:'Slow, with plenty of room' });
+
+  function rng(seed){ var s = seed >>> 0; return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+  function stamp(rows, x0, out){
+    var h = rows.length, w = 0;
+    rows.forEach(function(r, i){ w = Math.max(w, r.length); for(var c = 0; c < r.length; c++){ var ch = r[c]; if(ch !== '.') out.push({ t:ch, x:x0 + c, y:h - 1 - i }); } });
+    return w;
+  }
+
+  function build(li, only){
+    var L = LEVELS[li], r = rng(L.seed), objs = [], gaps = [], x = 20, last = '', first = true;
+    // younger year groups get the same takes run slower, with more room between pieces
+    var E = typeof DASH_EASY !== 'undefined' ? DASH_EASY : { speed:1, gap:0 };
+    var speed = Math.round(L.speed * E.speed * 10) / 10, gapR = [L.gap[0] + E.gap, L.gap[1] + E.gap], LEN = Math.round(L.len * E.speed);
+    // some pieces need a fast run: slower than this, a jump runs out of air over the spikes (checked with the solver below)
+    var MINSP = { s2:8.4, s2s1:8.4, s2s2:8.4, hring:8.4, tower:10.5, st3:8.4, ring:8, pd:7.2, high:7.2, ring2:10.4, s3:99, bs3:99 };
+    var pool = L.pool.filter(function(k){ return !(MINSP[k] > speed); });
+    if(!pool.length) pool = ['s1', 'b1', 'b3', 'st', 'hop'];
+    while(x < LEN){
+      var k; do { k = only || pool[Math.floor(r() * pool.length)]; } while(!only && k === last && pool.length > 1);
+      // every take opens with something simple, so nobody is stuck on the very first jump
+      if(first && !only){ var easy = pool.filter(function(e){ return ['s1', 'b1', 'b3', 's1s1', 'hop'].indexOf(e) > -1; }); k = easy.length ? easy[Math.floor(r() * easy.length)] : 's1'; }
+      first = false;
+      last = k;
+      // a pad needs a long run-up, or a late jump carries you straight over it
+      var rows = T[k]; if(rows[rows.length - 1][0] === 'p' && gaps.length && gaps[gaps.length - 1].w < 7){ x += 7 - gaps[gaps.length - 1].w; gaps[gaps.length - 1].w = 7; }
+      var w = stamp(T[k], x, objs);
+      var g = gapR[0] + Math.floor(r() * (gapR[1] - gapR[0] + 1));
+      if(T[k].join('').indexOf('o') >= 0) g = Math.max(g, 6); // time to land after a ring
+      gaps.push({ x:x + w, w:g });
+      x += w + g;
+    }
+    var len = x + 4;
+    var cps = [];
+    for(var c = 1; c <= L.cps; c++){
+      var want = len * c / (L.cps + 1), best = gaps[0];
+      gaps.forEach(function(gp){ if(gp.w >= 4 && Math.abs(gp.x - want) < Math.abs(best.x - want)) best = gp; });
+      cps.push(best.x + 1);
+    }
+    objs.forEach(function(o, i){ o.id = i + 1; });
+    var wd = world(objs, len, speed, cps); wd.gaps = gaps; return wd;
+  }
+  // the start of the empty run of ground just before x: a safe place to carry on from
+  function resumeAt(w, x){ var best = 0; (w.gaps || []).forEach(function(g){ if(g.w >= 3 && g.x <= x - 0.5) best = g.x; }); return best; }
+
+  function world(objs, len, speed, cps){
+    var grid = {};
+    objs.forEach(function(o){ (grid[o.x] = grid[o.x] || []).push(o); });
+    var solid = {};
+    objs.forEach(function(o){ if(o.t === '#') solid[o.x + ',' + o.y] = 1; });
+    return { objs:objs, grid:grid, solid:solid, len:len, speed:speed, cps:cps || [] };
+  }
+
+  function spawn(x){ return { x:x || 0, y:0, vy:0, g:true, dead:false, won:false, used:0, fresh:0, rot:0, air:0 }; }
+
+  function hit(ax, ay, aw, ah, bx, by, bw, bh){ return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by; }
+
+  // strict widens every hazard, so a level that passes strict has room for error
+  function step(w, s, held, strict){
+    if(s.dead || s.won) return;
+    var m = strict ? (typeof strict === 'number' ? strict : 0.08) : 0, mb = Math.min(m, 0.08), py0 = s.y;
+    s.x += w.speed * DT;
+    if(s.fresh > 0) s.fresh -= DT;
+    if(held && s.g){ s.vy = V0; s.g = false; s.fresh = 0; }
+    s.vy -= G * DT; s.y += s.vy * DT;
+    var g = false;
+    if(s.y <= 0){ s.y = 0; s.vy = 0; g = true; }
+    var cx = Math.floor(s.x);
+    for(var gx = cx - 1; gx <= cx + 2; gx++){
+      var col = w.grid[gx]; if(!col) continue;
+      for(var i = 0; i < col.length; i++){
+        var o = col[i];
+        // after five crashes on the same piece, that piece goes see-through and can't hurt you
+        if(w.ghostTo && o.x >= w.ghostFrom && o.x < w.ghostTo && (o.t === '#' || o.t === '^')) continue;
+        if(o.t === '#'){
+          if(!hit(s.x, s.y, 1, 1, o.x, o.y, 1, 1)) continue;
+          if(s.vy <= 0 && py0 >= o.y + 1 - 0.3 + mb){ s.y = o.y + 1; s.vy = 0; g = true; }
+          else if(hit(s.x + .1 - mb, s.y + .1 - mb, .8 + 2 * mb, .8 + 2 * mb, o.x, o.y, 1, 1)){ s.dead = true; return; }
+        } else if(o.t === '^'){
+          if(hit(s.x + .12, s.y + .1, .76, .8, o.x + .38 - m, o.y, .24 + 2 * m, .5 + m)){ s.dead = true; return; }
+        } else if(o.t === 'p'){
+          if(s.used !== o.id && hit(s.x, s.y, 1, 1, o.x + .1, o.y, .8, .3)){ s.vy = PADV; g = false; s.used = o.id; }
+        } else if(o.t === 'o'){
+          if(s.used !== o.id && s.fresh > 0 && hit(s.x, s.y, 1, 1, o.x - .15 + m, o.y - .15 + m, 1.3 - 2 * m, 1.3 - 2 * m)){ s.vy = ORBV; g = false; s.used = o.id; s.fresh = 0; }
+        }
+      }
+    }
+    s.g = g;
+    if(g){ s.air = 0; } else s.air += DT;
+    if(s.x >= w.len) s.won = true;
+  }
+
+  function nearRing(w, s){
+    var cx = Math.floor(s.x);
+    for(var gx = cx - 1; gx <= cx + 2; gx++){ var col = w.grid[gx]; if(!col) continue;
+      for(var i = 0; i < col.length; i++){ var o = col[i]; if(o.t === 'o' && s.used !== o.id && hit(s.x, s.y, 1, 1, o.x - .15, o.y - .15, 1.3, 1.3)) return true; } }
+    return false;
+  }
+
+  // breadth-first search over taps at 60 per second: can a perfect player finish?
+  function solve(w, strict, from){
+    var front = [spawn(from || 0)], tick = 0, best = 0;
+    while(front.length){
+      var next = [], seen = {};
+      for(var f = 0; f < front.length; f++){
+        var s0 = front[f], acts = (s0.g || nearRing(w, s0)) ? [0, 1] : [0];
+        for(var a = 0; a < acts.length; a++){
+          var s = Object.assign({}, s0);
+          if(acts[a] && !s.g) s.fresh = BUF;
+          for(var k = 0; k < 4; k++) step(w, s, acts[a] && k === 0 ? true : false, strict);
+          if(s.won) return { ok:true };
+          if(s.dead){ best = Math.max(best, s.x); continue; }
+          var key = s.y.toFixed(2) + '|' + s.vy.toFixed(1) + '|' + s.used;
+          if(!seen[key]){ seen[key] = 1; next.push(s); }
+        }
+      }
+      if(next.length > 600) next.length = 600;
+      front = next; tick++;
+    }
+    return { ok:false, at:best };
+  }
+
+  return { DT:DT, BUF:BUF, T:T, LEVELS:LEVELS, build:build, resumeAt:resumeAt, world:world, stamp:stamp, spawn:spawn, step:step, solve:solve };
+})();
+
+    var cv = $('gCv'), cx = cv.getContext('2d'), W = 0, H = 0, U = 60, DPR = 1, raf = 0, g = null, level = 0, held = false;
+    var faces = {};
+    ['smile','shock'].forEach(function(n){ var im = new Image(); im.src = 'whiteflix/img/face_' + n + '.webp'; faces[n] = im; });
+    var flakes = []; for(var i = 0; i < 60; i++) flakes.push({ x:Math.random(), y:Math.random(), r:1 + Math.random() * 2.5, v:.03 + Math.random() * .06 });
+
+    function size(){
+      DPR = Math.min(window.devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); U = Math.min(H / 9, W / 12);
+    }
+    function start(){
+      g = { w:CORE.build(level), s:CORE.spawn(0), acc:0, last:performance.now(), att:g && g.level === level ? g.att + 1 : 1, level:level, wait:0, rot:0 };
+      held = false;
+      $('gAtt').textContent = 'Go ' + g.att;
+    }
+    function poly(points, fill){ cx.beginPath(); points.forEach(function(p, i){ cx[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); cx.closePath(); cx.fillStyle = fill; cx.fill(); }
+    function disc(x, y, r, fill){ cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fillStyle = fill; cx.fill(); }
+    function candy(x, y, w, h){
+      cx.save(); cx.beginPath(); cx.rect(x, y, w, h); cx.clip();
+      cx.fillStyle = '#fff'; cx.fillRect(x, y, w, h);
+      var step = U * .36;
+      for(var k = x - h - step; k < x + w + step; k += step) poly([[k, y + h], [k + step / 2, y + h], [k + step / 2 + h, y], [k + h, y]], '#D11532');
+      cx.restore();
+    }
+    // a Santa hat, drawn over one block: (x, y) is its bottom left
+    function hat(x, y){
+      cx.beginPath(); cx.moveTo(x + U * .12, y - U * .2);
+      cx.quadraticCurveTo(x + U * .36, y - U * .98, x + U * .66, y - U * .86);
+      cx.quadraticCurveTo(x + U * .9, y - U * .78, x + U * .88, y - U * .2);
+      cx.closePath(); cx.fillStyle = '#E3192F'; cx.fill(); cx.lineWidth = U * .045; cx.strokeStyle = '#FF9AA6'; cx.stroke();
+      disc(x + U * .86, y - U * .6, U * .13, '#fff');
+      cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(x + U * .04, y - U * .25, U * .92, U * .25, U * .12); cx.fill();
+    }
+    function draw(now){
+      var s = g.s, gy = H - Math.max(U * 1.6, H * .24), camX = s.x - W / U * .28, sx = function(x){ return (x - camX) * U; }, sy = function(y){ return gy - y * U; };
+      cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      var sky = cx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0B1D3F'); sky.addColorStop(1, '#23497A'); cx.fillStyle = sky; cx.fillRect(0, 0, W, H);
+      flakes.forEach(function(f){ var x = (((f.x * W - camX * U * .15) % W) + W) % W, y = ((f.y + now / 1000 * f.v) % 1) * H; disc(x, y, f.r, 'rgba(255,255,255,.75)'); });
+      // distant snowy trees
+      var trees = Math.ceil((W + 200) / 190), span = trees * 190;   // evenly spaced, never on top of each other
+      for(var t = 0; t < trees; t++){
+        var tx = (((t * 190 - camX * U * .3) % span) + span) % span - 100, th = U * (1.8 + (t * 7 % 4) * .45);
+        poly([[tx - th * .34, gy], [tx, gy - th], [tx + th * .34, gy]], '#123B45');
+        poly([[tx - th * .12, gy - th * .64], [tx, gy - th], [tx + th * .12, gy - th * .64]], '#DDEBFF');
+      }
+      cx.fillStyle = '#EEF5FF'; cx.fillRect(0, gy, W, H - gy);
+      candy(0, gy, W + U, U * .22);
+      var from = Math.floor(camX) - 1, to = Math.ceil(camX + W / U) + 1;
+      for(var gx = from; gx <= to; gx++){
+        (g.w.grid[gx] || []).forEach(function(o){
+          var x = sx(o.x), y = sy(o.y);
+          if(o.t === '#'){ candy(x, y - U, U, U); cx.fillStyle = '#17603A'; cx.fillRect(x + U * .13, y - U * .87, U * .74, U * .74); disc(x + U / 2, y - U / 2, U * .09, '#FFC93C'); }
+          else if(o.t === '^') hat(x, y);
+          else if(o.t === 'p'){ cx.beginPath(); cx.arc(x + U / 2, y, U * .42, Math.PI, 0); cx.fillStyle = '#FFC93C'; cx.fill(); }
+          else if(o.t === 'o'){ cx.beginPath(); cx.arc(x + U / 2, y - U / 2, U * .36, 0, 7); cx.lineWidth = U * .15; cx.strokeStyle = '#FFC93C'; cx.stroke(); }
+        });
+      }
+      // Mr White-bot
+      var face = faces[g.wait ? 'shock' : 'smile'], n = U;
+      cx.save(); cx.translate(sx(s.x) + n / 2, sy(s.y) - n / 2); cx.rotate(g.rot);
+      cx.fillStyle = '#E8ECF4'; cx.beginPath(); cx.roundRect(-n / 2, -n / 2, n, n, n * .16); cx.fill();
+      cx.fillStyle = '#171a20'; cx.beginPath(); cx.roundRect(-n * .36, -n * .36, n * .72, n * .72, n * .08); cx.fill();
+      if(face.complete && face.naturalWidth) cx.drawImage(face, -n * .31, -n * .31, n * .62, n * .62);
+      cx.restore();
+    }
+    function frame(now){
+      raf = requestAnimationFrame(frame);
+      var dt = Math.min(.1, (now - g.last) / 1000); g.last = now;
+      if(g.wait){ if(now >= g.wait){ if(g.s.won) level = (level + 1) % 4; start(); } }
+      else {
+        g.acc += dt;
+        while(g.acc >= CORE.DT && !g.wait){
+          g.acc -= CORE.DT;
+          CORE.step(g.w, g.s, held, false);
+          if(g.s.dead || g.s.won) g.wait = now + (g.s.won ? 1200 : 700);
+        }
+        g.rot = g.s.g ? Math.round(g.rot / (Math.PI / 2)) * (Math.PI / 2) : g.rot + dt * Math.PI * 2.2;
+        $('gBar').style.width = Math.min(100, g.s.x / g.w.len * 100) + '%';
+        if(g.s.won) $('gAtt').textContent = 'You made it';
+      }
+      draw(now);
+    }
+    function open(){ $('game').hidden = false; size(); g = null; start(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    function close(){ if($('game').hidden) return; $('game').hidden = true; cancelAnimationFrame(raf); held = false; }
+    function release(){ held = false; }
+    cv.addEventListener('pointerdown', function(e){ e.preventDefault(); held = true; if(g) g.s.fresh = CORE.BUF; });
+    addEventListener('pointerup', release); addEventListener('pointercancel', release);
+    addEventListener('resize', function(){ if(!$('game').hidden) size(); });
+    $('gClose').addEventListener('click', close);
+    $('playBtn').addEventListener('click', open);
+    return { close:close };
+  })();
+
+
+$('playBtn').click();
+</script></body></html>

@@ -681,6 +681,7 @@
       prompt:q.prompt, clue:q.clue || '', open:!locked,
       items:q.items ? q.items.map(function(it){ return { id:it.id, label:it.label }; }) : null
     };
+    if(q.mode === 'wall') payload.groups = q.groups.map(function(g){ return { name:g.name, ids:g.ids }; });
     if(lobby){ payload.mode = 'watch'; payload.lobby = true; payload.prompt = ''; payload.clue = ''; payload.items = null; }
     else if(introOn){ payload.mode = 'watch'; payload.intro = 'Round ' + roundNo(q); payload.prompt = roundName(q); payload.cat = ''; payload.clue = ''; }
     else if(revealed && !q.demo){ var r = results(q); payload.res = r.res; payload.all = r.all; }

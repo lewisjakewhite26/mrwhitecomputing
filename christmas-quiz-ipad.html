@@ -157,6 +157,17 @@
   .gbar i{display:block;height:100%;width:0;background:#17603A}
   #gCv{flex:1;min-height:0;width:100%;display:block;touch-action:none}
   .ghow{margin:0;padding:10px;text-align:center;color:#3A0D10;font:600 20px Fredoka,system-ui,sans-serif}
+  .wmsg{margin:0 0 4px;min-height:1.4em;font-weight:600;color:#3A0D10;font-size:20px}
+  .wall-grid{position:relative}
+  .wsolved{grid-column:1/-1;min-height:clamp(84px,14vh,150px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;border:3px solid;text-align:center;color:#3A0D10;animation:wLock .4s ease-out both}
+  .wsolved b{font-size:clamp(20px,3.2vw,30px);text-transform:uppercase;letter-spacing:.02em}
+  .wsolved span{font-size:clamp(17px,2.6vw,24px);font-weight:600}
+  .wsolved.g0{background:#FFE08A;border-color:#C79A12}.wsolved.g1{background:#BFE3C8;border-color:#19603A}
+  .wsolved.g2{background:#C7DCF5;border-color:#3E6EA8}.wsolved.g3{background:#E3CDEB;border-color:#6B3A86}
+  .wtile.shake{animation:wShake .5s}
+  @keyframes wShake{0%,100%{transform:none}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+  @keyframes wLock{from{transform:scale(.94);opacity:.6}to{transform:none;opacity:1}}
+  @media (orientation:landscape) and (max-height:900px){ .wsolved{min-height:0;height:calc((100vh - 400px)/4)} .wtile{height:calc((100vh - 400px)/4)} }
 </style>
 </head>
 <body>
@@ -214,7 +225,9 @@
     </div>
 
     <div class="panel" id="modeWall" hidden>
+      <p class="wmsg" id="wallMsg">Tap four words that belong together</p>
       <div class="wall-grid" id="wallGrid"></div>
+      <button class="btn" id="checkWallBtn" disabled>Tap four words</button>
       <button class="btn send" id="sendWallBtn" disabled>Send groups</button>
     </div>
 
@@ -509,7 +522,9 @@
     if(blindStrokes < 2) $('sendBlindBtn').disabled = true;
     say('sendSpotBtn', pin ? 'Send my pin' : 'Tap your spot first');
     var n = wallGroups.filter(Boolean).length;
-    say('sendWallBtn', n ? 'Send ' + n + ' of 4 groups' : 'Tap four words first');
+    say('sendWallBtn', n ? 'Send ' + n + ' of 4 groups' : 'Find a group first');
+    say('checkWallBtn', wallSel.length === 4 ? 'Check' : 'Tap four words');
+    $('checkWallBtn').disabled = wallSel.length !== 4 || wallBusy;
   }, 150);
 
   /* ========== 6. QUESTION SYNC & SUBMIT ========== */
@@ -559,7 +574,7 @@
         if(isNew){ setMax(q.max || 100); $('numIn').value = ''; $('numRange').value = 0; }
         $('modeNum').hidden = false;
       } else if(q.mode === 'wall'){
-        if(isNew){ wallItems = q.items || []; wallGroups = []; wallSel = []; }
+        if(isNew){ wallItems = q.items || []; wallGroups = []; wallGi = []; wallSel = []; wallMiss = 0; wallBusy = false; $('wallMsg').textContent = 'Tap four words that belong together'; }
         renderWall();
         $('modeWall').hidden = false;
       } else if(q.mode === 'order'){
@@ -626,28 +641,59 @@
     if(v === '' || !isFinite(n) || n < 0 || n > numMax){ toast('Choose a number from 0 to ' + numMax); return; }
     submitPayload('text', JSON.stringify({ qid:keyOf(curQ), pid:PID, name:NAME, val:n }), $('sendNumBtn'));
   });
-  /* connections: four taps make a group; tapping a grouped word breaks that group up */
-  var wallItems = [], wallGroups = [], wallSel = [];
-  function renderWall(){
-    $('wallGrid').innerHTML = wallItems.map(function(it){
-      var g = -1; wallGroups.forEach(function(ids, i){ if(ids && ids.indexOf(it.id) >= 0) g = i; });
-      return '<button class="wtile' + (g >= 0 ? ' g' + g : wallSel.indexOf(it.id) >= 0 ? ' sel' : '') + '" data-wid="' + it.id + '">' + it.label + '</button>';
-    }).join('');
-    $('sendWallBtn').disabled = !wallGroups.some(Boolean);
+  /* connections: pick four, press Check. Right: they slide to the top and lock in with their link. Wrong: they shake */
+  var wallItems = [], wallGroups = [], wallGi = [], wallSel = [], wallMiss = 0, wallBusy = false;
+  function wallTile(it, cls){ return '<button class="wtile' + cls + '" data-wid="' + it.id + '">' + it.label + '</button>'; }
+  function wordOf(id){ var r = wallItems.filter(function(i){ return i.id === id; })[0]; return r ? r.label : ''; }
+  function renderWall(pending){
+    var solved = {}; wallGroups.forEach(function(ids){ ids.forEach(function(id){ solved[id] = 1; }); });
+    var html = '';
+    wallGroups.forEach(function(ids, i){
+      var gname = ((curQ && curQ.groups) || [])[wallGi[i]]; gname = gname ? gname.name : '';
+      if(pending && i === wallGroups.length - 1) html += ids.map(function(id){ return wallTile({ id:id, label:wordOf(id) }, ' g' + wallGi[i]); }).join('');
+      else html += '<div class="wsolved g' + wallGi[i] + '"><b>' + gname + '</b><span>' + ids.map(wordOf).join(', ') + '</span></div>';
+    });
+    wallItems.forEach(function(it){ if(!solved[it.id]) html += wallTile(it, wallSel.indexOf(it.id) >= 0 ? ' sel' : ''); });
+    $('wallGrid').innerHTML = html;
+    $('sendWallBtn').disabled = !wallGroups.length;
   }
   $('wallGrid').addEventListener('click', function(e){
-    var b = e.target.closest('[data-wid]'); if(!b) return;
-    var id = b.getAttribute('data-wid'), done = false;
-    wallGroups.forEach(function(ids, i){ if(ids && ids.indexOf(id) >= 0){ wallGroups[i] = null; done = true; } });
-    if(!done){
-      var at = wallSel.indexOf(id);
-      if(at >= 0) wallSel.splice(at, 1); else wallSel.push(id);
-      if(wallSel.length === 4){
-        var slot = 0; while(wallGroups[slot]) slot++;
-        wallGroups[slot] = wallSel; wallSel = [];
-      }
-    }
+    var b = e.target.closest('[data-wid]'); if(!b || wallBusy) return;
+    var id = b.getAttribute('data-wid'), at = wallSel.indexOf(id);
+    if(at >= 0) wallSel.splice(at, 1); else if(wallSel.length < 4) wallSel.push(id);
     renderWall();
+  });
+  $('checkWallBtn').addEventListener('click', function(){
+    if(wallSel.length !== 4 || wallBusy) return;
+    var gs = (curQ && curQ.groups) || [], sel = wallSel.slice(), best = 0, hit = -1;
+    gs.forEach(function(g, gi){
+      if(wallGi.indexOf(gi) >= 0) return;
+      var n = sel.filter(function(id){ return g.ids.indexOf(id) >= 0; }).length;
+      if(n === 4) hit = gi; best = Math.max(best, n);
+    });
+    wallBusy = true;
+    if(hit < 0){
+      wallMiss++;
+      $('wallMsg').textContent = (best === 3 ? 'One away' : 'Not a group') + '. Mistakes: ' + wallMiss;
+      [].forEach.call($('wallGrid').querySelectorAll('.wtile.sel'), function(t){ t.classList.add('shake'); });
+      setTimeout(function(){ wallBusy = false; renderWall(); }, 600);
+      return;
+    }
+    var first = {}; [].forEach.call($('wallGrid').querySelectorAll('.wtile'), function(t){ var r = t.getBoundingClientRect(); first[t.getAttribute('data-wid')] = r; });
+    wallGroups.push(sel); wallGi.push(hit); wallSel = [];
+    $('wallMsg').textContent = wallGroups.length === 4 ? 'You found them all' : 'Got one. ' + (4 - wallGroups.length) + ' to go';
+    renderWall(true);
+    [].forEach.call($('wallGrid').querySelectorAll('.wtile'), function(t){
+      var f = first[t.getAttribute('data-wid')], r = t.getBoundingClientRect(); if(!f) return;
+      t.style.transition = 'none'; t.style.transform = 'translate(' + (f.left - r.left) + 'px,' + (f.top - r.top) + 'px)';
+      t.style.zIndex = 2;
+    });
+    void $('wallGrid').offsetWidth;
+    [].forEach.call($('wallGrid').querySelectorAll('.wtile'), function(t){ t.style.transition = 'transform .6s cubic-bezier(.3,1.3,.5,1)'; t.style.transform = ''; });
+    setTimeout(function(){
+      renderWall(); wallBusy = false;
+      if(wallGroups.length === 4) $('sendWallBtn').click();
+    }, 900);
   });
   $('sendWallBtn').addEventListener('click', function(){
     submitPayload('text', JSON.stringify({ qid:keyOf(curQ), pid:PID, name:NAME, val:wallGroups.filter(Boolean) }), $('sendWallBtn'));

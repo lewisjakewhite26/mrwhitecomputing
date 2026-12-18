@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas games: scan to play</title>
+<link rel="icon" href="data:,">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--bg:#0f3b25;--panel:#fff;--edge:#c8102e;--tx:#fff;--ink:#16203b;--mut:#5d6b8a;--yel:#ffd23f;--red:#b40f26;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+  body::before{content:"";position:fixed;inset:0;padding:10px;pointer-events:none;background:repeating-linear-gradient(-45deg,#d6293e 0 14px,#fff 14px 28px);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  svg.i{width:1em;height:1em;fill:currentColor;flex:none}
+  .back{position:fixed;top:24px;left:28px;display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:700;font-size:17px;padding:8px 14px;border-radius:8px;background:#fff}
+  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px 4vw 32px}
+  .kick{font-family:var(--mono);font-size:clamp(14px,1.6vw,18px);letter-spacing:.08em;color:var(--yel)}
+  h1{font-size:clamp(2rem,6.5vh,4rem);font-weight:800;letter-spacing:-.03em;margin-top:6px;text-align:center}
+  .row{display:flex;gap:clamp(18px,2.6vw,40px);margin-top:clamp(18px,4vh,44px)}
+  .one{display:flex;flex-direction:column;align-items:center;text-align:center;width:min(21vw,42vh);background:var(--panel);color:var(--ink);border-radius:22px;padding:clamp(16px,3vh,28px) 14px clamp(14px,2.4vh,22px);overflow:hidden;text-decoration:none;cursor:pointer;transition:transform .15s;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+  .one:hover,.one:focus-visible{transform:translateY(-3px);outline:none}
+  .pic{align-self:stretch;margin:calc(-1 * clamp(16px,3vh,28px)) -14px clamp(12px,2.2vh,20px);aspect-ratio:16/9;background:var(--img) center/cover no-repeat}
+  .qr{width:54%;aspect-ratio:1;background:#fff;border:2px solid #e3e8f1;border-radius:14px;padding:5%;display:grid;place-items:center}
+  .qr img,.qr canvas{width:100%!important;height:auto!important}
+  .num{font-family:var(--mono);font-weight:700;color:var(--red);font-size:clamp(14px,2.2vh,20px);margin-top:2.4vh;letter-spacing:.06em}
+  h2{font-size:clamp(1rem,2.8vh,1.6rem);font-weight:800;margin-top:4px}
+  p{color:var(--mut);font-size:clamp(.9rem,2.2vh,1.15rem);margin-top:4px;line-height:1.4}
+  .open{margin-top:1.4vh;color:var(--mut);font-size:15px;font-weight:600;border-bottom:1px solid #c6d0e0}
+</style>
+</head>
+<body>
+<a class="back" href="index.html"><svg class="i" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>Hub</a>
+<main>
+  <div class="kick">CHRISTMAS GAMES</div>
+  <h1>Scan on your iPad</h1>
+  <div class="row">
+    <a class="one" style="--img:url(img/qr/xmas-quiz.jpg)" href="christmas-quiz.html">
+      <div class="pic" aria-hidden="true"></div>
+      <div class="qr" data-qr="christmas-quiz-ipad.html?room=H276J"></div>
+      <div class="num">CLASS QUIZ</div>
+      <h2>Christmas Quiz</h2>
+      <p>Board on the whiteboard, answers on iPads.</p>
+      <span class="open">Open the board</span>
+    </a>
+    <a class="one" style="--img:url(img/qr/xmas-dash.jpg)" href="christmas-dash.html">
+      <div class="pic" aria-hidden="true"></div>
+      <div class="qr" data-qr="christmas-dash.html"></div>
+      <div class="num">PLAY</div>
+      <h2>Santa Hat Dash</h2>
+      <p>Jump over the hats and the presents.</p>
+      <span class="open">Open on this screen</span>
+    </a>
+    <a class="one" style="--img:url(img/qr/xmas-jump.jpg)" href="christmas-jump.html">
+      <div class="pic" aria-hidden="true"></div>
+      <div class="qr" data-qr="christmas-jump.html"></div>
+      <div class="num">PLAY</div>
+      <h2>Mr White-bot Jump</h2>
+      <p>Bounce up to the flag at the top.</p>
+      <span class="open">Open on this screen</span>
+    </a>
+    <a class="one" style="--img:url(img/qr/xmas-smash.jpg)" href="christmas-smash.html">
+      <div class="pic" aria-hidden="true"></div>
+      <div class="qr" data-qr="christmas-smash.html"></div>
+      <div class="num">PLAY</div>
+      <h2>Mr White-bot Smash</h2>
+      <p>Fire balls at the Mr White-bot towers.</p>
+      <span class="open">Open on this screen</span>
+    </a>
+  </div>
+</main>
+<script>
+[].forEach.call(document.querySelectorAll('[data-qr]'), function(e){
+  var url = new URL(e.getAttribute('data-qr'), location.href).href;
+  if(window.QRCode){ try{ new QRCode(e, { text:url, width:512, height:512, correctLevel:QRCode.CorrectLevel.M }); return; }catch(err){} }
+  e.style.color = '#111'; e.style.fontSize = '16px'; e.textContent = url;
+});
+</script>
+</body>
+</html>

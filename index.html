@@ -2430,6 +2430,12 @@ window.HB_GAUGE = (function(){
     '<div class="mid"><h2>Christmas Activity</h2><p style="color:#F3CDD1">KS2: class quiz</p></div>' +
     '<div class="tag" style="color:#FFC93C">Ready to play</div>';
   groupsEl.appendChild(xm);
+  var xg = document.createElement('a');
+  xg.className = 'group ready';
+  xg.href = 'christmas-games.html';
+  xg.style.cssText = 'background:repeating-linear-gradient(45deg,#C8102E 0 9px,#fff 9px 18px) top/100% 8px no-repeat,#17603A;border-color:#17603A;color:#fff;text-decoration:none';
+  xg.innerHTML = xm.innerHTML.replace('Christmas Activity', 'Christmas Games').replace('KS2: class quiz', 'Scan to play').replace('Ready to play', 'QR codes');
+  groupsEl.appendChild(xg);
 
   /* ---------- hub ---------- */
   var spine = document.getElementById('spine');
