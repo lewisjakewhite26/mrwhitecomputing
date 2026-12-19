@@ -39,6 +39,36 @@
   main.shown .prompt{font-size:clamp(24px,min(2.6vw,4.4vh),52px)}
 
   .clue{margin:clamp(14px,2.4vh,28px) 0 0;padding:clamp(14px,3vh,34px) 28px;background:#fff;color:var(--navy);text-align:center;font-weight:800;font-size:clamp(34px,7vh,84px);letter-spacing:.06em;max-width:1100px}
+  .spotbox{position:relative;display:inline-block;max-width:100%;margin-top:14px;border:2px solid var(--line)}
+  .spotbox img{display:block;max-width:100%;max-height:calc(100vh - 250px);min-height:220px;height:auto;width:auto}
+  main.shown .spotbox img{max-height:calc(100vh - 480px)}
+  .spotbox .tgt{position:absolute;z-index:1;width:46px;height:46px;margin:-23px 0 0 -23px;border:5px solid #F0C75A;border-radius:50%;box-shadow:0 0 0 3px #0D1B4B,0 0 24px 6px rgba(240,199,90,.7);animation:pop .5s ease-out}
+  .spotbox .tap{position:absolute;z-index:2;width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #fff;border-radius:50%;background:#C8102E}
+  .spotbox .tap span{position:absolute;left:14px;top:-8px;white-space:nowrap;font:700 18px var(--mono);color:#fff;background:rgba(13,27,75,.85);padding:1px 6px}
+  @keyframes pop{from{transform:scale(3);opacity:0}to{transform:scale(1);opacity:1}}
+  .opt{position:relative}
+  .opt.wrong{opacity:.4;background:#0a1236}
+  .opt.wrong.go{animation:shake .5s linear,dim .6s .5s ease-in both}
+  .opt.right.go{animation:flood 1s ease-out both}
+  .cash{position:absolute;left:14px;right:14px;bottom:12px;display:flex;flex-wrap:wrap-reverse;gap:5px;align-content:flex-start;pointer-events:none;z-index:3}
+  .cash u{display:block;width:clamp(30px,3.2vw,52px);height:clamp(14px,1.8vh,22px);border-radius:2px;background:linear-gradient(#F4D06F,#C99A1E);box-shadow:0 2px 0 #7a5a0b;position:relative}
+  .cash u::after{content:'';position:absolute;left:42%;width:16%;top:0;bottom:0;background:#0D1B4B;opacity:.55}
+  .opt.wrong .cash u{opacity:0}
+  .opt.wrong.go .cash u{animation:cashfall 1.5s var(--d) cubic-bezier(.45,0,.9,.55) both}
+  .opt.right.go .cash u{animation:cashhop .7s var(--d) ease-out both}
+  @keyframes shake{0%,100%{transform:none}15%{transform:translate(-5px,2px) rotate(-.4deg)}30%{transform:translate(6px,-2px) rotate(.4deg)}45%{transform:translate(-6px,3px)}60%{transform:translate(5px,-3px) rotate(.3deg)}75%{transform:translate(-3px,2px)}}
+  @keyframes dim{from{opacity:1;background:#5a1020}to{opacity:.4;background:#0a1236}}
+  @keyframes flood{0%{background:#2fbf86;box-shadow:inset 0 0 90px #b6ffe0}100%{background:#13573F;box-shadow:inset 0 0 0 transparent}}
+  @keyframes cashfall{0%{transform:translate(0,0) rotate(0);opacity:1}15%{transform:translate(calc(var(--dx)*.1),-16px) rotate(calc(var(--rot)*.15));opacity:1}100%{transform:translate(var(--dx),78vh) rotate(var(--rot));opacity:0}}
+  @keyframes cashhop{0%{transform:none}35%{transform:translateY(-18px) scale(1.06)}100%{transform:none}}
+  .row .cnt{font-variant-numeric:tabular-nums}
+  .row .cnt.lost{color:#ff8f86}
+  .row .cnt.kept{color:#7ee0ae}
+  .top .clock.hot{animation:tick 1s steps(1) infinite}
+  @keyframes tick{0%{transform:scale(1.18)}30%{transform:scale(1)}}
+  .spotbox .tgt::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:3px solid #F0C75A;animation:ripple 1.6s ease-out infinite}
+  @keyframes ripple{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.opt.go,.opt.go *,.top .clock.hot,.spotbox .tgt,.spotbox .tgt::after{animation:none!important}}
   .face{display:block;margin-top:18px;max-height:48vh;max-width:100%;border:2px solid var(--line)}
   .missing{margin-top:18px;border:2px dashed var(--line);padding:28px;color:var(--mute);font-size:20px;max-width:760px}
   .tools{display:flex;gap:12px;margin-top:18px}
@@ -57,13 +87,12 @@
   .steps .more{color:var(--mute);font-size:18px}
 
   .opts{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:0;margin-top:22px;border:2px solid var(--line)}
-  .opt{padding:18px 20px;border-left:2px solid var(--line);min-height:150px}
+  .opt{padding:18px 20px;border-left:2px solid var(--line);min-height:clamp(190px,30vh,320px)}
   .opt:first-child{border-left:0}
   .opt i{display:block;font:700 30px var(--mono);font-style:normal;color:var(--goldl)}
   .opt b{display:block;font-size:clamp(20px,3.2vh,34px);line-height:1.15;margin-top:6px}
-  .opt small{display:block;margin-top:12px;color:var(--mute);font:500 20px var(--mono)}
+  .opt small{display:block;margin-top:12px;color:var(--mute);font:500 clamp(20px,3vh,32px) var(--mono)}
   .opt.right{background:#13573F}
-  .opt.wrong{opacity:.45}
 
   .stage{margin-top:16px}
   #mapBox{width:100%;height:56vh;border:2px solid var(--line);background:#0b1440}
@@ -90,7 +119,7 @@
   .ticks{margin-top:18px;display:flex;flex-wrap:wrap;gap:0 28px;color:var(--mute);font-size:clamp(17px,2.4vh,26px)}
   .ticks span{padding:6px 0}
 
-  .wall{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px;max-width:1100px}
+  .wall{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px;max-width:1500px}
   .wall b{display:grid;place-items:center;min-height:clamp(60px,10vh,110px);padding:8px;background:var(--navy2);border:2px solid var(--line);font-size:clamp(18px,3vh,32px);text-align:center}
   .wall.g0 b,.wall b.g0{background:#8A6A0E}.wall b.g1{background:#1F5BAA}.wall b.g2{background:#13573F}.wall b.g3{background:#7A1C2E}
   .wname{grid-column:1/-1;margin:10px 0 0;color:var(--goldl);font-weight:700;font-size:clamp(16px,2.2vh,24px)}
@@ -157,6 +186,7 @@
   <p class="sub" id="subTxt" hidden></p>
   <div class="clue" id="clue" hidden></div>
   <img class="face" id="face" hidden alt="">
+  <div class="spotbox" id="spotBox" hidden><img id="spotImg" alt="The photo with the ball taken out"></div>
   <div class="missing" id="missing" hidden></div>
   <div class="tools" id="tools" hidden>
     <button id="playBtn">Play the clip</button>
@@ -244,7 +274,8 @@
   var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwYmVobHZicmJhbHJydm14c25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODUxNjAsImV4cCI6MjA5NzA2MTE2MH0.g5feQT5m9sQcKMK_R98nHxIpwMc5w27PdvCkx8PzvMg';
   var START_BANK = 1000000;   // every team starts the Drop with this
   var BUNDLE = 20000;         // bets go in bundles of this
-  var POINTS_PER = 10000;     // money left at the end of the Drop: this much is worth 1 point
+  var BUYBACK_COST = 3;       // points a bankrupt team pays to buy back into the Drop (where a question has buyback)
+  var POINTS_PER = 50000;     // money left at the end of the Drop: this much is worth 1 point (so the Drop is worth up to 20)
   var CLOSEST = [3, 2, 1];    // points for 1st, 2nd and 3rd closest in a Closest Wins question
   var WORLD_TILES = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg';
 
@@ -291,7 +322,7 @@
       { mode:'drop', cat:'Question 2', prompt:'Who was the first player to be sent off in a Champions League final?', opts:['Víctor Valdés','Jens Lehmann','Iker Casillas','Gianluigi Buffon'], correct:1, time:60 },
       { mode:'drop', cat:'Question 3', prompt:'Who scored the first golden goal in World Cup history?', opts:['Zinedine Zidane','David Trezeguet','Laurent Blanc','Thierry Henry'], correct:2, time:60 },
       { mode:'drop', cat:'Question 4', prompt:'Who won the first European Championship, in 1960?', opts:['Soviet Union','Yugoslavia','Spain'], correct:0, time:60 },
-      { mode:'drop', cat:'Question 5', prompt:'Who won the Ballon d\u2019Or in 1999?', opts:['Zinedine Zidane','David Beckham','Rivaldo','Luis Figo'], correct:2, time:60 },
+      { mode:'drop', cat:'Question 5', prompt:'Who won the Ballon d\u2019Or in 1999?', sub:'Teams with no money left can buy back in on their phone: \u00a3100,000 for 3 points.', buyback:100000, opts:['Zinedine Zidane','David Beckham','Rivaldo','Luis Figo'], correct:2, time:60 },
       { mode:'drop', cat:'Question 6', prompt:'How many Premier League own goals did Richard Dunne score?', opts:['8','10','9','12'], correct:1, time:60 },
       { mode:'drop', cat:'Question 7', prompt:'Which club has been relegated from the Premier League the most times?', opts:['Norwich City','West Bromwich Albion','Leicester City','Sunderland'], correct:0, time:60 },
       { mode:'drop', cat:'Final question', prompt:'How many goals were scored in the Premier League last season (2025/26)?', opts:['1,084','1,115','1,072','1,045'], correct:3, time:60, final:true }
@@ -344,8 +375,8 @@
   var revealed = false, locked = false, lobby = true, introOn = false, stepShown = 0, joinedCount = 0;
   var subs = [], byPid = {}, hidden = {};
   var scores = load('scores', {}), given = load('given', {}), names = load('names', {}), pidName = load('pidName', {});
-  var bank = load('bank', {}), bankIn = load('bankIn', {});
-  var timerLeft = 0, timerId = 0;
+  var bank = load('bank', {}), bankIn = load('bankIn', {}), bought = load('bought', {});
+  var timerLeft = 0, timerId = 0, animNext = false;
   function cur(){ return QUESTIONS[qIdx]; }
 
   function addScore(name, d){ if(!name) return; scores[name] = Math.max(0, (has(scores, name) ? scores[name] : 0) + d); save('scores', scores); }
@@ -380,12 +411,16 @@
     bankIn[q.qid] = b; save('bankIn', bankIn);
   }
   function bankBefore(q, name){ var b = bankIn[q.qid]; return b && has(b, name) ? b[name] : START_BANK; }
-  function stakeOn(s, i){ return Array.isArray(s.val) ? Math.max(0, Number(s.val[i]) || 0) : 0; }
+  function betOf(s){ return Array.isArray(s.val) ? s.val : (s.val && Array.isArray(s.val.bet) ? s.val.bet : null); }
+  function boughtIn(q, s, name){ return !!(q.buyback && s.val && !Array.isArray(s.val) && s.val.buy === true && bankBefore(q, name) <= 0); }
+  function startOf(q, s, name){ return boughtIn(q, s, name) ? q.buyback : bankBefore(q, name); }
+  function stakeOn(s, i){ var b = betOf(s); return b ? Math.max(0, Number(b[i]) || 0) : 0; }
   function dropValid(q, s, name){
-    if(!Array.isArray(s.val) || s.val.length !== q.opts.length) return false;
+    var b = betOf(s);
+    if(!b || b.length !== q.opts.length) return false;
     var total = 0, empty = 0;
-    s.val.forEach(function(v){ v = Number(v) || 0; total += v; if(v === 0) empty++; });
-    return empty >= 1 && total <= bankBefore(q, name);
+    b.forEach(function(v){ v = Number(v) || 0; total += v; if(v === 0) empty++; });
+    return empty >= 1 && total <= startOf(q, s, name);
   }
   function dropAfter(q, s){            // money left once the answer is known
     if(!dropValid(q, s, s.name)) return 0;
@@ -394,8 +429,8 @@
   function applyDrop(){                // idempotent: worked out from the money before the question, never added on
     var q = cur(); if(q.mode !== 'drop') return;
     Object.keys(scores).forEach(function(n){ bank[n] = 0; });     // anything not placed on a valid bet drops
-    subs.forEach(function(s){ bank[s.name] = dropAfter(q, s); });
-    save('bank', bank);
+    subs.forEach(function(s){ bank[s.name] = dropAfter(q, s); if(dropValid(q, s, s.name) && boughtIn(q, s, s.name)) bought[s.name] = true; });
+    save('bank', bank); save('bought', bought);
   }
 
   /* ========== 7. QR CODE AND LOBBY ========== */
@@ -442,7 +477,7 @@
     if(q.mode === 'order' || q.mode === 'wall') p.items = q.items.map(function(it){ return { id:it.id, label:it.label }; });
     if(q.mode === 'wall') p.groups = q.groupsOut;
     if(q.mode === 'away'){ p.steps = stepsOf(q).slice(0, stepShown); p.stepNo = stepShown; p.total = stepsOf(q).length; }
-    if(q.mode === 'drop'){ p.opts = q.opts; p.bank = bankFor(pidName); p.bundle = BUNDLE; p.start = START_BANK; p.final = !!q.final; }
+    if(q.mode === 'drop'){ p.opts = q.opts; p.bank = bankFor(pidName); p.bundle = BUNDLE; p.start = START_BANK; p.final = !!q.final; p.buyback = q.buyback ? { amount:q.buyback, cost:BUYBACK_COST } : null; }
     if(lobby){ p.mode = 'watch'; p.lobby = true; p.prompt = ''; p.clue = ''; }
     else if(introOn){ p.mode = 'watch'; p.intro = 'Round ' + (q.ri + 1); p.prompt = q.roundName; p.clue = ''; }
     else if(revealed){ var r = results(q); p.res = r.res; p.all = r.all; }
@@ -556,7 +591,7 @@
       case 'order': var h = orderHits(q, s.val); return h === q.items.length ? h + 1 : h;
       case 'wall': var f = wallFound(q, s.val); return f === 4 ? 5 : f;
       case 'away': return awayOk(q, s) ? Math.max(1, stepsOf(q).length + 1 - awayStep(s)) : 0;
-      case 'drop': return q.final ? Math.floor(bankOf(s.name) / POINTS_PER) : 0;
+      case 'drop': return q.final ? Math.floor(bankOf(s.name) / POINTS_PER) - (bought[s.name] ? BUYBACK_COST : 0) : 0;
     }
     return 0;
   }
@@ -564,7 +599,7 @@
   function awardAll(){
     var q = cur();
     if(finalDrop()){
-      Object.keys(scores).forEach(function(n){ setAward(n, Math.floor(bankOf(n) / POINTS_PER)); });
+      Object.keys(scores).forEach(function(n){ setAward(n, Math.floor(bankOf(n) / POINTS_PER) - (bought[n] ? BUYBACK_COST : 0)); });
     } else subs.forEach(function(s){ setAward(s.name, suggest(q, s)); });
     render(); syncResults();
   }
@@ -614,6 +649,19 @@
       ? L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom:19, maxZoom:21, attribution:'Imagery: Esri, Maxar, Earthstar Geographics' })
       : L.tileLayer(WORLD_TILES, { maxNativeZoom:8, maxZoom:8, attribution:'Imagery: NASA GIBS' });
   }
+  function drawSpot(q){
+    var on = q.mode === 'spot'; $('spotBox').hidden = !on;
+    if(!on) return;
+    var im = $('spotImg'); if(im.getAttribute('src') !== q.img) im.setAttribute('src', q.img);
+    var box = $('spotBox'); Array.prototype.slice.call(box.querySelectorAll('.tgt,.tap')).forEach(function(n){ n.remove(); });
+    if(!revealed) return;
+    subs.forEach(function(s){
+      if(!s.val || !isFinite(s.val.x) || !isFinite(s.val.y)) return;
+      var d = document.createElement('div'); d.className = 'tap'; d.style.left = (s.val.x * 100) + '%'; d.style.top = (s.val.y * 100) + '%';
+      d.innerHTML = '<span>' + esc(s.name) + '</span>'; box.appendChild(d);
+    });
+    var t = document.createElement('div'); t.className = 'tgt'; t.style.left = (q.target.x * 100) + '%'; t.style.top = (q.target.y * 100) + '%'; box.appendChild(t);
+  }
   function drawMap(q){
     var on = q.mode === 'map' || q.mode === 'away';
     $('stage').hidden = !on;
@@ -645,6 +693,18 @@
   /* ========== 12. AUDIO ========== */
   var actx = null, playing = null, bufCache = {};
   function ctx(){ actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if(actx.resume) actx.resume(); return actx; }
+  function beep(f, d, v){ try{ var c = ctx(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; o.type = 'square'; g.gain.value = v || .08; o.connect(g); g.connect(c.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + d); o.stop(c.currentTime + d); }catch(e){} }
+  function thud(){ try{ var c = ctx(), o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(180, c.currentTime); o.frequency.exponentialRampToValueAtTime(40, c.currentTime + .6); g.gain.setValueAtTime(.35, c.currentTime); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + .7); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .7); }catch(e){} }
+  function chime(){ [880, 1320, 1760].forEach(function(f, k){ setTimeout(function(){ beep(f, .5, .07); }, k * 110); }); }
+  function runCounts(){
+    var els = document.querySelectorAll('.cnt[data-to]'); if(!els.length) return;
+    var t0 = performance.now(), dur = 1500;
+    (function step(now){
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      Array.prototype.forEach.call(els, function(el){ var a = +el.dataset.from, b = +el.dataset.to; el.textContent = 'now ' + money(a + (b - a) * e); });
+      if(k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
   function stopClip(){ if(playing){ try{ playing.stop(); }catch(e){} playing = null; } }
   function clip(url, flip){
     stopClip();
@@ -716,13 +776,16 @@
       $('opts').style.setProperty('--n', q.opts.length);
       var tot = q.opts.map(function(_, i){ return subs.reduce(function(a, s){ return a + (dropValid(q, s, s.name) ? stakeOn(s, i) : 0); }, 0); });
       $('opts').innerHTML = q.opts.map(function(o, i){
-        return '<div class="opt' + (revealed ? (i === q.correct ? ' right' : ' wrong') : '') + '"><i>' + 'ABCD'[i] + '</i><b>' + esc(o) + '</b>' + (revealed ? '<small>' + money(tot[i]) + ' placed here</small>' : '') + '</div>';
+        var nb = Math.min(30, Math.ceil(tot[i] / 100000)), cash = '';
+        for(var j = 0; j < nb; j++) cash += '<u style="--dx:' + (((j * 37 + i * 11) % 100) - 50) * 2 + 'px;--rot:' + (((j * 53 + i * 7) % 90) - 45) * 3 + 'deg;--d:' + (0.55 + ((j * 13) % 10) * 0.07).toFixed(2) + 's"></u>';
+        return '<div class="opt' + (revealed ? (i === q.correct ? ' right' : ' wrong') + (animNext ? ' go' : '') : '') + '"><i>' + 'ABCD'[i] + '</i><b>' + esc(o) + '</b>' + (revealed ? '<small>' + money(tot[i]) + ' placed here</small><div class="cash">' + cash + '</div>' : '') + '</div>';
       }).join('');
     }
     drawMap(q);
+    drawSpot(q);
 
     /* answer */
-    var showAns = revealed && q.mode !== 'wall' && q.mode !== 'drop' && !(q.mode === 'text' && q.clue);
+    var showAns = revealed && q.mode !== 'wall' && q.mode !== 'drop' && q.mode !== 'spot' && !(q.mode === 'text' && q.clue);
     $('answerBox').hidden = !showAns;
     if(showAns){
       $('ansLabel').textContent = q.mode === 'order' ? 'Correct order' : 'Answer';
@@ -757,7 +820,7 @@
     if(q.mode === 'number' || q.mode === 'map' || q.mode === 'spot'){
       var rk = ranked(q);
       rows = rk.map(function(x){
-        var note = q.mode === 'number' ? 'said ' + x.s.val + ', off by ' + x.d : q.mode === 'map' ? fmtKm(x.d) : 'off by ' + Math.round(x.d) + ' px';
+        var note = q.mode === 'number' ? 'said ' + x.s.val + ', off by ' + x.d : q.mode === 'map' ? fmtKm(x.d) : '';
         return '<div class="row' + (x.rank <= CLOSEST.length ? ' ok' : '') + '"><span class="who">' + x.rank + '. ' + esc(x.s.name) + '</span><span class="note">' + esc(note) + '</span>' + ptBtn(x.s) + hideBtn(x.s) + '</div>';
       }).join('');
       var rest = subs.filter(function(s){ return !rk.some(function(x){ return x.s.id === s.id; }); });
@@ -778,7 +841,7 @@
       rows = subs.map(function(s){
         var ok = dropValid(q, s, s.name);
         var note = ok ? 'kept ' + money(stakeOn(s, q.correct)) : 'bet not valid';
-        return '<div class="row' + (ok && stakeOn(s, q.correct) ? ' ok' : '') + '"><span class="who">' + esc(s.name) + '</span><span class="note">' + esc(note) + '</span><span class="note">now ' + money(bankOf(s.name)) + '</span>' + hideBtn(s) + '</div>';
+        return '<div class="row' + (ok && stakeOn(s, q.correct) ? ' ok' : '') + '"><span class="who">' + esc(s.name) + '</span><span class="note">had ' + money(startOf(q, s, s.name)) + (boughtIn(q, s, s.name) ? ' (bought in)' : '') + '</span><span class="note cnt ' + (bankOf(s.name) < startOf(q, s, s.name) ? 'lost' : 'kept') + '" data-from="' + startOf(q, s, s.name) + '" data-to="' + bankOf(s.name) + '">now ' + money(animNext ? startOf(q, s, s.name) : bankOf(s.name)) + '</span>' + hideBtn(s) + '</div>';
       }).join('');
     } else {
       rows = subs.map(function(s){
@@ -814,6 +877,7 @@
     var m = Math.floor(timerLeft / 60), s = timerLeft % 60;
     el.textContent = m + ':' + (s < 10 ? '0' : '') + s;
     el.classList.toggle('hot', q.time && timerLeft <= 10 && timerLeft > 0);
+    if(timerId && q.time && timerLeft <= 10 && timerLeft > 0) beep(timerLeft <= 3 ? 1100 : 760, .12);
   }
   function loadQuestion(idx, clear){
     qIdx = idx; sessionStorage.setItem('bmfcq:qIdx', String(qIdx));
@@ -840,9 +904,9 @@
   $('nextBtn').addEventListener('click', function(){ go(1); });
   $('revealBtn').addEventListener('click', function(){
     revealed = !revealed;
-    if(revealed){ locked = true; stopTimer(); poll(true).then(function(){ autoMark(); applyDrop(); render(); pushQuestion(); }); }
+    if(revealed){ locked = true; stopTimer(); poll(true).then(function(){ autoMark(); applyDrop(); var dr = cur().mode === 'drop'; animNext = dr; render(); if(dr){ runCounts(); setTimeout(thud, 600); setTimeout(chime, 1700); } animNext = false; pushQuestion(); }); }
     else pushQuestion();
-    render();
+    if(!(revealed && cur().mode === 'drop')) render();
   });
   $('awardBtn').addEventListener('click', awardAll);
   $('lockBtn').addEventListener('click', function(){ locked = !locked; if(locked) stopTimer(); render(); pushQuestion(); });
@@ -904,8 +968,8 @@
   });
   $('newGameBtn').addEventListener('click', function(){
     ask('Start a new game? This clears every team, score and bet.', 'New game', function(){
-      scores = {}; given = {}; names = {}; pidName = {}; bank = {}; bankIn = {};
-      ['scores','given','names','pidName','bank','bankIn'].forEach(function(k){ save(k, {}); });
+      scores = {}; given = {}; names = {}; pidName = {}; bank = {}; bankIn = {}; bought = {};
+      ['scores','given','names','pidName','bank','bankIn','bought'].forEach(function(k){ save(k, {}); });
       ROUNDS.forEach(function(r){ r.seen = false; });
       queue(function(){ return rpc('live_clear_all', { p_code:ROOM, p_token:TOKEN }); });
       lobby = true; newRun(); resetAnswers(); revealed = false; qIdx = 0; sessionStorage.setItem('bmfcq:qIdx', '0');

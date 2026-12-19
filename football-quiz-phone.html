@@ -55,6 +55,9 @@
   .steps{margin:0;padding:0;list-style:none}
   .steps li{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:17px}
   .steps li i{flex:none;width:2ch;font:700 1em var(--mono);font-style:normal;color:var(--goldl)}
+  .buy{border:2px solid var(--goldl);padding:12px 14px;margin-bottom:10px}
+  .buy p{margin:0 0 10px;font-size:16px;line-height:1.35}
+  .buy .btn{margin:0}
   .bankbar{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
   .bankbar b{font:700 24px var(--mono);color:var(--goldl)}
   .bankbar span{color:var(--mute);font-size:15px}
@@ -137,6 +140,7 @@
     </div>
 
     <div class="panel" id="mDrop" hidden>
+      <div class="buy" id="buyBox" hidden><p id="buyTxt"></p><button class="btn alt" id="buyBtn"></button></div>
       <div class="bankbar"><span>Left to place</span><b id="leftTxt"></b></div>
       <div id="dropOpts"></div>
       <p class="hint" id="dropHint"></p>
@@ -433,9 +437,12 @@
   $('sendWall').addEventListener('click', function(){ submit({ val:wGroups }, $('sendWall')); });
 
   /* ========== THE MILLION POUND DROP ========== */
-  var stakes = [];
-  function bankNow(){ var q = curQ; return q.bank && q.bank[PID] != null ? q.bank[PID] : q.start; }
+  var stakes = [], buying = false, buyArm = 0;
+  function baseBank(){ var q = curQ; return q.bank && q.bank[PID] != null ? q.bank[PID] : q.start; }
+  function canBuy(){ return !!(curQ.buyback && baseBank() <= 0); }
+  function bankNow(){ return canBuy() && buying ? curQ.buyback.amount : baseBank(); }
   function setupDrop(q, isNew){
+    if(isNew) buying = false;
     if(isNew || stakes.length !== q.opts.length) stakes = q.opts.map(function(){ return 0; });
     $('mDrop').hidden = false; renderDrop();
   }
@@ -443,6 +450,12 @@
   function renderDrop(){
     var q = curQ, left = bankNow() - placed();
     $('leftTxt').textContent = money(left);
+    $('buyBox').hidden = !canBuy();
+    if(canBuy()){
+      var bb = q.buyback;
+      $('buyTxt').textContent = buying ? 'You are back in with ' + money(bb.amount) + '. ' + bb.cost + ' points will come off your score.' : 'You have no money left. Buy back in with ' + money(bb.amount) + ' for ' + bb.cost + ' points.';
+      $('buyBtn').textContent = buying ? 'Undo, stay out' : (buyArm ? 'Tap again to pay ' + bb.cost + ' points' : 'Buy back in');
+    }
     $('dropOpts').innerHTML = q.opts.map(function(o, i){
       return '<div class="opt"><div class="t"><i>' + 'ABCD'[i] + '</i><b>' + esc(o) + '</b><span>' + money(stakes[i]) + '</span></div>' +
         '<div class="bs"><button data-i="' + i + '" data-d="-100000">-100k</button><button data-i="' + i + '" data-d="-' + q.bundle + '">-20k</button><button data-i="' + i + '" data-d="' + q.bundle + '">+20k</button><button data-i="' + i + '" data-d="100000">+100k</button><button data-i="' + i + '" data-d="all">All</button></div></div>';
@@ -458,9 +471,14 @@
     else { d = Number(d); stakes[i] = Math.max(0, Math.min(stakes[i] + d, stakes[i] + left)); }
     renderDrop();
   });
+  $('buyBtn').addEventListener('click', function(){
+    if(buying){ buying = false; stakes = stakes.map(function(){ return 0; }); renderDrop(); return; }
+    if(!buyArm){ buyArm = setTimeout(function(){ buyArm = 0; renderDrop(); }, 4000); renderDrop(); return; }
+    clearTimeout(buyArm); buyArm = 0; buying = true; stakes = stakes.map(function(){ return 0; }); renderDrop();
+  });
   $('sendDrop').addEventListener('click', function(){
     if(stakes.every(function(v){ return v > 0; })){ toast('Leave one answer empty'); return; }
-    submit({ val:stakes.slice() }, $('sendDrop'));
+    submit({ val:(canBuy() && buying) ? { bet:stakes.slice(), buy:true } : stakes.slice() }, $('sendDrop'));
   });
 })();
 </script>
