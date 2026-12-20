@@ -49,7 +49,7 @@
   main.spot .rows{grid-template-columns:1fr;margin-top:6px}
   main.spot .row{font-size:clamp(26px,4.4vh,52px)}
   main.spot .ticks{font-size:clamp(24px,3.6vh,42px)}
-  .spotbox .tgt{position:absolute;z-index:1;width:56px;height:56px;margin:-28px 0 0 -28px;border:5px solid #F0C75A;border-radius:50%;box-shadow:0 0 0 3px #0D1B4B,0 0 24px 6px rgba(240,199,90,.7);animation:pop .5s ease-out}
+  .spotbox .tgt{position:absolute;z-index:1;width:100px;height:100px;margin:-50px 0 0 -50px;border:5px solid #F0C75A;border-radius:50%;box-shadow:0 0 0 3px #0D1B4B,0 0 24px 6px rgba(240,199,90,.7);animation:pop .5s ease-out}
   .spotbox .tap{position:absolute;z-index:2;width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #fff;border-radius:50%;background:#C8102E}
   .spotbox .tap span{position:absolute;left:14px;top:-8px;white-space:nowrap;font:700 clamp(20px,2.8vh,30px) var(--mono);color:#fff;background:rgba(13,27,75,.85);padding:1px 8px}
   @keyframes pop{from{transform:scale(3);opacity:0}to{transform:scale(1);opacity:1}}
@@ -236,7 +236,7 @@
   <p class="sub" id="subTxt" hidden></p>
   <div class="clue" id="clue" hidden></div>
   <img class="face" id="face" hidden alt="">
-  <div class="spotbox" id="spotBox" hidden><img id="spotImg" alt="The photo with the ball taken out"></div>
+  <div class="spotbox" id="spotBox" hidden><img id="spotImg" alt="The photo"></div>
   <div class="missing" id="missing" hidden></div>
   <div class="tools" id="tools" hidden>
     <button id="playBtn">Play the clip</button>
@@ -348,10 +348,10 @@
      away: directions revealed a step at a time, a pin within radiusKm scores, earlier scores more. */
   var ROUNDS = [
     { name:'Spot the ball', how:'Tap where you think the ball is. Closest wins. 3 points, then 2, then 1.', qs:[
-      { mode:'spot', cat:'Tap the photo', prompt:'Spot the ball', img:'football-quiz/img/spot-the-ball-1.jpg', w:1080, h:1100, target:{ x:.278, y:.505 } },
-      { mode:'spot', cat:'Tap the photo', prompt:'Spot the ball', img:'football-quiz/img/spot-the-ball-2.jpg', w:1600, h:1003, target:{ x:0.4148, y:0.1669 } },
-      { mode:'spot', cat:'Tap the photo', prompt:'Spot the ball', img:'football-quiz/img/spot-the-ball-3.jpg', w:1600, h:1193, target:{ x:0.2706, y:0.104 } },
-      { mode:'spot', cat:'Tap the photo', prompt:'Spot the ball', img:'football-quiz/img/spot-the-ball-4.jpg', w:1600, h:884, target:{ x:0.5821, y:0.8716 } },
+      { mode:'spot', cat:'Tap the photo', prompt:'Spot the ball', img:'football-quiz/img/spot-the-ball-1.jpg', ballImg:'football-quiz/img/spot-the-ball-1-ball.jpg', w:1080, h:1100, target:{ x:.278, y:.505 } },
+      { mode:'spot', cat:'Tap the photo', prompt:'Spot the ball', img:'football-quiz/img/spot-the-ball-2.jpg', ballImg:'football-quiz/img/spot-the-ball-2-ball.jpg', w:1600, h:1003, target:{ x:0.4148, y:0.1669 } },
+      { mode:'spot', cat:'Tap the photo', prompt:'Spot the ball', img:'football-quiz/img/spot-the-ball-3.jpg', ballImg:'football-quiz/img/spot-the-ball-3-ball.jpg', w:1600, h:1193, target:{ x:0.2706, y:0.104 } },
+      { mode:'spot', cat:'Tap the photo', prompt:'Spot the ball', img:'football-quiz/img/spot-the-ball-4.jpg', ballImg:'football-quiz/img/spot-the-ball-4-ball.jpg', w:1600, h:884, target:{ x:0.5821, y:0.8716 } },
       { mode:'spot', cat:'Tap the photo', prompt:'Spot the ball', img:'football-quiz/img/spot-the-ball-5.jpg', w:208, h:266, target:{ x:.341, y:.662 } }
     ] },
     { name:'Connections', how:'Sixteen words make four groups of four. Tap four that belong together, then press Check.', qs:[
@@ -712,7 +712,8 @@
   function drawSpot(q){
     var on = q.mode === 'spot'; $('spotBox').hidden = !on; $('main').classList.toggle('spot', on);
     if(!on) return;
-    var im = $('spotImg'); if(im.getAttribute('src') !== q.img) im.setAttribute('src', q.img);
+    var im = $('spotImg'), want = (revealed && q.ballImg) ? q.ballImg : q.img; if(im.getAttribute('src') !== want) im.setAttribute('src', want);
+    if(q.ballImg && !q._pre){ q._pre = new Image(); q._pre.src = q.ballImg; }
     var box = $('spotBox'); Array.prototype.slice.call(box.querySelectorAll('.tgt,.tap')).forEach(function(n){ n.remove(); });
     if(!revealed) return;
     subs.forEach(function(s){
