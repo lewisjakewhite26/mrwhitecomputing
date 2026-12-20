@@ -145,6 +145,48 @@
   .bigcode{font-size:clamp(34px,6vh,64px);font-weight:700;letter-spacing:.16em;color:var(--goldl);margin-top:12px}
   .url{color:var(--mute);font-size:16px;margin-top:4px;word-break:break-all;max-width:60ch}
   .joined{margin-top:8px;color:var(--mute);font-size:20px}
+
+  /* leaderboard (full screen) */
+  .modal.lbfull{background:radial-gradient(1300px 760px at 50% -12%,#24479e 0%,#0D1B4B 52%,#060c28 100%);padding:0;place-items:stretch;z-index:60;overflow:auto}
+  .lbwrap{position:relative;z-index:2;width:min(1320px,94vw);margin:0 auto;padding:clamp(14px,2.6vh,30px) 0;display:flex;flex-direction:column;min-height:100vh}
+  #lbConfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+  .lbhead{text-align:center}
+  .lbkick{font:700 clamp(13px,1.9vh,19px) var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--goldl)}
+  .lbhead h2{margin:6px 0 0;font-size:clamp(34px,6.4vh,66px);color:#fff;letter-spacing:-.01em;line-height:1.05}
+  .lbrows{position:relative;margin-top:clamp(12px,2.4vh,26px)}
+  .lbrow{--c:#5E86E6;position:absolute;left:0;right:0;top:calc(var(--i) * var(--rh));height:calc(var(--rh) - 8px);display:grid;grid-template-columns:clamp(60px,6.4vw,104px) minmax(0,2.2fr) minmax(0,1.6fr) clamp(170px,15vw,240px);align-items:center;gap:clamp(12px,2vw,28px);padding:0 clamp(14px,2vw,28px) 0 0;background:rgba(255,255,255,.07);box-shadow:inset 8px 0 0 var(--c);transition:top 1s cubic-bezier(.2,.9,.2,1);animation:rowin .6s var(--d) both}
+  .lbrow.r1{--c:#F0C75A;background:linear-gradient(90deg,rgba(240,199,90,.22),rgba(255,255,255,.07) 60%)}
+  .lbrow.r2{--c:#C9D3E8}
+  .lbrow.r3{--c:#D98B4A}
+  @keyframes rowin{from{translate:-60px 0;opacity:0}to{translate:0 0;opacity:1}}
+  .lbrk{text-align:center;font:800 clamp(30px,5.6vh,60px) var(--mono);color:var(--c);padding-left:8px}
+  .lbnm{min-width:0}
+  .lbnm b{display:block;font-size:clamp(20px,3.6vh,40px);line-height:1.1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+  .lbnm small{display:block;font:500 clamp(13px,1.9vh,20px) var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lbtrack{height:42%;background:rgba(255,255,255,.08);overflow:hidden}
+  .lbbar{display:block;height:100%;background:var(--c);width:0;transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+  .lbsc{display:flex;align-items:baseline;justify-content:flex-end;gap:14px;line-height:1}
+  .lbsc b{order:2;display:block;font:800 clamp(30px,5.6vh,62px) var(--mono);color:#fff;font-variant-numeric:tabular-nums}
+  .lbsc em{order:1;white-space:nowrap;font:700 clamp(13px,2vh,22px) var(--mono);font-style:normal;color:var(--mute)}
+  .lbsc em.up{color:#7ee0ae}.lbsc em.down{color:#ff8f86}
+  .lbnote{min-height:1.4em;margin:clamp(8px,1.6vh,16px) 0 0;text-align:center;color:var(--goldl);font-weight:700;font-size:clamp(16px,2.6vh,26px)}
+  .lbfull .acts{margin-top:auto;padding-top:14px}
+  .podium{margin-top:clamp(12px,3vh,30px)}
+  .pdm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,28px);align-items:end;height:clamp(300px,52vh,520px)}
+  .pcol{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+  .pnm{margin-bottom:10px;animation:fadeup .6s calc(var(--dl) + .8s) both}
+  .pnm b{display:block;font-size:clamp(22px,4.6vh,50px);font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pnm span{font:800 clamp(24px,5vh,54px) var(--mono);color:var(--goldl)}
+  .pblk{height:var(--ph);display:grid;place-items:center;background:linear-gradient(#e9edf8,#9aa8c9);transform-origin:50% 100%;animation:rise .9s var(--dl) both cubic-bezier(.2,.9,.2,1)}
+  .pblk i{font:800 clamp(50px,11vh,120px) var(--mono);font-style:normal;color:#0D1B4B}
+  .pcol.k1 .pblk{background:linear-gradient(#fbe08a,#d4a017);box-shadow:0 0 70px 6px rgba(240,199,90,.45)}
+  .pcol.k3 .pblk{background:linear-gradient(#efb27c,#b8692c)}
+  .pcol.k1 .pnm b{color:var(--goldl)}
+  .prest{margin-top:clamp(10px,2vh,22px);display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:center;font:600 clamp(16px,2.4vh,26px) var(--mono);color:var(--mute);animation:fadeup .6s 5s both}
+  .prest b{color:#fff}
+  @keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  @keyframes fadeup{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+  @media (prefers-reduced-motion:reduce){.lbrow,.pblk,.pnm,.prest{animation:none!important}.lbrow,.lbbar{transition:none!important}}
   .modal .inner.lb{width:min(760px,86vw);text-align:left}
   .modal .inner.lb h2{text-align:center}
   .lb .r{display:grid;grid-template-columns:3ch 1fr auto auto;gap:16px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);font-size:clamp(20px,3vh,32px)}
@@ -246,14 +288,20 @@
   <div class="acts"><button class="mbtn main" data-close="roundsModal">Close</button></div>
 </div></div>
 
-<div class="modal" id="lbModal"><div class="inner lb">
-  <h2>Leaderboard</h2>
-  <div id="lbList"></div>
-  <div class="acts">
-    <button class="mbtn main" data-close="lbModal">Close</button>
-    <button class="mbtn" id="resetScoresBtn">Reset scores</button>
+<div class="modal lbfull" id="lbModal">
+  <canvas id="lbConfetti"></canvas>
+  <div class="lbwrap">
+    <header class="lbhead"><span class="lbkick">Bishop Middleham FC Christmas quiz</span><h2 id="lbTitle">Leaderboard</h2></header>
+    <div class="lbrows" id="lbList"></div>
+    <div class="podium" id="lbPodium" hidden></div>
+    <p class="lbnote" id="lbNote"></p>
+    <div class="acts">
+      <button class="mbtn main" data-close="lbModal">Close</button>
+      <button class="mbtn" id="podiumBtn">Final podium</button>
+      <button class="mbtn" id="resetScoresBtn">Reset scores</button>
+    </div>
   </div>
-</div></div>
+</div>
 
 <div class="modal" id="askModal"><div class="inner">
   <h2 id="askTxt"></h2>
@@ -326,6 +374,9 @@
       { mode:'drop', cat:'Question 6', prompt:'How many Premier League own goals did Richard Dunne score?', opts:['8','10','9','12'], correct:1, time:60 },
       { mode:'drop', cat:'Question 7', prompt:'Which club has been relegated from the Premier League the most times?', opts:['Norwich City','West Bromwich Albion','Leicester City','Sunderland'], correct:0, time:60 },
       { mode:'drop', cat:'Final question', prompt:'How many goals were scored in the Premier League last season (2025/26)?', opts:['1,084','1,115','1,072','1,045'], correct:3, time:60, final:true }
+    ] },
+    { name:'Tie-break', how:'Only played if teams are level at the top. Closest wins and splits the tie.', qs:[
+      { mode:'number', cat:'Sudden death', prompt:'How many goals did Bishop Middleham concede last season?', value:36, min:0, max:150, step:1, unit:'goals', tiebreak:true }
     ] }
   ];
 
@@ -375,7 +426,7 @@
   var revealed = false, locked = false, lobby = true, introOn = false, stepShown = 0, joinedCount = 0;
   var subs = [], byPid = {}, hidden = {};
   var scores = load('scores', {}), given = load('given', {}), names = load('names', {}), pidName = load('pidName', {});
-  var bank = load('bank', {}), bankIn = load('bankIn', {}), bought = load('bought', {});
+  var bank = load('bank', {}), bankIn = load('bankIn', {}), bought = load('bought', {}), tb = load('tb', {}), lbPrev = load('lbPrev', {});
   var timerLeft = 0, timerId = 0, animNext = false;
   function cur(){ return QUESTIONS[qIdx]; }
 
@@ -447,7 +498,7 @@
     }
   }
   function openModal(id){ $(id).classList.add('on'); }
-  function closeModal(id){ $(id).classList.remove('on'); }
+  function closeModal(id){ $(id).classList.remove('on'); if(id === 'lbModal') clearLb(); }
   document.addEventListener('click', function(e){ var c = e.target.closest('[data-close]'); if(c) closeModal(c.getAttribute('data-close')); });
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape') ['qrModal','lbModal','roundsModal','askModal'].forEach(closeModal);
@@ -598,6 +649,7 @@
   function finalDrop(){ return cur().mode === 'drop' && cur().final; }
   function awardAll(){
     var q = cur();
+    if(q.tiebreak){ ranked(q).forEach(function(x){ tb[x.s.name] = x.rank; }); save('tb', tb); render(); syncResults(); return; }
     if(finalDrop()){
       Object.keys(scores).forEach(function(n){ setAward(n, Math.floor(bankOf(n) / POINTS_PER) - (bought[n] ? BUYBACK_COST : 0)); });
     } else subs.forEach(function(s){ setAward(s.name, suggest(q, s)); });
@@ -725,6 +777,7 @@
 
   /* ========== 13. DRAWING THE BOARD ========== */
   function ptBtn(s){
+    if(cur().tiebreak) return '';
     var p = pts(s.name);
     return '<button class="pt' + (p ? ' on' : '') + '" data-pt="' + esc(s.id) + '" title="' + (p ? 'Take the points off' : 'Give the points') + '">' + (p ? '+' + p : '0') + '</button>';
   }
@@ -761,7 +814,7 @@
     if(needsStep){ $('stepBtn').textContent = stepShown < stepsOf(q).length ? 'Next clue' : 'All clues shown'; $('stepBtn').disabled = stepShown >= stepsOf(q).length || revealed; }
     $('timerBtn').hidden = !q.time;
     $('awardBtn').disabled = !(revealed && (subs.length || finalDrop()) && !(q.mode === 'drop' && !q.final));
-    $('awardBtn').textContent = finalDrop() ? 'Turn money into points' : 'Award points';
+    $('awardBtn').textContent = finalDrop() ? 'Turn money into points' : cur().tiebreak ? 'Set tie-break order' : 'Award points';
 
     /* steps (away days) */
     $('steps').hidden = !needsStep;
@@ -947,17 +1000,89 @@
   });
 
   /* leaderboard */
-  function showLeaderboard(){
-    var names_ = Object.keys(scores).sort(function(a, b){ return scores[b] - scores[a] || a.localeCompare(b); });
-    var drop = QUESTIONS.some(function(q, i){ return q.mode === 'drop' && has(bankIn, q.qid) && i <= qIdx; });
-    $('lbList').innerHTML = names_.length ? names_.map(function(n, i){
-      return '<div class="r"><i>' + (i + 1) + '</i><span>' + esc(n) + '</span>' + (drop ? '<em>' + money(bankOf(n)) + '</em>' : '<em></em>') + '<b class="num">' + scores[n] + '</b></div>';
-    }).join('') : '<p class="empty">No teams yet</p>';
-    openModal('lbModal');
+  var lbMode = 'rows', lbT = [], confettiOn = 0;
+  function clearLb(){ lbT.forEach(clearTimeout); lbT = []; confettiOn = 0; var c = $('lbConfetti'); if(c && c.getContext) c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+  function dropStarted(){ return QUESTIONS.some(function(q){ return q.mode === 'drop' && has(bankIn, q.qid); }); }
+  function standings(){
+    var started = dropStarted();
+    var list = Object.keys(scores).map(function(n){ return { name:n, score:scores[n], money:started ? bankOf(n) : 0, tb:has(tb, n) ? tb[n] : 99, tied:false }; });
+    list.sort(function(a, b){ return b.score - a.score || b.money - a.money || a.tb - b.tb || a.name.localeCompare(b.name); });
+    list.forEach(function(x, i){
+      var p = list[i - 1];
+      if(p && p.score === x.score && p.money === x.money && p.tb === x.tb){ x.rank = p.rank; x.tied = true; p.tied = true; } else x.rank = i + 1;
+    });
+    list.forEach(function(x, i){
+      var nx = list[i + 1]; x.why = '';
+      if(nx && nx.score === x.score && nx.rank !== x.rank) x.why = 'Level on ' + x.score + (nx.money !== x.money ? ', more money left' : ', won the tie-break');
+    });
+    return list;
   }
+  function countUps(){
+    var els = document.querySelectorAll('#lbList .lbnum'), t0 = performance.now(), dur = 1200;
+    (function step(now){
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      Array.prototype.forEach.call(els, function(el){ var a = +el.dataset.from, b = +el.dataset.to; el.textContent = Math.round(a + (b - a) * e); });
+      if(k < 1 && $('lbModal').classList.contains('on')) requestAnimationFrame(step);
+    })(t0);
+  }
+  function drawLb(){
+    clearLb();
+    var st = standings(), n = Math.min(10, st.length), q = cur();
+    $('lbTitle').textContent = lbMode === 'podium' ? 'Final standings' : q.roundName === 'Tie-break' ? 'Tie-break' : 'After ' + q.roundName;
+    var box = $('lbList'), pod = $('lbPodium');
+    box.hidden = lbMode !== 'rows'; pod.hidden = lbMode !== 'podium';
+    $('podiumBtn').textContent = lbMode === 'podium' ? 'Back to the table' : 'Final podium';
+    var topTie = st.filter(function(x){ return x.tied && x.rank <= 3; })[0];
+    $('lbNote').textContent = !st.length ? '' : topTie ? 'Still level on ' + topTie.score + ' points. Play the tie-break question to split them.' : '';
+    if(!st.length){ box.innerHTML = '<p class="empty">No teams yet</p>'; box.style.height = ''; return; }
+    if(lbMode === 'podium'){ drawPodium(st); return; }
+    var rh = Math.max(46, Math.min(90, Math.floor((window.innerHeight - 300) / n))), max = Math.max(1, st[0].score), started = dropStarted();
+    box.style.height = (n * rh) + 'px'; box.style.setProperty('--rh', rh + 'px');
+    box.innerHTML = st.slice(0, n).map(function(x, i){
+      var pv = lbPrev[x.name], startI = pv ? Math.min(pv.i, n) : n, fromS = pv ? pv.s : 0;
+      var gain = pv ? x.score - pv.s : 0, mv = pv ? pv.r - x.rank : 0;
+      var sub = (started ? money(x.money) + ' left' : '') + (x.why ? (started ? '  \u00b7  ' : '') + x.why : '');
+      var em = (gain ? '+' + gain : '') + (mv > 0 ? '  \u25b2' + mv : mv < 0 ? '  \u25bc' + (-mv) : '');
+      return '<div class="lbrow r' + Math.min(x.rank, 4) + '" style="--i:' + startI + ';--d:' + (i * 70) + 'ms" data-w="' + (x.score / max * 100) + '">' +
+        '<span class="lbrk">' + (x.tied ? '=' : '') + x.rank + '</span>' +
+        '<span class="lbnm"><b>' + esc(x.name) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' +
+        '<span class="lbtrack"><i class="lbbar" style="width:' + (fromS / max * 100) + '%"></i></span>' +
+        '<span class="lbsc"><b class="lbnum" data-from="' + fromS + '" data-to="' + x.score + '">' + fromS + '</b>' + (em ? '<em class="' + (mv > 0 ? 'up' : mv < 0 ? 'down' : '') + '">' + esc(em) + '</em>' : '') + '</span></div>';
+    }).join('');
+    if(st.length > n) $('lbNote').textContent = ($('lbNote').textContent ? $('lbNote').textContent + '  ' : '') + '+' + (st.length - n) + ' more teams';
+    void box.offsetHeight;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      Array.prototype.forEach.call(box.querySelectorAll('.lbrow'), function(el, i){ el.style.setProperty('--i', i); el.querySelector('.lbbar').style.width = Math.max(1.5, +el.dataset.w) + '%'; });
+      countUps();
+    }); });
+    lbPrev = {}; st.forEach(function(x, i){ lbPrev[x.name] = { i:i, s:x.score, r:x.rank }; }); save('lbPrev', lbPrev);
+  }
+  function drawPodium(st){
+    var top = st.slice(0, 3), order = top.length === 3 ? [1, 0, 2] : top.length === 2 ? [1, 0] : [0], dl = { 2:0.3, 1:1.5, 0:3.1 };
+    $('lbPodium').innerHTML = '<div class="pdm">' + order.map(function(k){
+      var x = top[k], ph = k === 0 ? 100 : k === 1 ? 74 : 54;
+      return '<div class="pcol k' + (k + 1) + '" style="--dl:' + dl[k] + 's;--ph:' + ph + '%"><div class="pnm"><b>' + esc(x.name) + '</b><span>' + x.score + '</span></div><div class="pblk"><i>' + (x.tied ? '=' : '') + x.rank + '</i></div></div>';
+    }).join('') + '</div>' + (st.length > 3 ? '<div class="prest">' + st.slice(3, 9).map(function(x){ return '<span><b>' + x.rank + '</b> ' + esc(x.name) + ' ' + x.score + '</span>'; }).join('') + '</div>' : '');
+    lbT.push(setTimeout(function(){ confetti(); [523, 659, 784, 1047].forEach(function(f, i){ lbT.push(setTimeout(function(){ beep(f, .45, .08); }, i * 140)); }); }, 4100));
+  }
+  function confetti(){
+    var c = $('lbConfetti'); if(!c || !c.getContext || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    c.width = innerWidth; c.height = innerHeight;
+    var g = c.getContext('2d'), cols = ['#F0C75A', '#ffffff', '#5E86E6', '#C8102E', '#7ee0ae'], ps = [], k;
+    for(k = 0; k < 220; k++) ps.push({ x:Math.random() * c.width, y:-20 - Math.random() * c.height * .6, vx:(Math.random() - .5) * 4, vy:2 + Math.random() * 5, w:7 + Math.random() * 9, h:4 + Math.random() * 6, r:Math.random() * 6, vr:(Math.random() - .5) * .3, c:cols[k % cols.length] });
+    var t0 = performance.now(); confettiOn = t0;
+    (function frame(now){
+      if(confettiOn !== t0) return;
+      g.clearRect(0, 0, c.width, c.height);
+      ps.forEach(function(p){ p.x += p.vx; p.y += p.vy; p.vy += .05; p.r += p.vr; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore(); });
+      if(now - t0 < 5200) requestAnimationFrame(frame); else g.clearRect(0, 0, c.width, c.height);
+    })(t0);
+  }
+  function showLeaderboard(){ lbMode = 'rows'; openModal('lbModal'); drawLb(); }
+  $('podiumBtn').addEventListener('click', function(){ lbMode = lbMode === 'podium' ? 'rows' : 'podium'; drawLb(); });
   $('lbBtn').addEventListener('click', showLeaderboard);
   $('resetScoresBtn').addEventListener('click', function(){
-    ask('Reset every score to zero?', 'Reset scores', function(){ Object.keys(scores).forEach(function(n){ scores[n] = 0; }); given = {}; save('scores', scores); save('given', given); closeModal('lbModal'); render(); });
+    ask('Reset every score to zero?', 'Reset scores', function(){ Object.keys(scores).forEach(function(n){ scores[n] = 0; }); given = {}; tb = {}; lbPrev = {}; save('tb', tb); save('lbPrev', lbPrev); save('scores', scores); save('given', given); closeModal('lbModal'); render(); });
   });
 
   /* lobby, QR and new game */
@@ -968,8 +1093,8 @@
   });
   $('newGameBtn').addEventListener('click', function(){
     ask('Start a new game? This clears every team, score and bet.', 'New game', function(){
-      scores = {}; given = {}; names = {}; pidName = {}; bank = {}; bankIn = {}; bought = {};
-      ['scores','given','names','pidName','bank','bankIn','bought'].forEach(function(k){ save(k, {}); });
+      scores = {}; given = {}; names = {}; pidName = {}; bank = {}; bankIn = {}; bought = {}; tb = {}; lbPrev = {};
+      ['scores','given','names','pidName','bank','bankIn','bought','tb','lbPrev'].forEach(function(k){ save(k, {}); });
       ROUNDS.forEach(function(r){ r.seen = false; });
       queue(function(){ return rpc('live_clear_all', { p_code:ROOM, p_token:TOKEN }); });
       lobby = true; newRun(); resetAnswers(); revealed = false; qIdx = 0; sessionStorage.setItem('bmfcq:qIdx', '0');
