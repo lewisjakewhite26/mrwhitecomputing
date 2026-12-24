@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Family Christmas Quiz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;background:#8E1220;color:#3A0D10;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;-webkit-user-select:none;user-select:none}
+  h1,h2,button,.top{font-family:Fredoka,system-ui,sans-serif}
+  button{font:600 19px Fredoka,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+  button:disabled{opacity:.4}
+  .top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:env(safe-area-inset-top) 20px 0;min-height:calc(54px + env(safe-area-inset-top));background:#B40F26;color:#fff;font-size:20px;font-weight:600}
+  .stripe{flex:1;min-height:0;display:flex;margin:8px;padding:7px;background:repeating-linear-gradient(45deg,#C8102E 0 14px,#fff 14px 28px)}
+  main{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;background:#fff;padding:16px 14px;overflow:auto}
+  .cat{color:#19603A;font-weight:700;font-size:16px}
+  h1{color:#B40F26;font-size:clamp(22px,6.4vw,30px);line-height:1.18;text-wrap:balance}
+  h1.vowels,.vow{font-family:"JetBrains Mono",monospace;letter-spacing:.06em;white-space:pre-wrap;color:#B40F26;font-weight:700;font-size:clamp(22px,6.6vw,30px)}
+  input{width:100%;min-width:0;border:0;border-bottom:3px solid #E8BCC2;border-radius:0;background:none;padding:8px 0;font:700 24px "Space Grotesk",system-ui,sans-serif;color:#3A0D10;outline:0}
+  input::placeholder{color:#8A6A6E;font-weight:500}
+  .btn{flex:none;min-height:54px;width:100%}
+  .solid{background:#B40F26;color:#fff;border-radius:4px}
+  .line{border:3px solid #B40F26;color:#B40F26;border-radius:4px}
+  .clue{color:#19603A;font-weight:700;font-size:20px}
+  .keys{display:flex;flex-direction:column;gap:6px}
+  .kr{display:flex;gap:4px;justify-content:center}
+  .k{flex:1;min-width:0;height:clamp(40px,6.6vh,52px);border:2px solid #E3B8BE;border-radius:4px;font-size:19px;padding:0}
+  .k:active{background:#B40F26;color:#fff}
+  .k.space{flex:5}
+  .low{margin-top:auto}
+  .lives{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px}
+  .lives span{color:#B40F26;font-size:28px;letter-spacing:3px;line-height:1}
+  .lives i{font-style:normal;color:#E8CDD0}
+  .wall{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:6px}
+  .tile{min-height:clamp(52px,9vh,80px);border:3px solid #B40F26;border-radius:3px;font-size:clamp(12px,3.6vw,16px);padding:0;overflow:hidden}
+  .tile.sel{background:#B40F26;color:#fff}
+  .solved{grid-column:1/-1;border:3px solid #19603A;background:#BFE3C8;text-align:center;padding:6px;font-weight:700;font-size:14px;line-height:1.4}
+  .pad{flex:1;min-height:200px;container-type:size;display:flex;justify-content:center;align-items:center}
+  .pad div{width:min(100cqw,80cqh);aspect-ratio:4/5;background:#2B0A0E;color:#F3CDD1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center;padding:12px;touch-action:none;font-size:18px}
+  .two{display:flex;gap:10px}
+  #map{flex:1;min-height:260px;background:#0B2545}
+  .msg{margin:auto 0;text-align:center}
+  .msg h2{color:#19603A;font-size:30px;margin-bottom:8px}
+  .msg p{font-size:19px;line-height:1.4}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3A0D10;color:#fff;padding:12px 18px;border-radius:4px;font-weight:700;z-index:2000;white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="top"><span id="who">Family Christmas Quiz</span><span id="clock"></span></header>
+<div class="stripe"><main id="main"></main></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var ROOM = 'FAM26';
+  var SB_URL = 'https://jpbehlvbrbalrrvmxsnn.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwYmVobHZicmJhbHJydm14c25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODUxNjAsImV4cCI6MjA5NzA2MTE2MH0.g5feQT5m9sQcKMK_R98nHxIpwMc5w27PdvCkx8PzvMg';
+  function rpc(name, args){
+    var ctl = new AbortController(), t = setTimeout(function(){ ctl.abort(); }, 8000);
+    return fetch(SB_URL + '/rest/v1/rpc/' + name, { method:'POST', cache:'no-store', signal:ctl.signal,
+      headers:{ 'Content-Type':'application/json', apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY }, body:JSON.stringify(args)
+    }).then(function(r){ clearTimeout(t); if(!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function get(k){ try{ return localStorage.getItem('fam:' + k); }catch(e){ return null; } }
+  function put(k, v){ try{ localStorage.setItem('fam:' + k, v); }catch(e){} }
+  var PID = get('pid');
+  if(!PID){ PID = 'p' + Math.random().toString(36).slice(2, 10); put('pid', PID); }
+  var NAME = get('name') || '';
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]; }); }
+  var toastT = 0;
+  function toast(m){ $('toast').textContent = m; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(function(){ $('toast').hidden = true; }, 2200); }
+  function message(title, line){ $('main').innerHTML = '<div class="msg"><h2>' + esc(title) + '</h2><p>' + esc(line || '') + '</p></div>'; }
+
+  /* ---------- keyboard: our own, so nothing autocorrects ---------- */
+  function keys(nums){
+    var rows = nums ? ['123','456','789','0\u232B'] : ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM\u232B'];
+    return '<div class="keys">' + rows.map(function(r){ return '<div class="kr">' + r.split('').map(function(c){ return '<button class="k" data-k="' + c + '">' + c + '</button>'; }).join('') + '</div>'; }).join('') +
+      (nums ? '' : '<div class="kr"><button class="k space" data-k=" ">Space</button></div>') + '</div>';
+  }
+  function press(c){
+    var f = $('field'); if(!f) return;
+    var v = f.value;
+    if(c === '\u232B') v = v.slice(0, -1);
+    else if(v.length < 48) v += (!v || v.slice(-1) === ' ' || v.slice(-1) === '-') ? c : c.toLowerCase();
+    f.value = v;
+    if(!joined){ NAME = v.slice(0, 18); }
+  }
+
+  /* ---------- join ---------- */
+  var joined = false;
+  function joinScreen(){
+    $('main').innerHTML = '<h1>Join the quiz</h1><input id="field" readonly maxlength="18" placeholder="Your name" value="' + esc(NAME) + '">' + keys(false) + '<button class="btn solid" data-do="join">Join</button>';
+  }
+
+  /* ---------- state for the question on screen ---------- */
+  var q = null, seqDone = 0, A = null, ends = 0, helloAt = 0;
+  function fresh(k){
+    var saved = null;
+    try{ saved = JSON.parse(get('answer')); }catch(e){}
+    A = saved && saved.k === k ? saved : { k:k, sent:false, clue:false, sel:[], groups:[], lives:5, ends:0 };
+  }
+  function keep(){ put('answer', JSON.stringify(A)); }
+
+  function hello(){
+    if(!q || q.players.indexOf(PID) >= 0) return;
+    if(Date.now() - helloAt < 4000) return;
+    helloAt = Date.now();
+    rpc('live_submit_answer', { p_code:ROOM, p_kind:'text', p_content:JSON.stringify({ k:'hi', pid:PID, name:NAME }) }).catch(function(){ helloAt = 0; });
+  }
+  function post(kind, content){
+    A.last = [kind, content]; keep();
+    return rpc('live_submit_answer', { p_code:ROOM, p_kind:kind, p_content:content });
+  }
+  function submit(val, done){
+    var content = JSON.stringify({ k:A.k, pid:PID, name:NAME, val:val, done:done, clue:A.clue });
+    return post('text', content);
+  }
+
+  function apply(d){
+    var sameQ = q && q.k === d.k && d.k;
+    q = d;
+    if(d.phase === 'lobby'){ clock(0); message('You\u2019re in', 'Waiting for the quiz to start.'); return; }
+    if(d.phase === 'intro'){ clock(0); message(d.round, d.how); return; }
+    if(d.phase === 'final' || d.phase === 'reveal'){
+      clock(0);
+      var r = d.res && d.res[PID];
+      message(r ? r[0] : 'Look at the main screen', r ? r[1] : ''); return;
+    }
+    if(!sameQ || !A || A.k !== d.k){ fresh(d.k); ends = d.phase === 'ask' ? (A.ends || Date.now() + d.left * 1000) : 0; A.ends = ends; keep(); build(); }
+    if(d.phase === 'closed'){ clock(0); closed(); }
+  }
+
+  function build(){
+    if(A.sent){ sentScreen(); return; }
+    var m = $('main'), cat = '<p class="cat">' + esc(q.round) + '</p>';
+    if(q.mode === 'text'){
+      m.innerHTML = cat + (q.vowels ? '<h1>Put the vowels back in</h1><p class="vow">' + esc(q.prompt) + '</p>' : '<h1>' + esc(q.prompt) + '</h1>') +
+        (A.clue ? '<p class="clue">Clue: ' + esc(q.clue) + '</p>' : '<button class="btn line" data-do="clue">Use clue (worth 1 point)</button>') +
+        '<input id="field" class="low" readonly placeholder="Type your answer">' + keys(q.num) +
+        '<button class="btn solid" data-do="send">Send answer (' + (A.clue ? '1 point' : '2 points') + ')</button>';
+    } else if(q.mode === 'draw'){
+      strokes = []; drawing = null;
+      m.innerHTML = cat + '<h1>' + esc(q.prompt) + '</h1><div class="pad"><div id="pad">Draw here with your finger<br><span id="lines">0 lines</span></div></div>' +
+        '<div class="two"><button class="btn line" data-do="undo">Undo line</button><button class="btn solid" data-do="send">Send drawing</button></div>';
+    } else if(q.mode === 'wall'){
+      wall('');
+    } else {
+      pin = null;
+      m.innerHTML = cat + '<h1>' + esc(q.prompt) + '</h1><div id="map"></div><button class="btn solid" data-do="send">Send my pin</button>';
+      makeMap();
+    }
+  }
+  function sentScreen(){
+    message('Answer sent', 'Look at the main screen.');
+    if(q.phase === 'ask' && q.mode !== 'wall'){
+      var b = document.createElement('button'); b.className = 'btn line'; b.setAttribute('data-do', 'change'); b.textContent = 'Change my answer';
+      $('main').appendChild(b);
+    }
+  }
+
+  /* what the phone holds right now, or null if there is nothing to send */
+  function value(){
+    if(q.mode === 'text'){ var f = $('field'), v = f ? f.value.trim() : ''; return v || null; }
+    if(q.mode === 'draw') return strokes.length ? picture() : null;
+    if(q.mode === 'map') return pin;
+    return A.groups;
+  }
+  var busy = false;
+  function send(auto){
+    if(busy || !A || A.sent || q.mode === 'wall') return;
+    var v = value();
+    if(v === null){ if(!auto) toast(q.mode === 'map' ? 'Tap the map first' : q.mode === 'draw' ? 'Draw something first' : 'Type an answer first'); return; }
+    busy = true;
+    var k = A.k, p = q.mode === 'draw'
+      ? post('drawing', k + '|' + PID + '|' + encodeURIComponent(NAME) + '|' + v)
+      : submit(v, true);
+    p.then(function(id){
+      if(id && A.k === k){ A.sent = true; keep(); sentScreen(); }
+    }).catch(function(){ toast('Didn\u2019t send. Try again.'); }).then(function(){ busy = false; });
+  }
+  /* time is up: send whatever is on the screen */
+  function flush(){ if(A && !A.sent && q.mode !== 'wall' && value() !== null) send(true); }
+  function closed(){
+    if(!A) return;
+    // send again, in case the first copy arrived just as the main screen moved on
+    if(A.last && (A.sent || q.mode === 'wall' || value() === null)) post(A.last[0], A.last[1]).catch(function(){});
+    else flush();
+    message('Answers closed', 'Look at the main screen.');
+  }
+
+  /* ---------- connections ---------- */
+  function wall(note){
+    var done = A.groups.length === 4 || A.lives === 0;
+    var solved = {}, html = '';
+    A.groups.forEach(function(ids){
+      var g = q.groups.filter(function(x){ return ids.every(function(id){ return x.ids.indexOf(id) >= 0; }); })[0];
+      ids.forEach(function(id){ solved[id] = 1; });
+      html += '<div class="solved">' + esc(g ? g.name : '') + '<br>' + ids.map(word).map(esc).join(', ') + '</div>';
+    });
+    q.items.forEach(function(it){ if(!solved[it.id]) html += '<button class="tile' + (A.sel.indexOf(it.id) >= 0 ? ' sel' : '') + '" data-w="' + it.id + '">' + esc(it.label) + '</button>'; });
+    var need = 4 - A.sel.length;
+    $('main').innerHTML = '<p class="cat">Connections</p><h1>Find four groups of four</h1><div class="lives">Lives<span>' + '\u2665'.repeat(A.lives) + '<i>' + '\u2665'.repeat(5 - A.lives) + '</i></span></div>' +
+      '<div class="wall">' + html + '</div><button class="btn solid" data-do="check"' + (need || done ? ' disabled' : '') + '>' +
+      (A.groups.length === 4 ? 'You found them all' : A.lives === 0 ? 'No lives left' : need ? 'Tap ' + need + ' more' : 'Check') + '</button>';
+    if(note) toast(note);
+  }
+  function word(id){ var r = q.items.filter(function(i){ return i.id === id; })[0]; return r ? r.label : ''; }
+  function check(){
+    if(A.sel.length !== 4 || !A.lives) return;
+    var best = 0, hit = null;
+    q.groups.forEach(function(g){ var n = A.sel.filter(function(id){ return g.ids.indexOf(id) >= 0; }).length; best = Math.max(best, n); if(n === 4) hit = g; });
+    var note;
+    if(hit){ A.groups.push(A.sel.slice()); A.sel = []; note = 'Got one'; }
+    else { A.lives--; note = best === 3 ? 'One away' : 'Not a group'; }
+    keep(); wall(note);
+    // every change goes to the main screen, so found groups count even if time runs out
+    submit(A.groups, A.groups.length === 4 || A.lives === 0).catch(function(){ toast('Didn\u2019t send. Check your signal.'); });
+  }
+
+  /* ---------- blind draw ---------- */
+  var strokes = [], drawing = null;
+  function pos(e){ var r = $('pad').getBoundingClientRect(); return [(e.clientX - r.left) * 480 / r.width, (e.clientY - r.top) * 600 / r.height]; }
+  function count(){ if($('lines')) $('lines').textContent = strokes.length + (strokes.length === 1 ? ' line' : ' lines'); }
+  document.addEventListener('pointerdown', function(e){
+    if(!e.target.closest('#pad') || drawing) return;
+    e.preventDefault();
+    drawing = { id:e.pointerId, pts:[pos(e)] };
+    strokes.push(drawing.pts);
+  });
+  document.addEventListener('pointermove', function(e){ if(drawing && e.pointerId === drawing.id && $('pad')) drawing.pts.push(pos(e)); });
+  function lift(e){ if(drawing && e.pointerId === drawing.id){ drawing = null; count(); } }
+  document.addEventListener('pointerup', lift);
+  document.addEventListener('pointercancel', lift);
+  function picture(){
+    var c = document.createElement('canvas'); c.width = 480; c.height = 600;
+    var x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, 480, 600);
+    x.strokeStyle = '#1B1B1F'; x.lineWidth = 10; x.lineCap = 'round'; x.lineJoin = 'round';
+    strokes.forEach(function(s){ x.beginPath(); x.moveTo(s[0][0], s[0][1]); s.forEach(function(p){ x.lineTo(p[0], p[1]); }); if(s.length === 1) x.lineTo(s[0][0] + .1, s[0][1]); x.stroke(); });
+    return c.toDataURL('image/jpeg', 0.8);
+  }
+
+  /* ---------- map ---------- */
+  var pin = null;
+  function makeMap(){
+    var el = $('map');
+    if(!window.L){ el.textContent = 'The map did not load.'; return; }
+    var map = L.map(el, { center:[35, 0], zoom:1, minZoom:1, maxZoom:8, worldCopyJump:true }), mark = null;
+    L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg', { maxNativeZoom:8, maxZoom:8, attribution:'Imagery: NASA GIBS' }).addTo(map);
+    map.on('click', function(e){
+      pin = { lat:e.latlng.lat, lng:e.latlng.wrap().lng };
+      if(mark) mark.setLatLng(e.latlng); else mark = L.circleMarker(e.latlng, { radius:11, color:'#fff', weight:4, fillColor:'#C8102E', fillOpacity:1 }).addTo(map);
+    });
+    setTimeout(function(){ map.invalidateSize(); }, 80);
+  }
+
+  /* ---------- taps ---------- */
+  $('main').addEventListener('click', function(e){
+    var k = e.target.closest('[data-k]'); if(k){ press(k.getAttribute('data-k')); return; }
+    var w = e.target.closest('[data-w]');
+    if(w){
+      if(!A.lives) return;
+      var id = w.getAttribute('data-w'), at = A.sel.indexOf(id);
+      if(at >= 0) A.sel.splice(at, 1); else if(A.sel.length < 4) A.sel.push(id);
+      keep(); wall(''); return;
+    }
+    var b = e.target.closest('[data-do]'); if(!b) return;
+    var what = b.getAttribute('data-do');
+    if(what === 'join'){
+      NAME = NAME.trim(); if(!NAME){ toast('Type your name'); return; }
+      put('name', NAME); joined = true; $('who').textContent = NAME;
+      message('Joining', 'One moment.'); poll();
+    }
+    if(what === 'clue'){
+      var typed = $('field').value;
+      A.clue = true; keep(); build(); $('field').value = typed;
+    }
+    if(what === 'send') send(false);
+    if(what === 'change'){ A.sent = false; keep(); build(); }
+    if(what === 'undo'){ strokes.pop(); count(); }
+    if(what === 'check') check();
+  });
+
+  /* ---------- clock and syncing ---------- */
+  function clock(left){ $('clock').textContent = left > 0 ? Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : ''; }
+  setInterval(function(){
+    if(!q || q.phase !== 'ask') return;
+    var left = Math.ceil((ends - Date.now()) / 1000);
+    clock(left);
+    if(left <= 0) flush();
+  }, 250);
+  var polling = false;
+  function poll(){
+    if(!joined || polling || document.hidden) return;
+    polling = true;
+    rpc('live_get_room?select=question&limit=1', { p_code:ROOM }).then(function(rows){
+      var d = null;
+      try{ d = JSON.parse(rows[0].question); }catch(e){}
+      if(!d || !d.fam){ message('Waiting', 'Open the quiz on the main screen.'); seqDone = 0; return; }
+      if(d.seq !== seqDone){ seqDone = d.seq; apply(d); }
+      hello();
+    }).catch(function(){}).then(function(){ polling = false; });
+  }
+  setInterval(poll, 1000);
+  document.addEventListener('visibilitychange', poll);
+
+  joinScreen();
+})();
+</script>
+</body>
+</html>

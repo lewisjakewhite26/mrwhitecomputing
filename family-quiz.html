@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Family Christmas Quiz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:#8E1220;color:#3A0D10;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500}
+  h1,h2,button,.top,.big{font-family:Fredoka,system-ui,sans-serif}
+  button{font:600 clamp(18px,2.6vh,28px) Fredoka,system-ui,sans-serif;cursor:pointer;border:0;border-radius:4px}
+  button:disabled{opacity:.4;cursor:default}
+  .top{flex:none;display:flex;justify-content:space-between;align-items:center;height:clamp(60px,8vh,92px);padding:0 3vw;background:#B40F26;color:#fff;font-size:clamp(26px,4vh,44px);font-weight:600}
+  .stripe{flex:1;min-height:0;display:flex;margin:12px;padding:10px;background:repeating-linear-gradient(45deg,#C8102E 0 14px,#fff 14px 28px)}
+  main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2.4vh;background:#fff;padding:3vh 3vw;overflow:auto}
+  .dock{flex:none;display:flex;gap:12px;padding:0 12px 12px}
+  .dock button{height:clamp(48px,7vh,72px);padding:0 28px;background:#5E0A14;color:#fff}
+  .dock .gap{flex:1}
+  .dock .main{background:#FFC93C;color:#3A0D10;min-width:220px}
+  .cat{color:#19603A;font-weight:700;font-size:clamp(18px,3.2vh,34px)}
+  h1{color:#B40F26;font-size:clamp(30px,min(4.6vw,7.4vh),76px);line-height:1.12;text-wrap:balance}
+  .vowels{font-family:"JetBrains Mono",monospace;font-weight:700;letter-spacing:.06em;white-space:pre-wrap;font-size:clamp(34px,min(5.4vw,9vh),96px)}
+  .foot{margin-top:auto}
+  .row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+  .time{font:700 clamp(64px,13vh,140px)/1 Fredoka,sans-serif;color:#B40F26}
+  .count{font-size:clamp(24px,4vh,42px);font-weight:700;text-align:right}
+  .track{height:16px;background:#F3D3D7;margin-top:2vh}
+  .track i{display:block;height:100%;background:#B40F26}
+  .banner{background:#19603A;color:#fff;text-align:center;padding:2.6vh;font:700 clamp(28px,5.4vh,58px) Fredoka,sans-serif}
+  .answer{color:#19603A;font:700 clamp(30px,min(4vw,6.6vh),68px) Fredoka,sans-serif}
+  .mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:safe center;align-items:center;text-align:center;gap:2.4vh;overflow:auto}
+  .mid>*{flex-shrink:0}
+  h1.sm{font-size:clamp(24px,4.6vh,48px)}
+  h1.vowels.sm{font-size:clamp(28px,5.4vh,56px)}
+  .cols{display:grid;grid-template-columns:repeat(2,1fr);gap:0 4vw;width:100%;align-items:start}
+  .groups{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%}
+  .split{display:grid;grid-template-columns:1.7fr 1fr;gap:2vw;width:100%;flex:1;min-height:0;align-items:center}
+  .split #mapSlot{display:flex;align-self:stretch;min-height:36vh}
+  table{width:100%;max-width:1000px;border-collapse:collapse;font-size:clamp(18px,3vh,32px)}
+  td{padding:.8vh 12px;border-bottom:2px solid #EFD5D8;text-align:left;vertical-align:middle}
+  td.p{text-align:right;font-weight:700;color:#19603A;white-space:nowrap;width:1%}
+  td.n{text-align:right;white-space:nowrap;width:1%}
+  .join{display:grid;grid-template-columns:auto 1fr;gap:4vw;align-items:center;flex:1}
+  .qr{width:min(52vh,38vw)}
+  .qr svg{display:block;width:100%;height:auto}
+  .url{word-break:break-all;font-size:18px;margin-top:8px;max-width:min(52vh,38vw)}
+  .names{display:flex;flex-wrap:wrap;gap:12px 36px;font-size:clamp(24px,4vh,44px);font-weight:700;margin-top:3vh}
+  .wall{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .wall div{display:grid;place-items:center;text-align:center;min-height:9vh;border:3px solid #B40F26;font-weight:700;font-size:clamp(18px,3.4vh,36px)}
+  .grp{border:3px solid;padding:1vh 16px;text-align:center;font-size:clamp(18px,3vh,32px)}
+  .grp b{display:block}
+  .g0{background:#FFE08A;border-color:#C79A12}.g1{background:#BFE3C8;border-color:#19603A}.g2{background:#C7DCF5;border-color:#3E6EA8}.g3{background:#F6C6CC;border-color:#B40F26}
+  .gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;width:100%}
+  .gallery .art{width:min(30vh,260px)}
+  .gallery.many{max-width:calc(4 * min(16vh,150px) + 48px)}
+  .gallery.many .art{width:min(16vh,150px)}
+  .art{background:#fff;border:4px solid #EFD5D8;padding:6px;color:#3A0D10;text-align:left}
+  .art img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain}
+  .art span{display:block;text-align:center;padding-top:4px}
+  .art b{display:block;min-height:1.3em;white-space:nowrap}
+  .art.first{border-color:#C79A12;background:#FFF3C4}.art.second{border-color:#8FA0AF;background:#EEF2F5}
+  #map{flex:1;min-height:36vh;text-align:left;background:#0B2545}
+  .rv{display:flex;gap:16px;flex-wrap:wrap}
+  .rv button{padding:2.4vh 40px;background:#B40F26;color:#fff;font-size:clamp(22px,4vh,40px)}
+  .rv button.alt{background:#19603A}
+  .intro{margin:auto;text-align:center}
+  .intro .cat{font-size:clamp(28px,6vh,64px)}
+  .intro h1{font-size:clamp(48px,13vh,140px)}
+  .intro p:last-child{font-size:clamp(22px,4vh,42px);margin-top:3vh;max-width:30ch;margin-inline:auto}
+  .modal{position:fixed;inset:0;z-index:2000;background:rgba(58,13,16,.85);display:flex;padding:4vh 4vw}
+  .modal>div{margin:auto;width:min(900px,100%);max-height:100%;overflow:auto;background:#fff;padding:24px}
+  .modal h2{color:#B40F26;font-size:36px;margin-bottom:12px}
+  .modal button{background:#B40F26;color:#fff;padding:6px 18px;margin-left:8px}
+  .modal .acts{display:flex;justify-content:flex-end;margin-top:16px}
+</style>
+</head>
+<body>
+<header class="top"><span id="title">Family Christmas Quiz</span><span id="num"></span></header>
+<div class="stripe"><main id="main"></main></div>
+<nav class="dock">
+  <button id="scoresBtn">Scores</button>
+  <button id="fullBtn">Full screen</button>
+  <span class="gap"></span>
+  <button id="newBtn">New game</button>
+  <button id="goBtn" class="main">Start the quiz</button>
+</nav>
+<div class="modal" id="modal" hidden><div></div></div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- questions ---------- */
+  var Q = [];
+  function typed(round, cat, prompt, answer, clue, extra){
+    var q = { round:round, mode:'text', cat:cat, prompt:prompt, answer:answer, clue:clue };
+    for(var k in extra) q[k] = extra[k];
+    Q.push(q);
+  }
+  var R1 = 'Christmas Questions';
+  typed(R1, R1, 'What is the name of the Grinch\u2019s dog?', 'Max', 'Three letters');
+  typed(R1, R1, 'In The Twelve Days of Christmas, what are there ten of?', 'Lords a-leaping', 'They can jump', { alt:['lords','leaping lords','lords leaping'] });
+  typed(R1, R1, 'What year did Wham! release Last Christmas?', '1984', 'The middle of the 1980s', { num:true });
+  typed(R1, R1, 'How many presents are there altogether in The Twelve Days of Christmas?', '364', 'Nearly one for every day of the year', { num:true });
+  typed(R1, R1, 'The first ever text message said Merry Christmas. What year was it sent?', '1992', 'The early 1990s', { num:true });
+
+  ['A SNOWMAN','A REINDEER','SANTA','A CHRISTMAS PRESENT','A CHRISTMAS PUDDING','A CHRISTMAS TREE','A CHRISTMAS CRACKER','A ROBIN'].forEach(function(w){
+    Q.push({ round:'Blind Draw', mode:'draw', cat:'Blind Draw', prompt:'Draw ' + w.toLowerCase().replace('santa', 'Santa').replace('christmas', 'Christmas') + ' without seeing your screen' });
+  });
+
+  (function(){
+    var groups = [
+      ['Santa\u2019s reindeer', ['Dancer','Vixen','Donner','Comet']],
+      ['On the Christmas dinner plate', ['Sprouts','Turkey','Parsnips','Potatoes']],
+      ['On a snowman', ['Carrot','Coal','Scarf','Hat']],
+      ['In the nativity', ['Shepherd','Angel','Donkey','Star']]
+    ];
+    var mix = [[2,0],[0,3],[1,1],[3,3],[1,0],[3,1],[2,3],[0,0],[3,0],[1,3],[0,1],[2,2],[0,2],[2,1],[1,2],[3,2]];
+    var ids = 'kqzmfxbtwhrdnjpv';
+    Q.push({ round:'Connections', mode:'wall', cat:'Connections', prompt:'Find four groups of four',
+      items:mix.map(function(m, i){ return { id:ids[i], label:groups[m[0]][1][m[1]] }; }),
+      groups:groups.map(function(g, gi){ return { name:g[0], ids:mix.map(function(m, i){ return m[0] === gi ? ids[i] : ''; }).filter(Boolean) }; }) });
+  })();
+
+  [['D HRD','Die Hard','Nakatomi Plaza'],
+   ['TH MPPT CHRSTMS CRL','The Muppet Christmas Carol','Dickens, but with puppets'],
+   ['FRYTL F NW YRK','Fairytale of New York','Kirsty MacColl'],
+   ['SHKN STVNS','Shakin\u2019 Stevens','1985 Christmas number one'],
+   ['BNZR SCRG','Ebenezer Scrooge','Bah, humbug'],
+   ['PGS N BLNKTS','Pigs in Blankets','Wrapped-up sausages'],
+   ['GD KNG WNCSLS','Good King Wenceslas','Royal carol'],
+   ['JCB MRLY','Jacob Marley','Wears chains'],
+   ['FRNKNCNS ND MYRRH','Frankincense and Myrrh','Two presents'],
+   ['CHSTNTS RSTNG N N PN FR','Chestnuts Roasting on an Open Fire','Nat King Cole']
+  ].forEach(function(v){
+    typed('Missing Vowels', 'Put the vowels back in', v[0], v[1], v[2], { vowels:true, alt:v[1] === 'Frankincense and Myrrh' ? ['frankincense myrrh'] : [] });
+  });
+
+  [['father-christmas','Father Christmas','He brings presents'],
+   ['feliz-navidad','Feliz Navidad','It\u2019s in Spanish'],
+   ['jingle-bells','Jingle Bells','A song about a sleigh ride'],
+   ['ho-ho-ho','Ho! Ho! Ho!','A jolly noise', ['ho ho']],
+   ['christmas-tree','Christmas Tree','It stands in the front room'],
+   ['rudolph','Rudolph the Red Nosed Reindeer','Glowing nose', ['rudolph','rudolf']]
+  ].forEach(function(v){
+    typed('Reverse Voice', 'Reverse Voice', 'What is the voice saying?', v[1], v[2], { audio:'hog-audio/' + v[0] + '.wav', alt:v[3] || [] });
+  });
+
+  [['Where was Jesus born? Find Bethlehem', 'Bethlehem', 31.705, 35.202],
+   ['Where do FC Santa Claus play their home games?', 'Rovaniemi, Finland', 66.5178528, 25.7847632],
+   ['Where is the house from Home Alone?', 'Winnetka, near Chicago', 42.1098, -87.7335],
+   ['Which city sends Trafalgar Square its Christmas tree?', 'Oslo', 59.91, 10.75],
+   ['Find Christmas Island', 'Christmas Island', -10.448, 105.690]
+  ].forEach(function(v){
+    Q.push({ round:'Find It on the Map', mode:'map', cat:'Find It on the Map', prompt:v[0], answer:v[1], at:[v[2], v[3]] });
+  });
+
+  var HOW = {
+    'Christmas Questions':'2 points for a right answer, or 1 if you use the clue.',
+    'Blind Draw':'Your screen stays dark while you draw. The best two drawings score.',
+    'Connections':'Tap four words that go together. You have five lives and 90 seconds.',
+    'Missing Vowels':'2 points for a right answer, or 1 if you use the clue.',
+    'Reverse Voice':'Listen, then type what you think you heard. 2 points, or 1 with the clue.',
+    'Find It on the Map':'Tap the map. The closest three score 3, 2 and 1.'
+  };
+  var ROUNDS = []; Q.forEach(function(q){ if(ROUNDS.indexOf(q.round) < 0) ROUNDS.push(q.round); });
+  Q.forEach(function(q, i){ q.id = 'q' + i; });
+
+  /* ---------- database (its own room code) ---------- */
+  var ROOM = 'FAM26', TOKEN = 'fam-xmas-21938559';
+  var SB_URL = 'https://jpbehlvbrbalrrvmxsnn.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwYmVobHZicmJhbHJydm14c25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODUxNjAsImV4cCI6MjA5NzA2MTE2MH0.g5feQT5m9sQcKMK_R98nHxIpwMc5w27PdvCkx8PzvMg';
+  function rpc(name, args){
+    var ctl = new AbortController(), t = setTimeout(function(){ ctl.abort(); }, 8000);
+    return fetch(SB_URL + '/rest/v1/rpc/' + name, { method:'POST', cache:'no-store', signal:ctl.signal,
+      headers:{ 'Content-Type':'application/json', apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY }, body:JSON.stringify(args)
+    }).then(function(r){ clearTimeout(t); if(!r.ok) throw new Error(r.status); return r.json(); });
+  }
+
+  /* ---------- game state, kept so a refresh does not lose the scores ---------- */
+  var S = null;
+  try{ S = JSON.parse(localStorage.getItem('fam:game')); }catch(e){}
+  if(!S) S = blank();
+  function blank(){ return { phase:'lobby', idx:0, players:{}, run:'', seq:0, gone:{} }; }
+  function save(){ try{ localStorage.setItem('fam:game', JSON.stringify(S)); }catch(e){} }
+  var subs = {}, ends = 0, closedWhy = '', ready = false, picks = [], results = null;
+  // a refresh in the middle of a question starts that question again from its round card
+  if(S.phase === 'ask' || S.phase === 'closed') S.phase = 'intro';
+  if(S.phase === 'reveal'){ S.phase = S.idx + 1 < Q.length ? 'intro' : 'final'; if(S.phase === 'intro') S.idx++; }
+
+  function cur(){ return Q[S.idx]; }
+  function key(){ return cur().id + '~' + S.run; }
+  function pids(){ return Object.keys(S.players); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]; }); }
+  function nameOf(pid){ return S.players[pid] ? S.players[pid].name : '?'; }
+
+  function addPlayer(pid, name){
+    if(!/^p[a-z0-9]{4,12}$/.test(pid) || S.gone[pid]) return false;
+    if(S.players[pid]) return false;
+    var base = String(name || '').trim().slice(0, 18) || 'Player', shown = base, n = 2;
+    var used = pids().map(function(p){ return S.players[p].name.toLowerCase(); });
+    while(used.indexOf(shown.toLowerCase()) >= 0) shown = base + ' ' + n++;
+    S.players[pid] = { name:shown, score:0 };
+    save();
+    return true;
+  }
+
+  /* ---------- talking to the phones ---------- */
+  var chain = Promise.resolve();
+  function push(){
+    chain = chain.then(poll).then(function(){
+      var q = cur(), p = S.phase;
+      S.seq++; save();
+      var d = { fam:1, seq:S.seq, phase:p, players:pids(), round:q.round };
+      if(p === 'intro') d.how = HOW[q.round];
+      if(p === 'ask' || p === 'closed' || p === 'reveal'){
+        d.k = key(); d.mode = q.mode; d.prompt = q.prompt; d.vowels = !!q.vowels; d.num = !!q.num; d.clue = q.clue || '';
+        d.left = p === 'ask' ? Math.max(0, Math.round((ends - Date.now()) / 1000)) : 0;
+        if(q.mode === 'wall'){ d.items = q.items; d.groups = q.groups; }
+      }
+      if(p === 'reveal' && results) d.res = results;
+      if(p === 'final') d.res = finalResults();
+      return rpc('live_set_question', { p_code:ROOM, p_token:TOKEN, p_question:JSON.stringify(d) });
+    }).catch(function(){});
+    return chain;
+  }
+
+  var polling = null;
+  function poll(){
+    if(polling) return polling;
+    polling = rpc('live_get_room', { p_code:ROOM }).then(function(rows){
+      var changed = false;
+      (rows || []).forEach(function(r){
+        if(!r.id || !r.content) return;
+        var d;
+        if(r.kind === 'drawing'){
+          var a = r.content.split('|');
+          if(a.length !== 4 || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a[3])) return;
+          try{ d = { k:a[0], pid:a[1], name:decodeURIComponent(a[2]), val:a[3], done:true }; }catch(e){ return; }
+        } else {
+          try{ d = JSON.parse(r.content); }catch(e){ return; }
+        }
+        if(!d || !d.pid || !d.k) return;
+        if(d.k === 'hi'){ if(addPlayer(d.pid, d.name)) changed = true; return; }
+        if((S.phase !== 'ask' && S.phase !== 'closed') || d.k !== key()) return;
+        if(addPlayer(d.pid, d.name)) changed = true;
+        if(!S.players[d.pid]) return;
+        var old = subs[d.pid], ts = Number(r.ts) || 0;
+        if(old && (old.id === r.id || old.ts > ts)) return;
+        subs[d.pid] = { id:r.id, ts:ts, val:d.val, done:!!d.done, clue:!!d.clue };
+        changed = true;
+      });
+      if(changed){ save(); draw(); }
+    }).catch(function(){}).then(function(){ polling = null; });
+    return polling;
+  }
+  setInterval(poll, 1000);
+
+  /* ---------- the flow ---------- */
+  function seconds(q){ return q.mode === 'wall' ? 90 : 30; }
+  function startQuestion(){
+    subs = {}; picks = []; results = null; closedWhy = ''; ready = false;
+    S.run = Math.random().toString(36).slice(2, 7);
+    S.phase = 'ask';
+    ends = Date.now() + seconds(cur()) * 1000;
+    draw(); push();
+    if(cur().audio) play(true);
+  }
+  function answered(){ return pids().filter(function(p){ return subs[p] && subs[p].done; }).length; }
+  function close(why){
+    S.phase = 'closed'; closedWhy = why; ready = false;
+    draw(); push();
+    var run = S.run;
+    // a short wait so answers still on their way from the phones are counted
+    setTimeout(function(){ if(run === S.run){ ready = true; draw(); } }, 3000);
+  }
+  setInterval(function(){
+    if(S.phase !== 'ask') return;
+    var all = pids().length > 0 && answered() === pids().length;
+    if(all) close('all');
+    else if(Date.now() >= ends) close('time');
+    else tick();
+  }, 200);
+  function tick(){
+    var t = $('time'); if(!t) return;
+    var left = Math.max(0, ends - Date.now());
+    t.textContent = Math.ceil(left / 1000);
+    $('bar').style.width = (left / (seconds(cur()) * 1000) * 100) + '%';
+  }
+
+  function norm(v){ return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function distance(a, b){
+    var row = []; for(var j = 0; j <= b.length; j++) row[j] = j;
+    for(var i = 1; i <= a.length; i++){ var prev = row[0]; row[0] = i; for(j = 1; j <= b.length; j++){ var t = row[j]; row[j] = Math.min(t + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+    return row[b.length];
+  }
+  function right(q, said){
+    var a = norm(said);
+    return !!a && [q.answer].concat(q.alt || []).some(function(x){
+      var b = norm(x);
+      return distance(a, b) <= (q.num ? 0 : b.length >= 12 ? 2 : b.length >= 6 ? 1 : 0);
+    });
+  }
+  function km(a, v){
+    var r = Math.PI / 180, x = Math.pow(Math.sin((v.lat - a[0]) * r / 2), 2) + Math.cos(v.lat * r) * Math.cos(a[0] * r) * Math.pow(Math.sin((v.lng - a[1]) * r / 2), 2);
+    return Math.round(12742 * Math.asin(Math.sqrt(x)));
+  }
+  function found(q, val){
+    if(!Array.isArray(val)) return [];
+    return q.groups.filter(function(g){ return val.some(function(v){ return Array.isArray(v) && v.length === 4 && g.ids.every(function(id){ return v.indexOf(id) >= 0; }); }); });
+  }
+  function mapRank(q){
+    var list = pids().filter(function(p){ var v = subs[p] && subs[p].val; return v && isFinite(v.lat) && isFinite(v.lng); })
+      .map(function(p){ return { pid:p, km:km(q.at, subs[p].val) }; }).sort(function(a, b){ return a.km - b.km; });
+    list.forEach(function(x, i){ x.rank = i && x.km === list[i - 1].km ? list[i - 1].rank : i + 1; });
+    return list;
+  }
+
+  var gained = {};
+  function give(pid, n){ S.players[pid].score += n - (gained[pid] || 0); gained[pid] = n; }
+  function reveal(){
+    var q = cur(); S.phase = 'reveal'; gained = {}; results = {};
+    if(q.mode === 'text') pids().forEach(function(p){ var s = subs[p]; if(s && right(q, s.val)) give(p, s.clue ? 1 : 2); });
+    if(q.mode === 'wall') pids().forEach(function(p){ if(subs[p]) give(p, found(q, subs[p].val).length); });
+    if(q.mode === 'map') mapRank(q).forEach(function(x){ if(x.rank <= 3) give(x.pid, 4 - x.rank); });
+    buildResults(); save(); draw(); push();
+  }
+  function plural(n){ return n + (n === 1 ? ' point' : ' points'); }
+  function buildResults(){
+    var q = cur(), rank = q.mode === 'map' ? mapRank(q) : [];
+    results = {};
+    pids().forEach(function(p){
+      var n = gained[p] || 0, head = n ? 'You got ' + plural(n) : 'No points this time', line = q.answer ? 'Answer: ' + q.answer : '';
+      if(q.mode === 'draw') head = n ? head : 'Look at the main screen';
+      if(q.mode === 'wall') line = subs[p] ? 'You found ' + found(q, subs[p].val).length + ' of 4 groups' : '';
+      if(q.mode === 'map') rank.forEach(function(x){ if(x.pid === p) line = 'You were ' + x.km + ' km away'; });
+      results[p] = [head, line];
+    });
+  }
+  function ranked(){
+    var list = pids().map(function(p){ return { pid:p, name:S.players[p].name, score:S.players[p].score }; }).sort(function(a, b){ return b.score - a.score || a.name.localeCompare(b.name); });
+    list.forEach(function(x, i){ x.rank = i && x.score === list[i - 1].score ? list[i - 1].rank : i + 1; });
+    return list;
+  }
+  function finalResults(){
+    var r = {};
+    ranked().forEach(function(x){ r[x.pid] = [x.rank === 1 ? 'You won' : 'You came ' + ordinal(x.rank), plural(x.score)]; });
+    return r;
+  }
+  function ordinal(n){ var s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+
+  function go(){
+    if(S.phase === 'lobby'){ if(!pids().length) return; S.phase = 'intro'; S.idx = 0; full(); save(); draw(); push(); }
+    else if(S.phase === 'intro') startQuestion();
+    else if(S.phase === 'ask') close('host');
+    else if(S.phase === 'closed'){ if(ready) reveal(); }
+    else if(S.phase === 'reveal'){
+      if(S.idx + 1 >= Q.length){ S.phase = 'final'; save(); draw(); push(); return; }
+      var was = cur().round; S.idx++;
+      if(cur().round !== was){ S.phase = 'intro'; save(); draw(); push(); } else startQuestion();
+    }
+  }
+  $('goBtn').addEventListener('click', go);
+
+  /* ---------- reverse voice ---------- */
+  var audio = null, source = null;
+  function play(flip){
+    var file = cur().audio; if(!file) return;
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    if(source){ try{ source.stop(); }catch(e){} }
+    fetch(file).then(function(r){ return r.arrayBuffer(); }).then(function(b){ return new Promise(function(ok, no){ audio.decodeAudioData(b, ok, no); }); }).then(function(a){
+      if(cur().audio !== file) return;
+      if(flip) for(var i = 0; i < a.numberOfChannels; i++) a.getChannelData(i).reverse();
+      source = audio.createBufferSource(); source.buffer = a; source.connect(audio.destination); source.start();
+    }).catch(function(){});
+  }
+
+  /* ---------- drawing the screen ---------- */
+  var map = null, layer = null, mapEl = null, fitted = '';
+  function table(rows){ return '<table>' + rows.join('') + '</table>'; }
+  // with a big family the list goes into two columns so nobody drops off the screen
+  function list(rows){ var h = Math.ceil(rows.length / 2); return rows.length > 5 ? '<div class="cols">' + table(rows.slice(0, h)) + table(rows.slice(h)) + '</div>' : table(rows); }
+  function draw(){
+    var m = $('main'), p = S.phase, q = cur();
+    $('title').textContent = p === 'lobby' ? 'Family Christmas Quiz' : p === 'final' ? 'Final scores' : q.round;
+    var inRound = Q.filter(function(x){ return x.round === q.round; });
+    $('num').textContent = (p === 'ask' || p === 'closed' || p === 'reveal') && inRound.length > 1 ? (inRound.indexOf(q) + 1) + ' of ' + inRound.length : '';
+    var btn = $('goBtn');
+    btn.hidden = p === 'final';
+    btn.disabled = (p === 'lobby' && !pids().length) || (p === 'closed' && !ready);
+    btn.textContent = p === 'lobby' ? 'Start the quiz' : p === 'intro' ? 'Start' : p === 'ask' ? 'Stop answers' : p === 'closed' ? 'Reveal' : S.idx + 1 >= Q.length ? 'Final scores' : 'Next';
+    $('newBtn').hidden = !(p === 'lobby' || p === 'final');
+
+    if(p === 'lobby'){ lobby(m); return; }
+    if(p === 'intro'){ m.innerHTML = '<div class="intro"><p class="cat">Round ' + (ROUNDS.indexOf(q.round) + 1) + '</p><h1>' + esc(q.round) + '</h1><p>' + esc(HOW[q.round]) + '</p></div>'; return; }
+    if(p === 'final'){
+      m.innerHTML = '<div class="mid">' + list(ranked().map(function(x){ return '<tr><td class="n">' + x.rank + '</td><td>' + esc(x.name) + '</td><td class="p">' + plural(x.score) + '</td></tr>'; })) + '</div>'; return;
+    }
+
+    var html = '';
+    if(q.cat !== q.round) html += '<p class="cat">' + esc(q.cat) + '</p>';
+    html += '<h1 class="' + (q.vowels ? 'vowels' : '') + (p === 'reveal' ? ' sm' : '') + '">' + esc(q.prompt) + '</h1>';
+    var foot = '';
+    if(q.audio) html += '<div class="rv"><button data-play="1">Play clip</button>' + (p === 'reveal' ? '<button class="alt" data-play="0">Play it backwards</button>' : '') + '</div>';
+
+    if(p === 'reveal') html += revealHtml(q);
+    else {
+      if(q.mode === 'wall') html += '<div class="wall">' + q.items.map(function(it){ return '<div>' + esc(it.label) + '</div>'; }).join('') + '</div>';
+      var n = answered(), of = pids().length;
+      if(p === 'ask') foot = '<div class="foot"><div class="row"><div class="time" id="time"></div><div class="count">' + n + ' of ' + of + ' answers in</div></div><div class="track"><i id="bar"></i></div></div>';
+      else foot = '<div class="foot banner">' + (n === of ? 'All ' + of + ' answers are in!' : (closedWhy === 'time' ? 'Time\u2019s up. ' : 'Answers closed. ') + n + ' of ' + of + ' answered') + '</div>';
+    }
+    m.innerHTML = '<div class="mid">' + html + '</div>' + foot;
+    if(p === 'ask') tick();
+    if(p === 'reveal' && q.mode === 'map') showMap(q);
+  }
+
+  function revealHtml(q){
+    if(q.mode === 'draw'){
+      var cards = pids().filter(function(p){ return subs[p] && typeof subs[p].val === 'string'; }).map(function(p){
+        var at = picks.indexOf(p);
+        return '<button class="art' + (at === 0 ? ' first' : at === 1 ? ' second' : '') + '" data-pick="' + p + '"><img alt="" src="' + subs[p].val + '"><span>' + esc(nameOf(p)) + '<b>' + (at === 0 ? '1st, 2 points' : at === 1 ? '2nd, 1 point' : '') + '</b></span></button>';
+      });
+      return cards.length ? '<p class="cat">Tap the best drawing, then the runner-up</p><div class="gallery' + (cards.length > 4 ? ' many' : '') + '">' + cards.join('') + '</div>' : '<p class="cat">No drawings this time</p>';
+    }
+    if(q.mode === 'wall'){
+      return '<div class="groups">' + q.groups.map(function(g, i){ return '<div class="grp g' + i + '"><b>' + esc(g.name) + '</b>' + g.ids.map(function(id){ return esc(q.items.filter(function(it){ return it.id === id; })[0].label); }).join(', ') + '</div>'; }).join('') + '</div>' +
+        list(pids().map(function(p){ return '<tr><td>' + esc(nameOf(p)) + '</td><td class="n">' + (subs[p] ? found(q, subs[p].val).length : 0) + ' of 4 groups</td><td class="p">+' + (gained[p] || 0) + '</td></tr>'; }));
+    }
+    if(q.mode === 'map'){
+      return '<p class="answer">' + esc(q.answer) + '</p><div class="split"><div id="mapSlot"></div>' +
+        table(mapRank(q).map(function(x){ return '<tr><td>' + esc(nameOf(x.pid)) + '</td><td class="n">' + x.km + ' km</td><td class="p">+' + (gained[x.pid] || 0) + '</td></tr>'; })) + '</div>';
+    }
+    return '<p class="answer">' + esc(q.answer) + '</p>' + list(pids().map(function(p){
+      var s = subs[p];
+      return '<tr><td>' + esc(nameOf(p)) + '</td><td>' + (s ? esc(s.val) : 'No answer') + '</td><td class="n">' + (s && s.clue ? 'used clue' : '') + '</td><td class="p">+' + (gained[p] || 0) + '</td></tr>';
+    }));
+  }
+
+  function showMap(q){
+    var slot = $('mapSlot');
+    if(!window.L){ slot.textContent = 'The map did not load. Check the internet connection.'; return; }
+    if(!map){
+      mapEl = document.createElement('div'); mapEl.id = 'map'; slot.appendChild(mapEl);
+      map = L.map(mapEl, { center:[35, 25], zoom:2, minZoom:1, maxZoom:8, worldCopyJump:true });
+      L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg', { maxNativeZoom:8, maxZoom:8, attribution:'Imagery: NASA GIBS' }).addTo(map);
+      layer = L.layerGroup().addTo(map);
+    } else slot.appendChild(mapEl);
+    map.invalidateSize();
+    layer.clearLayers();
+    var pts = [q.at];
+    mapRank(q).forEach(function(x){
+      var v = subs[x.pid].val;
+      pts.push([v.lat, v.lng]);
+      L.polyline([[v.lat, v.lng], q.at], { color:'#fff', weight:2, dashArray:'6 6' }).addTo(layer);
+      L.circleMarker([v.lat, v.lng], { radius:8, color:'#fff', weight:3, fillColor:'#111', fillOpacity:1 }).bindTooltip(esc(nameOf(x.pid)), { permanent:true, direction:'top' }).addTo(layer);
+    });
+    L.circleMarker(q.at, { radius:13, color:'#111', weight:3, fillColor:'#FFC93C', fillOpacity:1 }).bindTooltip(esc(q.answer), { permanent:true, direction:'bottom' }).addTo(layer);
+    if(fitted !== q.id + S.run){ fitted = q.id + S.run; map.fitBounds(pts, { padding:[50,50], maxZoom:6 }); }
+  }
+
+  function lobby(m){
+    var url = new URL('family-quiz-phone.html', location.href).href;
+    if(!$('qr')){
+      m.innerHTML = '<div class="join"><div><div class="qr" id="qr"></div><p class="url">' + esc(url) + '</p></div><div><h1>Scan to join on your phone</h1><div class="names" id="names"></div></div></div>';
+      if(window.qrcode){ var c = qrcode(0, 'M'); c.addData(url); c.make(); $('qr').innerHTML = c.createSvgTag({ scalable:true, margin:2 }); }
+    }
+    $('names').innerHTML = pids().map(function(p){ return '<span>' + esc(nameOf(p)) + '</span>'; }).join('');
+  }
+
+  $('main').addEventListener('click', function(e){
+    var pl = e.target.closest('[data-play]'); if(pl){ play(pl.getAttribute('data-play') === '1'); return; }
+    var pk = e.target.closest('[data-pick]'); if(!pk) return;
+    var p = pk.getAttribute('data-pick'), at = picks.indexOf(p);
+    if(at >= 0) picks.splice(at, 1); else if(picks.length < 2) picks.push(p);
+    pids().forEach(function(x){ var i = picks.indexOf(x); give(x, i === 0 ? 2 : i === 1 ? 1 : 0); });
+    buildResults(); save(); draw(); push();
+  });
+
+  /* ---------- scores, new game, full screen ---------- */
+  function scores(){
+    var box = $('modal').firstChild;
+    box.innerHTML = '<h2>Scores</h2>' + table(ranked().map(function(x){
+      return '<tr><td>' + esc(x.name) + '</td><td class="p">' + plural(x.score) + '</td><td class="n"><button data-adj="1" data-p="' + x.pid + '">+1</button><button data-adj="-1" data-p="' + x.pid + '">-1</button><button data-out="' + x.pid + '">Remove</button></td></tr>';
+    })) + '<div class="acts"><button data-shut="1">Close</button></div>';
+    $('modal').hidden = false;
+  }
+  $('scoresBtn').addEventListener('click', scores);
+  $('modal').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.shut){ $('modal').hidden = true; draw(); return; }
+    if(b.dataset.adj) S.players[b.dataset.p].score = Math.max(0, S.players[b.dataset.p].score + Number(b.dataset.adj));
+    if(b.dataset.out){ delete S.players[b.dataset.out]; delete subs[b.dataset.out]; S.gone[b.dataset.out] = 1; }
+    save(); scores();
+  });
+  $('newBtn').addEventListener('click', function(){
+    if(pids().length && !confirm('Clear the players and scores and start again?')) return;
+    var seq = S.seq; S = blank(); S.seq = seq; subs = {}; save(); draw(); push();
+  });
+  function full(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(function(){});
+  }
+  $('fullBtn').addEventListener('click', function(){ if(document.fullscreenElement) document.exitFullscreen(); else full(); });
+  document.addEventListener('keydown', function(e){
+    if(!$('modal').hidden || e.repeat) return;
+    if(e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); if(!$('goBtn').hidden && !$('goBtn').disabled) go(); }
+  });
+
+  draw(); push();
+})();
+</script>
+</body>
+</html>
