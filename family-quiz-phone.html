@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Family Quiz">
 <meta name="robots" content="noindex, nofollow">
 <title>Family Christmas Quiz</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@700&display=swap">
@@ -12,11 +16,13 @@
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   [hidden]{display:none!important}
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-  body{display:flex;flex-direction:column;height:100vh;height:100dvh;background:#8E1220;color:#3A0D10;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;-webkit-user-select:none;user-select:none}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:env(safe-area-inset-bottom);background:#8E1220;color:#3A0D10;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;-webkit-user-select:none;user-select:none}
   h1,h2,button,.top{font-family:Fredoka,system-ui,sans-serif}
   button{font:600 19px Fredoka,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
   button:disabled{opacity:.4}
-  .top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:env(safe-area-inset-top) 20px 0;min-height:calc(54px + env(safe-area-inset-top));background:#B40F26;color:#fff;font-size:20px;font-weight:600}
+  .top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:env(safe-area-inset-top) 20px 0;min-height:calc(54px + env(safe-area-inset-top));background:#B40F26;color:#fff;font-size:18px;font-weight:600}
+  .top>span{white-space:nowrap}
+  #who{overflow:hidden;text-overflow:ellipsis;min-width:0}
   .stripe{flex:1;min-height:0;display:flex;margin:8px;padding:7px;background:repeating-linear-gradient(45deg,#C8102E 0 14px,#fff 14px 28px)}
   main{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;background:#fff;padding:16px 14px;overflow:auto}
   .cat{color:#19603A;font-weight:700;font-size:16px}
@@ -48,11 +54,14 @@
   .msg{margin:auto 0;text-align:center}
   .msg h2{color:#19603A;font-size:30px;margin-bottom:8px}
   .msg p{font-size:19px;line-height:1.4}
+  .right{display:flex;align-items:center;gap:14px}
+  .full{color:#fff;border:2px solid #fff;border-radius:4px;font-size:14px;padding:6px 10px;white-space:nowrap}
+  .tip{color:#19603A;font-weight:700;font-size:15px}
   .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3A0D10;color:#fff;padding:12px 18px;border-radius:4px;font-weight:700;z-index:2000;white-space:nowrap}
 </style>
 </head>
 <body>
-<header class="top"><span id="who">Family Christmas Quiz</span><span id="clock"></span></header>
+<header class="top"><span id="who">Christmas Quiz</span><span class="right"><span id="clock"></span><button class="full" id="full" hidden>Full screen</button></span></header>
 <div class="stripe"><main id="main"></main></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -78,6 +87,18 @@
   function toast(m){ $('toast').textContent = m; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(function(){ $('toast').hidden = true; }, 2200); }
   function message(title, line){ $('main').innerHTML = '<div class="msg"><h2>' + esc(title) + '</h2><p>' + esc(line || '') + '</p></div>'; }
 
+  /* ---------- full screen: a button where the browser allows it; iPhone needs the Home Screen ---------- */
+  var root = document.documentElement;
+  var goFull = root.requestFullscreen || root.webkitRequestFullscreen;
+  var installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  function isFull(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function full(){ if(goFull && !installed && !isFull()){ var p = goFull.call(root); if(p && p.catch) p.catch(function(){}); } }
+  function fullButton(){ $('full').hidden = !goFull || installed || isFull(); }
+  $('full').addEventListener('click', full);
+  document.addEventListener('fullscreenchange', fullButton);
+  document.addEventListener('webkitfullscreenchange', fullButton);
+  fullButton();
+
   /* ---------- keyboard: our own, so nothing autocorrects ---------- */
   function keys(nums){
     var rows = nums ? ['123','456','789','0\u232B'] : ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM\u232B'];
@@ -96,7 +117,9 @@
   /* ---------- join ---------- */
   var joined = false;
   function joinScreen(){
-    $('main').innerHTML = '<h1>Join the quiz</h1><input id="field" readonly maxlength="18" placeholder="Your name" value="' + esc(NAME) + '">' + keys(false) + '<button class="btn solid" data-do="join">Join</button>';
+    $('main').innerHTML = '<h1>Join the quiz</h1>' +
+      (!goFull && !installed ? '<p class="tip">For full screen, tap Share, then Add to Home Screen, and open the quiz from there.</p>' : '') +
+      '<input id="field" class="low" readonly maxlength="18" placeholder="Your name" value="' + esc(NAME) + '">' + keys(false) + '<button class="btn solid" data-do="join">Join</button>';
   }
 
   /* ---------- state for the question on screen ---------- */
@@ -275,7 +298,7 @@
     var what = b.getAttribute('data-do');
     if(what === 'join'){
       NAME = NAME.trim(); if(!NAME){ toast('Type your name'); return; }
-      put('name', NAME); joined = true; $('who').textContent = NAME;
+      put('name', NAME); full(); joined = true; $('who').textContent = NAME;
       message('Joining', 'One moment.'); poll();
     }
     if(what === 'clue'){
