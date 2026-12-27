@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Forwards and backwards | Moving a robot | Mr White</title>
+<link rel="stylesheet" href="y12-lesson.css">
+<link rel="stylesheet" href="y12-robot.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
+
+<div class="top">
+  <a class="home" href="moving-a-robot.html"><span data-ph="arrow-left"></span>Unit</a>
+  <span class="unit">Moving a robot<b>Lesson 3</b></span>
+  <span class="fc">Slide <b id="fc">01</b> / <span id="ft">9</span></span>
+  <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
+</div>
+
+<div class="area">
+<section class="part " data-name="Title">
+  <div class="panel title-panel">
+    <p class="kick">Year 1 and 2 computing</p>
+    <h1>Forwards and backwards</h1>
+    <p class="kick lab">We are learning to</p>
+    <p class="sub">put forwards and backwards together in one list of commands.</p>
+  </div>
+</section>
+<section class="part " data-name="Remember">
+  <h2>Remember lesson 2</h2>
+  <div class="qs">
+    <div class="q pp" data-s="1"><span data-ph="arrow-arc-left"></span>What does Turn left do?</div>
+    <div class="q pp" data-s="2"><span data-ph="arrow-arc-right"></span>Does a turn change the robot&#39;s square?</div>
+    <div class="q pp" data-s="3"><span data-ph="compass"></span>Which way does the robot face after Turn right?</div>
+    <div class="banner pp" data-s="4"><span data-ph="lightbulb"></span>Today we put commands in a list.</div>
+  </div>
+</section>
+<section class="part " data-name="A program">
+  <h2 style="margin-bottom:22px">A program is a list of commands</h2>
+  <div class="split">
+    <div>
+      <div class="row3 pp" data-s="1"><span class="n">1</span><div><h3>Forwards</h3><p>The robot moves one square on.</p></div></div>
+      <div class="row3 pp" data-s="2"><span class="n">2</span><div><h3>Forwards</h3><p>The robot moves one more square.</p></div></div>
+      <div class="row3 pp" data-s="3"><span class="n">3</span><div><h3>Backwards</h3><p>The robot moves one square back.</p></div></div>
+    </div>
+    <div class="card pp" data-s="4"><h3>The robot does them in order</h3><p>It does command 1, then 2, then 3. It never skips ahead.</p></div>
+  </div>
+</section>
+<section class="part " data-name="Predict">
+  <h2>Where will the robot stop?</h2>
+  <div class="rb" data-cfg='{"levels": [{"start": [2, 3, 0], "prefill": "FFB", "lock": true, "guess": true, "max": 3}, {"start": [2, 3, 0], "prefill": "FFFB", "lock": true, "guess": true, "max": 4}, {"start": [2, 3, 0], "prefill": "FFBB", "lock": true, "guess": true, "max": 4}, {"start": [2, 2, 0], "prefill": "BFF", "lock": true, "guess": true, "max": 3}]}'></div>
+</section>
+<section class="part " data-name="Key words">
+<h2>Key words</h2>
+  <div class="grid g2"><div class="card def pp" data-s="1"><h3 class="m" style="font-size:46px">program</h3><p>A list of commands the robot does in order.</p></div><div class="card def pp" data-s="2"><h3 class="m" style="font-size:46px">order</h3><p>First, next, then last. The order matters.</p></div><div class="card def pp" data-s="3"><h3 class="m" style="font-size:46px">forwards</h3><p>Moving one square the way the robot faces.</p></div><div class="card def pp" data-s="4"><h3 class="m" style="font-size:46px">backwards</h3><p>Moving one square back, without turning round.</p></div></div>
+</section>
+<section class="part task" data-name="Task">
+  <h2>Get the robot to the star</h2>
+  <div class="rb" data-cfg='{"levels": [{"start": [2, 3, 0], "goal": [2, 1], "max": 4, "prompt": "Reach the star."}, {"start": [1, 2, 0], "goal": [1, 0], "max": 3}, {"start": [3, 1, 0], "goal": [3, 3], "max": 3, "prompt": "The star is behind the robot."}, {"start": [2, 2, 0], "goal": [2, 1], "max": 4, "need": "FB", "prompt": "Use Forwards and Backwards in the same program."}]}'></div>
+</section>
+<section class="part " data-name="Check">
+<p class="exit-q">The robot does Forwards, Forwards, Backwards. Where does it end?</p>
+<div class="opts"><button class="opt yes" type="button">One square ahead of where it started<span class="tap">Tap to check</span><span class="res">Yes. Two squares forwards and one back leaves it one square ahead.</span></button><button class="opt no" type="button">Where it started<span class="tap">Tap to check</span><span class="res">No. Two squares forwards and only one back is not enough.</span></button><button class="opt no" type="button">Three squares ahead<span class="tap">Tap to check</span><span class="res">No. Backwards takes the robot one square back.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: four commands in one program.</div>
+</section>
+</div>
+
+<div class="foot">
+  <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
+  <div class="thread" id="cells"></div>
+  <div class="dots" id="dots"></div>
+  <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
+</div>
+</div>
+<script src="y12-lesson.js"></script>
+<script src="y12-robot.js"></script>
+</body>
+</html>

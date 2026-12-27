@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Meet Scratch | Sequencing sounds | Mr White</title>
+<link rel="stylesheet" href="y34-lesson.css">
+<link rel="stylesheet" href="y34-demos.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
+
+<div class="top">
+  <a class="home" href="sequencing-sounds.html"><span data-ph="arrow-left"></span>Unit</a>
+  <span class="unit">Sequencing sounds<b>Lesson 1</b></span>
+  <span class="fc">Slide <b id="fc">01</b> / <span id="ft">9</span></span>
+  <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
+</div>
+
+<div class="area">
+<section class="part " data-name="Title">
+  <div class="panel title-panel">
+    <p class="kick">Year 3 and 4 computing</p>
+    <h1>Meet Scratch</h1>
+    <p class="kick lab">We are learning to</p>
+    <p class="sub">name the parts of Scratch and say what a block does.</p>
+  </div>
+</section>
+<section class="part " data-name="Parts of Scratch">
+  <h2 style="margin-bottom:22px">Three parts to know</h2>
+  <div class="grid g2" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card pp" data-s="1"><span data-ph="image" style="font-size:64px"></span><h3>The stage</h3><p>Where you watch your program run.</p></div>
+    <div class="card pp" data-s="2"><span data-ph="ghost" style="font-size:64px"></span><h3>A sprite</h3><p>A character or object on the stage. A sprite does what the blocks say.</p></div>
+    <div class="card pp" data-s="3"><span data-ph="puzzle-piece" style="font-size:64px"></span><h3>Blocks</h3><p>Pieces of code that snap together. Each block does one job.</p></div>
+  </div>
+  <div class="banner pp" data-s="4"><span data-ph="lightbulb"></span>The colour of a block tells you its group, like Motion or Sound.</div>
+</section>
+<section class="part " data-name="Click a block">
+  <h2>Click a block. See what it does.</h2>
+  <div class="sx"></div>
+</section>
+<section class="part " data-name="Key words">
+<h2>Key words</h2>
+  <div class="grid g2"><div class="card def pp" data-s="1"><h3 class="m" style="font-size:46px">Scratch</h3><p>A programming language made of blocks that snap together.</p></div><div class="card def pp" data-s="2"><h3 class="m" style="font-size:46px">stage</h3><p>The area where the sprites and backdrop appear.</p></div><div class="card def pp" data-s="3"><h3 class="m" style="font-size:46px">sprite</h3><p>A character or object that you can program.</p></div><div class="card def pp" data-s="4"><h3 class="m" style="font-size:46px">block</h3><p>One piece of code that does one job.</p></div></div>
+</section>
+<section class="part mk" data-name="Make">
+  <h2>Make: try some blocks</h2>
+  <div class="split">
+    <div class="stps"><div class="stp pp" data-s="1"><span class="n">1</span><span>Open Scratch and choose a sprite.</span></div><div class="stp pp" data-s="2"><span class="n">2</span><span>Choose a backdrop for the stage.</span></div><div class="stp pp" data-s="3"><span class="n">3</span><span>Click a Motion block. Say what it did.</span></div><div class="stp pp" data-s="4"><span class="n">4</span><span>Try one Looks block and one Sound block.</span></div></div>
+    <div>
+      <p class="need"><b>YOU NEED</b>Scratch and your login</p>
+      <div class="timer" data-time="600"><span class="t">10:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div>
+    </div>
+  </div>
+  <div class="banner pp" data-s="5"><span data-ph="lightbulb"></span>Write one thing each block did. Be ready to share.</div>
+</section>
+<section class="part " data-name="Check">
+  <h2>Check your learning</h2>
+  <div class="qs"><div class="q pp" data-s="1"><span data-ph="image"></span>Can you point to the stage?</div><div class="q pp" data-s="2"><span data-ph="ghost"></span>Can you point to a sprite?</div><div class="q pp" data-s="3"><span data-ph="puzzle-piece"></span>Can you name one block and say what it does?</div></div>
+</section>
+<section class="part " data-name="Check">
+<p class="exit-q">What is a sprite?</p>
+<div class="opts"><button class="opt yes" type="button">A character or object you can program<span class="tap">Tap to check</span><span class="res">Yes. A sprite does what its blocks say.</span></button><button class="opt no" type="button">The area where things appear<span class="tap">Tap to check</span><span class="res">No. That is the stage.</span></button><button class="opt no" type="button">One piece of code<span class="tap">Tap to check</span><span class="res">No. That is a block.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: more than one sprite.</div>
+</section>
+</div>
+
+<div class="foot">
+  <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
+  <div class="thread" id="cells"></div>
+  <div class="dots" id="dots"></div>
+  <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
+</div>
+</div>
+<script src="y34-lesson.js"></script>
+<script src="y34-demos.js"></script>
+</body>
+</html>

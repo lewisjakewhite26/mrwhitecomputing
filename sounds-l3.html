@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sequences | Sequencing sounds | Mr White</title>
+<link rel="stylesheet" href="y34-lesson.css">
+<link rel="stylesheet" href="y34-demos.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
+
+<div class="top">
+  <a class="home" href="sequencing-sounds.html"><span data-ph="arrow-left"></span>Unit</a>
+  <span class="unit">Sequencing sounds<b>Lesson 3</b></span>
+  <span class="fc">Slide <b id="fc">01</b> / <span id="ft">9</span></span>
+  <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
+</div>
+
+<div class="area">
+<section class="part " data-name="Title">
+  <div class="panel title-panel">
+    <p class="kick">Year 3 and 4 computing</p>
+    <h1>Sequences</h1>
+    <p class="kick lab">We are learning to</p>
+    <p class="sub">build a sequence of blocks and predict what it will do.</p>
+  </div>
+</section>
+<section class="part " data-name="Remember">
+  <h2>Remember lesson 2</h2>
+  <div class="qs">
+    <div class="q pp" data-s="1"><span data-ph="flag"></span>What starts a script?</div>
+    <div class="q pp" data-s="2"><span data-ph="ghost"></span>Can a program have more than one sprite?</div>
+    <div class="q pp" data-s="3"><span data-ph="puzzle-piece"></span>What is a script?</div>
+    <div class="banner pp" data-s="4"><span data-ph="lightbulb"></span>Today the order of the blocks matters.</div>
+  </div>
+</section>
+<section class="part " data-name="Build a sequence">
+  <h2>Build a sequence</h2>
+  <div class="sq" data-cfg='{"levels": [{"max": 3, "prompt": "Add up to three notes, then press Go."}]}'></div>
+</section>
+<section class="part " data-name="Predict">
+  <h2>Predict the sequence</h2>
+  <div class="sq" data-cfg='{"levels": [{"prefill": "CEG", "lock": true, "guess": true}, {"prefill": "GEC", "lock": true, "guess": true}, {"prefill": "ECG", "lock": true, "guess": true}]}'></div>
+</section>
+<section class="part " data-name="Key words">
+<h2>Key words</h2>
+  <div class="grid g2"><div class="card def pp" data-s="1"><h3 class="m" style="font-size:46px">sequence</h3><p>Instructions in a set order.</p></div><div class="card def pp" data-s="2"><h3 class="m" style="font-size:46px">order</h3><p>First, next, then last. A different order gives a different result.</p></div><div class="card def pp" data-s="3"><h3 class="m" style="font-size:46px">predict</h3><p>To say what will happen before you run the program.</p></div><div class="card def pp" data-s="4"><h3 class="m" style="font-size:46px">run</h3><p>To make a program do what its blocks say.</p></div></div>
+</section>
+<section class="part mk" data-name="Make">
+  <h2>Make: a three-note tune</h2>
+  <div class="split">
+    <div class="stps"><div class="stp pp" data-s="1"><span class="n">1</span><span>Start with when flag clicked.</span></div><div class="stp pp" data-s="2"><span class="n">2</span><span>Add three play note blocks under it.</span></div><div class="stp pp" data-s="3"><span class="n">3</span><span>Predict the order you will hear. Then run it.</span></div><div class="stp pp" data-s="4"><span class="n">4</span><span>Swap two blocks. Predict again, then run it.</span></div></div>
+    <div>
+      <p class="need"><b>YOU NEED</b>Scratch and your login</p>
+      <div class="timer" data-time="900"><span class="t">15:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div>
+    </div>
+  </div>
+  <div class="banner pp" data-s="5"><span data-ph="lightbulb"></span>Change the order of the blocks. How does the tune change?</div>
+</section>
+<section class="part " data-name="Check">
+  <h2>Check your learning</h2>
+  <div class="qs"><div class="q pp" data-s="1"><span data-ph="list-numbers"></span>Did you predict before you ran your tune?</div><div class="q pp" data-s="2"><span data-ph="shuffle"></span>What changed when you swapped two blocks?</div><div class="q pp" data-s="3"><span data-ph="music-notes"></span>Can you explain why the order matters?</div></div>
+</section>
+<section class="part " data-name="Check">
+<p class="exit-q">A script plays note C, then E, then G. Which note do you hear last?</p>
+<div class="opts"><button class="opt yes" type="button">G<span class="tap">Tap to check</span><span class="res">Yes. Blocks run from the top down, so G is last.</span></button><button class="opt no" type="button">C<span class="tap">Tap to check</span><span class="res">No. C is the first block, so it plays first.</span></button><button class="opt no" type="button">E<span class="tap">Tap to check</span><span class="res">No. E plays in the middle.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: repeating a sequence.</div>
+</section>
+</div>
+
+<div class="foot">
+  <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
+  <div class="thread" id="cells"></div>
+  <div class="dots" id="dots"></div>
+  <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
+</div>
+</div>
+<script src="y34-lesson.js"></script>
+<script src="y34-demos.js"></script>
+</body>
+</html>
