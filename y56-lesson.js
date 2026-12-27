@@ -20,8 +20,16 @@
   rm.addEventListener('click', function () { setCalm(!calm); });
   stage.classList.toggle('calm', calm); rm.setAttribute('aria-pressed', calm ? 'true' : 'false');
 
-  function fit() { stage.style.transform = 'scale(' + Math.min(innerWidth / 1600, innerHeight / 900) + ') translate(-800px,-450px)'; }
-  addEventListener('resize', fit); fit();
+  function fit() {
+    var vv = window.visualViewport;
+    var w = document.documentElement.clientWidth || innerWidth, h = innerHeight;
+    if (vv && vv.height) { h = Math.min(h, vv.height); w = Math.min(w, vv.width); }
+    stage.style.transform = 'scale(' + Math.min(w / 1600, h / 900) + ') translate(-800px,-450px)';
+  }
+  function fitSoon() { fit(); setTimeout(fit, 120); setTimeout(fit, 400); }
+  addEventListener('resize', fitSoon); addEventListener('orientationchange', fitSoon); addEventListener('pageshow', fitSoon); addEventListener('load', fitSoon);
+  if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  fitSoon();
 
   /* ---------- variable boxes ---------- */
   function roll(el, text, animate) {
