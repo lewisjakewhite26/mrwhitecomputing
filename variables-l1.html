@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Introducing variables | Variables in games | Mr White</title>
+<link rel="stylesheet" href="y56-lesson.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
+
+<div class="top">
+  <a class="home" href="variables-in-games.html"><span data-ph="arrow-left"></span>Unit</a>
+  <span class="unit">Variables in games<b>Lesson 1</b></span>
+  <span class="fc">Slide <b id="fc">01</b> / <span id="ft">9</span></span>
+  <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
+</div>
+
+<div class="area">
+<section class="part " data-name="Title">
+  <div class="panel title-panel">
+    <p class="kick">Year 5 and 6 computing</p>
+    <h1>Introducing variables</h1>
+    <p class="kick lab">We are learning to</p>
+    <p class="sub">explain what a variable is.</p>
+  </div>
+</section>
+
+<section class="part hook" data-name="Play a game">
+  <h2>Play for twenty seconds</h2>
+  <div class="split">
+    <div><div class="play" data-play data-show="score"></div></div>
+    <div class="qs">
+      <div class="q pp" data-s="1"><span data-ph="hash"></span>What number is changing?</div>
+      <div class="q pp" data-s="2"><span data-ph="cursor-click"></span>What makes it change?</div>
+      <div class="q pp" data-s="3"><span data-ph="memory"></span>Where does the computer keep it?</div>
+    </div>
+  </div>
+</section>
+
+<section class="part " data-name="Things that change">
+  <h2 style="margin-bottom:22px">Things that change in a game</h2>
+  <div class="grid g2">
+    <div class="card pp" data-s="1" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="trophy" style="font-size:56px;line-height:1"></span><div><h3>Score</h3><p>Goes up each time you catch a star.</p></div></div>
+    <div class="card pp" data-s="2" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="heart" style="font-size:56px;line-height:1"></span><div><h3>Lives</h3><p>Goes down each time you hit a bomb.</p></div></div>
+    <div class="card pp" data-s="3" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="timer" style="font-size:56px;line-height:1"></span><div><h3>Time left</h3><p>Counts down until the round ends.</p></div></div>
+    <div class="card pp" data-s="4" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="soccer-ball" style="font-size:56px;line-height:1"></span><div><h3>Goals</h3><p>In a football game on a screen, it goes up when a team scores.</p></div></div>
+  </div>
+  <div class="banner pp" data-s="5"><span data-ph="lightbulb"></span>The program has to remember every one of these values.</div>
+</section>
+
+<section class="part " data-name="What is a variable?">
+  <h2 style="font-size:58px;margin-bottom:22px">A variable is a named place that stores a value</h2>
+  <div class="split">
+    <div>
+      <div class="row3 pp" data-s="1"><span class="n">1</span><div><h3>Name</h3><p>What the program calls it, so it can find it again.</p></div></div>
+      <div class="row3 pp" data-s="2"><span class="n">2</span><div><h3>Value</h3><p>What is stored in it right now.</p></div></div>
+      <div class="row3 pp" data-s="3"><span class="n">3</span><div><h3>Change</h3><p>The value can change while the program runs.</p></div></div>
+    </div>
+    <div class="vm pp" data-s="1" data-name="score" data-start="0" data-btns="+1,set:0"></div>
+  </div>
+  <div class="banner pp" data-s="4"><span data-ph="hand-pointing"></span>Press change by 1. Did the name change, or the value?</div>
+</section>
+
+<section class="part " data-name="Numbers and words">
+  <h2>A value can be a number or a word</h2>
+  <div class="vmrow">
+    <div class="vm pp" data-s="1" data-name="score" data-start="12"></div>
+    <div class="vm pp" data-s="2" data-name="lives" data-start="3"></div>
+    <div class="vm pp" data-s="3" data-name="player" data-start="Ava"></div>
+  </div>
+  <div class="banner pp" data-s="4"><span data-ph="lightbulb"></span>Any of these can change while the game runs. That is why they are called variables.</div>
+</section>
+
+<section class="part " data-name="Key words">
+<h2>Key words</h2>
+  <div class="grid g2"><div class="card def pp" data-s="1"><h3 class="m" style="font-size:46px">variable</h3><p>A named place in a program that stores a value.</p></div><div class="card def pp" data-s="2"><h3 class="m" style="font-size:46px">name</h3><p>What we call the variable, so the program can find it.</p></div><div class="card def pp" data-s="3"><h3 class="m" style="font-size:46px">value</h3><p>The number or word the variable is storing right now.</p></div><div class="card def pp" data-s="4"><h3 class="m" style="font-size:46px">change</h3><p>To store a new value, such as adding 1 to the score.</p></div></div>
+</section>
+
+<section class="part mk" data-name="Make">
+  <h2>Make a score in Scratch</h2>
+  <div class="split">
+    <div class="stps">
+      <div class="stp pp" data-s="1"><span class="n">1</span><span>Open Scratch and start a new project.</span></div>
+      <div class="stp pp" data-s="2"><span class="n">2</span><span>Pick a sprite to click, such as a star.</span></div>
+      <div class="stp pp" data-s="3"><span class="n">3</span><span>Variables, Make a Variable, name it <span class="m">score</span>.</span></div>
+      <div class="stp pp" data-s="4"><span class="n">4</span><span>Flag clicked: set <span class="m">score</span> to 0.</span></div>
+      <div class="stp pp" data-s="5"><span class="n">5</span><span>Sprite clicked: change <span class="m">score</span> by 1. Test it.</span></div>
+    </div>
+    <div>
+      <p class="need"><b>YOU NEED</b>Scratch and your login</p>
+      <div class="code small"><div class="blk ev hat">when flag clicked</div><div class="blk va">set score to 0</div></div>
+      <div class="code small"><div class="blk ev hat">when this sprite clicked</div><div class="blk va">change score by 1</div></div>
+      <div class="timer" data-time="900"><span class="t">15:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="part " data-name="Check your project">
+  <h2>Check your project</h2>
+  <div class="qs tight">
+    <div class="q pp" data-s="1"><span data-ph="eye"></span>Can you see the score on the stage?</div>
+    <div class="q pp" data-s="2"><span data-ph="arrow-counter-clockwise"></span>Does it start at 0 each time you press the flag?</div>
+    <div class="q pp" data-s="3"><span data-ph="plus"></span>Does it go up by 1 each time you click the sprite?</div>
+    <div class="q pp" data-s="4"><span data-ph="pencil-simple"></span>Write in your book: A variable is...</div>
+  </div>
+  <div class="banner pp" data-s="5"><span data-ph="lightbulb"></span>Stuck? Tick the box next to the variable so its monitor shows on the stage.</div>
+</section>
+
+<section class="part " data-name="Check">
+<p class="exit-q">Which of these is a variable in a football game on a screen?</p>
+<div class="opts"><button class="opt yes" type="button">The number of goals scored<span class="tap">Tap to check</span><span class="res">Yes. It starts at 0 and changes each time a team scores.</span></button><button class="opt no" type="button">The colour of the pitch<span class="tap">Tap to check</span><span class="res">No. The pitch stays green, so nothing is changing.</span></button><button class="opt no" type="button">The shape of the ball<span class="tap">Tap to check</span><span class="res">No. The ball stays round, so nothing is changing.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: using variables to run a game.</div>
+</section>
+</div>
+
+<div class="foot">
+  <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
+  <div class="thread" id="cells"></div>
+  <div class="dots" id="dots"></div>
+  <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
+</div>
+</div>
+<script src="y56-lesson.js"></script>
+</body>
+</html>

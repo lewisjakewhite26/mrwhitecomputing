@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Improving a game | Variables in games | Mr White</title>
+<link rel="stylesheet" href="y56-lesson.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
+
+<div class="top">
+  <a class="home" href="variables-in-games.html"><span data-ph="arrow-left"></span>Unit</a>
+  <span class="unit">Variables in games<b>Lesson 3</b></span>
+  <span class="fc">Slide <b id="fc">01</b> / <span id="ft">9</span></span>
+  <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
+</div>
+
+<div class="area">
+<section class="part " data-name="Title">
+  <div class="panel title-panel">
+    <p class="kick">Year 5 and 6 computing</p>
+    <h1>Improving a game</h1>
+    <p class="kick lab">We are learning to</p>
+    <p class="sub">improve a game by using variables.</p>
+  </div>
+</section>
+
+<section class="part " data-name="Two games">
+  <h2 style="margin-bottom:18px">Which game would you keep playing?</h2>
+  <div style="display:grid;grid-template-columns:700px 700px;gap:40px">
+    <div><h3 style="margin-bottom:12px">Game A</h3><div class="play" data-play data-show="score,speed" data-harder="0" data-w="700" data-h="340" data-star="80"></div><p class="cap">Speed stays the same.</p></div>
+    <div><h3 style="margin-bottom:12px">Game B</h3><div class="play" data-play data-show="score,speed" data-harder="1" data-w="700" data-h="340" data-star="80"></div><p class="cap">Speed goes up by 1 each time you score.</p></div>
+  </div>
+  <div class="banner pp" data-s="1" style="margin-top:20px"><span data-ph="lightbulb"></span>Variables can make a game harder, fairer or more fun.</div>
+</section>
+
+<section class="part " data-name="Ideas">
+  <h2 style="margin-bottom:22px">Variables that improve a game</h2>
+  <div class="grid g2">
+    <div class="card pp" data-s="1" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="gauge" style="font-size:56px;line-height:1"></span><div><h3><span class="m">speed</span></h3><p>How fast things move. Add 1 each time you score so the game gets harder.</p></div></div>
+    <div class="card pp" data-s="2" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="timer" style="font-size:56px;line-height:1"></span><div><h3><span class="m">time</span></h3><p>Counts down from 30. When it reaches 0 the game ends.</p></div></div>
+    <div class="card pp" data-s="3" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="stack" style="font-size:56px;line-height:1"></span><div><h3><span class="m">level</span></h3><p>Goes up by 1 every 10 points, so players can see how far they got.</p></div></div>
+    <div class="card pp" data-s="4" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="trophy" style="font-size:56px;line-height:1"></span><div><h3><span class="m">high score</span></h3><p>Remembers the best score. It is not reset at the start, so it keeps your best.</p></div></div>
+  </div>
+</section>
+
+<section class="part " data-name="Link variables">
+  <h2>One click can change two variables</h2>
+  <div class="split wide">
+    <div><div class="play" data-play data-show="score,speed" data-harder="1" data-switch="1" data-w="760" data-h="360"></div></div>
+    <div>
+      <div class="code pp" data-s="1"><div class="blk ev hat">when this sprite clicked</div><div class="blk va">change score by 1</div><div class="blk va">change speed by 1</div></div>
+      <p class="pp" data-s="2" style="font-size:32px">Switch it off and press the star, and only score changes. Switch it on and both change.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part " data-name="Plan">
+  <h2>Plan your improvement</h2>
+  <table class="tbl pp" data-s="1">
+    <tr><th>Variable</th><th>Starts at</th><th>Changes when</th><th>What it does</th></tr>
+    <tr><td>speed</td><td>5</td><td>the star is clicked</td><td>Makes the game harder</td></tr>
+  </table>
+  <div class="qs tight" style="margin-top:16px">
+    <div class="q pp" data-s="2"><span data-ph="pencil-simple"></span>Which variable will you add? Choose one.</div>
+    <div class="q pp" data-s="3"><span data-ph="flag"></span>What does it start at?</div>
+    <div class="q pp" data-s="4"><span data-ph="target"></span>What changes it, and what does that do to the game?</div>
+  </div>
+</section>
+
+<section class="part mk" data-name="Make">
+  <h2>Improve your game from lesson 2</h2>
+  <div class="grid g3">
+    <div class="card pp" data-s="1"><h3>A: <span class="m">speed</span></h3><div class="code small"><div class="blk va">set speed to 5</div><div class="blk mo">move speed steps</div><div class="blk va">change speed by 1</div></div><p class="cap">Move by speed. Add 1 each click.</p></div>
+    <div class="card pp" data-s="2"><h3>B: <span class="m">time</span></h3><div class="code small"><div class="blk va">set time to 30</div><div class="blk co">wait 1 seconds</div><div class="blk va">change time by -1</div></div><p class="cap">Repeat until time = 0, then stop all.</p></div>
+    <div class="card pp" data-s="3"><h3>C: <span class="m">high score</span></h3><div class="code small"><div class="blk co">if score &gt; high score</div><div class="blk va i1">set high score to score</div></div><p class="cap">Do not set it at the start.</p></div>
+  </div>
+  <div class="tl"><p>Finished early? Add a second variable.</p><div class="timer" data-time="1500"><span class="t">25:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div></div>
+</section>
+
+<section class="part " data-name="Test it">
+  <h2>Test and improve</h2>
+  <div class="qs tight">
+    <div class="q pp" data-s="1"><span data-ph="play"></span>Play it three times. Does everything reset each time?</div>
+    <div class="q pp" data-s="2"><span data-ph="gauge"></span>Is it harder or fairer? Say why.</div>
+    <div class="q pp" data-s="3"><span data-ph="users-three"></span>Ask a partner to play. What did they notice?</div>
+    <div class="q pp" data-s="4"><span data-ph="pencil-simple"></span>Fix one thing, then test again.</div>
+  </div>
+</section>
+
+<section class="part " data-name="Explain">
+  <h2>Explain your improvement</h2>
+  <div class="lines">
+    <div class="line pp" data-s="1">I added a variable called <span class="bl"></span></div>
+    <div class="line pp" data-s="2">It starts at <span class="bl"></span></div>
+    <div class="line pp" data-s="3">It changes when <span class="bl"></span></div>
+    <div class="line pp" data-s="4">This makes the game better because <span class="bl"></span></div>
+  </div>
+  <div class="banner pp" data-s="5"><span data-ph="users-three"></span>Say it to a partner, then write it in your book.</div>
+</section>
+
+<section class="part " data-name="Check">
+<p class="exit-q">A game gets faster every time you score. What should the program do?</p>
+<div class="opts"><button class="opt yes" type="button">Change speed by 1 each time you score<span class="tap">Tap to check</span><span class="res">Yes. The variable speed stores how fast things move, so changing it changes the game.</span></button><button class="opt no" type="button">Set lives to 0 each time you score<span class="tap">Tap to check</span><span class="res">No. That would end the game as soon as you scored.</span></button><button class="opt no" type="button">Set speed to 0 when the green flag is clicked<span class="tap">Tap to check</span><span class="res">No. A speed of 0 means nothing moves.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next: designing a game of your own.</div>
+</section>
+</div>
+
+<div class="foot">
+  <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
+  <div class="thread" id="cells"></div>
+  <div class="dots" id="dots"></div>
+  <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
+</div>
+</div>
+<script src="y56-lesson.js"></script>
+</body>
+</html>

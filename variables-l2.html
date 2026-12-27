@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Variables in programming | Variables in games | Mr White</title>
+<link rel="stylesheet" href="y56-lesson.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
+
+<div class="top">
+  <a class="home" href="variables-in-games.html"><span data-ph="arrow-left"></span>Unit</a>
+  <span class="unit">Variables in games<b>Lesson 2</b></span>
+  <span class="fc">Slide <b id="fc">01</b> / <span id="ft">9</span></span>
+  <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
+</div>
+
+<div class="area">
+<section class="part " data-name="Title">
+  <div class="panel title-panel">
+    <p class="kick">Year 5 and 6 computing</p>
+    <h1>Variables in programming</h1>
+    <p class="kick lab">We are learning to</p>
+    <p class="sub">explain why a variable is used in a program.</p>
+  </div>
+</section>
+
+<section class="part " data-name="Remember">
+  <h2>Remember lesson 1</h2>
+  <div class="qs">
+    <div class="q pp" data-s="1"><span data-ph="question"></span>What is a variable?</div>
+    <div class="q pp" data-s="2"><span data-ph="tag"></span>What are the name and the value of a variable?</div>
+    <div class="q pp" data-s="3"><span data-ph="game-controller"></span>Name a variable in a game you know.</div>
+  </div>
+  <div class="banner pp" data-s="4"><span data-ph="lightbulb"></span>Today you will explain why programs need them.</div>
+</section>
+
+<section class="part " data-name="Set and change">
+  <h2>Two ways to give a variable a value</h2>
+  <div class="split">
+    <div>
+      <div class="code pp" data-s="1"><div class="blk va">set score to 0</div></div>
+      <p class="pp" data-s="1">Set puts in a new value. The old one is gone.</p>
+      <div style="height:30px"></div>
+      <div class="code pp" data-s="2"><div class="blk va">change score by 1</div></div>
+      <p class="pp" data-s="2">Change adds to the value. A negative number takes away.</p>
+    </div>
+    <div class="vm pp" data-s="1" data-name="score" data-start="5" data-btns="set:0,+1,-1"></div>
+  </div>
+  <div class="banner pp" data-s="3"><span data-ph="hand-pointing"></span>Try them in a different order. What happens to the value?</div>
+</section>
+
+<section class="part " data-name="Start at the start">
+  <h2>Why set a variable at the start?</h2>
+  <div class="split">
+    <div>
+      <div class="row3 pp" data-s="1"><span class="n">1</span><div><h3>Play a round</h3><p>Each round adds 5. Play two with the switch off.</p></div></div>
+      <div class="row3 pp" data-s="2"><span class="n">2</span><div><h3>What went wrong?</h3><p>Round 2 started at 5. It should start at 0.</p></div></div>
+      <div class="row3 pp" data-s="3"><span class="n">3</span><div><h3>Fix it</h3><p>Turn the switch on. Now every game starts at 0.</p></div></div>
+    </div>
+    <div class="restart" data-restart></div>
+  </div>
+  <div class="banner pp" data-s="4" style="position:absolute;left:0;right:0;bottom:0;margin:0;padding:16px 34px"><span data-ph="flag"></span>Always set your variables when the green flag is clicked.</div>
+</section>
+
+<section class="part " data-name="Variables decide">
+  <h2>Variables help a program decide</h2>
+  <div class="split">
+    <div>
+      <div class="code pp" data-s="1"><div class="blk ev hat">when flag clicked</div><div class="blk va">set score to 0</div><div class="blk co">forever</div><div class="blk co i1">if score &gt; 9 then</div><div class="blk lo i2">say You win</div></div>
+      <p class="pp" data-s="2">The program keeps checking score.</p>
+    </div>
+    <div class="vm pp" data-s="1" data-name="score" data-start="8" data-btns="+1,set:0" data-cond="&gt;9"></div>
+  </div>
+  <div class="banner pp" data-s="3"><span data-ph="brain"></span>Without a variable, the game could not remember how many stars you caught.</div>
+</section>
+
+<section class="part " data-name="Predict">
+  <h2>What is lives at the end?</h2>
+  <div class="split">
+    <div>
+      <div class="code pp" data-s="1"><div class="blk va">set lives to 3</div><div class="blk va">change lives by -1</div><div class="blk va">change lives by -1</div></div>
+      <p class="pp" data-s="2">Predict with a partner. What is the value of lives after the last block?</p>
+    </div>
+    <table class="tbl pp" data-s="3">
+      <tr><th>After block</th><th>lives</th></tr>
+      <tr class="pp" data-s="3"><td>1</td><td class="ans">3</td></tr>
+      <tr class="pp" data-s="4"><td>2</td><td class="ans">2</td></tr>
+      <tr class="pp" data-s="5"><td>3</td><td class="ans">1</td></tr>
+    </table>
+  </div>
+  <div class="banner pp" data-s="6"><span data-ph="heart"></span>One more change by -1 and lives reaches 0. The game could end.</div>
+</section>
+
+<section class="part mk" data-name="Make">
+  <h2>Add lives to your game</h2>
+  <div class="split">
+    <div class="stps">
+      <div class="stp pp" data-s="1"><span class="n">1</span><span>Open your game from lesson 1.</span></div>
+      <div class="stp pp" data-s="2"><span class="n">2</span><span>Make a variable called <span class="m">lives</span>.</span></div>
+      <div class="stp pp" data-s="3"><span class="n">3</span><span>Flag clicked: set <span class="m">lives</span> to 3.</span></div>
+      <div class="stp pp" data-s="4"><span class="n">4</span><span>Add a bomb sprite. When it is clicked: change <span class="m">lives</span> by -1.</span></div>
+      <div class="stp pp" data-s="5"><span class="n">5</span><span>If <span class="m">lives</span> = 0, say Game over and stop all.</span></div>
+    </div>
+    <div>
+      <div class="code small"><div class="blk ev hat">when flag clicked</div><div class="blk va">set lives to 3</div><div class="blk va">set score to 0</div><div class="blk co">forever</div><div class="blk co i1">if lives = 0 then</div><div class="blk lo i2">say Game over for 2 seconds</div><div class="blk co i2">stop all</div></div>
+      <div class="timer" data-time="1200"><span class="t">20:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="part " data-name="Check your project">
+  <h2>Check your project</h2>
+  <div class="qs tight">
+    <div class="q pp" data-s="1"><span data-ph="arrow-counter-clockwise"></span>Does lives start at 3 each time you press the flag?</div>
+    <div class="q pp" data-s="2"><span data-ph="heart"></span>Does clicking the bomb take away exactly 1 life?</div>
+    <div class="q pp" data-s="3"><span data-ph="check-square"></span>Does the game stop when lives reaches 0?</div>
+    <div class="q pp" data-s="4"><span data-ph="users-three"></span>Tell a partner: why does your game need a variable for lives?</div>
+  </div>
+  <div class="banner pp" data-s="5"><span data-ph="lightbulb"></span>Stuck? Watch the monitor. It shows what the variable holds right now.</div>
+</section>
+
+<section class="part " data-name="Check">
+<p class="exit-q">Why does a game use a variable for lives?</p>
+<div class="opts"><button class="opt yes" type="button">So the game can remember how many lives are left<span class="tap">Tap to check</span><span class="res">Yes. The value is stored, changed by 1 when you lose a life, and checked for 0.</span></button><button class="opt no" type="button">So the sprite looks better on the stage<span class="tap">Tap to check</span><span class="res">No. A variable stores a value. It does not change how a sprite looks.</span></button><button class="opt no" type="button">So the game can play music<span class="tap">Tap to check</span><span class="res">No. Sound is a different job. Lives needs a value that can change.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: improving your game.</div>
+</section>
+</div>
+
+<div class="foot">
+  <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
+  <div class="thread" id="cells"></div>
+  <div class="dots" id="dots"></div>
+  <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
+</div>
+</div>
+<script src="y56-lesson.js"></script>
+</body>
+</html>
