@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Variables in programming | Variables in games | Mr White</title>
+<title>Add a score | Variables in games | Mr White</title>
 <link rel="stylesheet" href="y56-lesson.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
 <canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
 
 <div class="top">
-  <a class="home" href="index.html#/t/s1"><span data-ph="arrow-left"></span>Unit</a>
+  <a class="home" href="index.html#/t/s1/y56/p"><span data-ph="arrow-left"></span>Unit</a>
   <span class="unit">Variables in games<b>Lesson 2</b></span>
   <span class="fc">Slide <b id="fc">01</b> / <span id="ft">9</span></span>
   <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
@@ -22,9 +22,9 @@
 <section class="part " data-name="Title">
   <div class="panel title-panel">
     <p class="kick">Year 5 and 6 computing</p>
-    <h1>Variables in programming</h1>
+    <h1>Add a score</h1>
     <p class="kick lab">We are learning to</p>
-    <p class="sub">explain why a variable is used in a program.</p>
+    <p class="sub">add a score to a game and explain why it needs a variable.</p>
   </div>
 </section>
 
@@ -96,36 +96,37 @@
 </section>
 
 <section class="part mk" data-name="Make">
-  <h2>Add lives to your game</h2>
+  <h2>Add a score to the star game</h2>
   <div class="split">
     <div class="stps">
-      <div class="stp pp" data-s="1"><span class="n">1</span><span>Open your game from lesson 1.</span></div>
-      <div class="stp pp" data-s="2"><span class="n">2</span><span>Make a variable called <span class="m">lives</span>.</span></div>
-      <div class="stp pp" data-s="3"><span class="n">3</span><span>Flag clicked: set <span class="m">lives</span> to 3.</span></div>
-      <div class="stp pp" data-s="4"><span class="n">4</span><span>Add a bomb sprite. When it is clicked: change <span class="m">lives</span> by -1.</span></div>
-      <div class="stp pp" data-s="5"><span class="n">5</span><span>If <span class="m">lives</span> = 0, say Game over and stop all.</span></div>
+      <div class="stp pp" data-s="1"><span class="n">1</span><span>Scan the code with your iPad. The game already works, but it has no score.</span></div>
+      <div class="stp pp" data-s="2"><span class="n">2</span><span>Open the <span class="m">Star</span> script.</span></div>
+      <div class="stp pp" data-s="3"><span class="n">3</span><span>Flag clicked: set <span class="m">score</span> to 0.</span></div>
+      <div class="stp pp" data-s="4"><span class="n">4</span><span>Star touches the player: change <span class="m">score</span> by 1.</span></div>
+      <div class="stp pp" data-s="5"><span class="n">5</span><span>If <span class="m">score</span> = 5, end the game with a win.</span></div>
     </div>
     <div>
-      <div class="code small"><div class="blk ev hat">when flag clicked</div><div class="blk va">set lives to 3</div><div class="blk va">set score to 0</div><div class="blk co">forever</div><div class="blk co i1">if lives = 0 then</div><div class="blk lo i2">say Game over for 2 seconds</div><div class="blk co i2">stop all</div></div>
+      <a class="qrlink" id="qr" href="code-engine.html?u=game&amp;l=3" style="display:block;width:fit-content;padding:20px;border-radius:20px;background:#fff"></a>
+      <p class="need"><b>YOU NEED</b>One iPad each</p>
       <div class="timer" data-time="1200"><span class="t">20:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div>
     </div>
   </div>
 </section>
 
-<section class="part " data-name="Check your project">
-  <h2>Check your project</h2>
+<section class="part " data-name="Check your game">
+  <h2>Check your game</h2>
   <div class="qs tight">
-    <div class="q pp" data-s="1"><span data-ph="arrow-counter-clockwise"></span>Does lives start at 3 each time you press the flag?</div>
-    <div class="q pp" data-s="2"><span data-ph="heart"></span>Does clicking the bomb take away exactly 1 life?</div>
-    <div class="q pp" data-s="3"><span data-ph="check-square"></span>Does the game stop when lives reaches 0?</div>
-    <div class="q pp" data-s="4"><span data-ph="users-three"></span>Tell a partner: why does your game need a variable for lives?</div>
+    <div class="q pp" data-s="1"><span data-ph="arrow-counter-clockwise"></span>Does score start at 0 each time you press the flag?</div>
+    <div class="q pp" data-s="2"><span data-ph="plus"></span>Does catching one star add exactly 1?</div>
+    <div class="q pp" data-s="3"><span data-ph="check-square"></span>Does the game end with a win at 5?</div>
+    <div class="q pp" data-s="4"><span data-ph="users-three"></span>Tell a partner: why does your game need a variable for score?</div>
   </div>
-  <div class="banner pp" data-s="5"><span data-ph="lightbulb"></span>Stuck? Watch the monitor. It shows what the variable holds right now.</div>
+  <div class="banner pp" data-s="5"><span data-ph="lightbulb"></span>Finished? Change the winning score, or make each star worth more.</div>
 </section>
 
 <section class="part " data-name="Check">
-<p class="exit-q">Why does a game use a variable for lives?</p>
-<div class="opts"><button class="opt yes" type="button">So the game can remember how many lives are left<span class="tap">Tap to check</span><span class="res">Yes. The value is stored, changed by 1 when you lose a life, and checked for 0.</span></button><button class="opt no" type="button">So the sprite looks better on the stage<span class="tap">Tap to check</span><span class="res">No. A variable stores a value. It does not change how a sprite looks.</span></button><button class="opt no" type="button">So the game can play music<span class="tap">Tap to check</span><span class="res">No. Sound is a different job. Lives needs a value that can change.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: improving your game.</div>
+<p class="exit-q">Why does the star game use a variable for score?</p>
+<div class="opts"><button class="opt yes" type="button">So the game can remember how many stars you caught<span class="tap">Tap to check</span><span class="res">Yes. The value is stored, changed by 1 for each catch, and checked for 5.</span></button><button class="opt no" type="button">So the star looks better on the stage<span class="tap">Tap to check</span><span class="res">No. A variable stores a value. It does not change how a sprite looks.</span></button><button class="opt no" type="button">So the star falls down<span class="tap">Tap to check</span><span class="res">No. Moving is a different job. Score needs a value that can change.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: adding lives to the same game.</div>
 </section>
 </div>
 
@@ -136,6 +137,10 @@
   <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
 </div>
 </div>
+<script src="lib/qrcode.min.js"></script>
+<script>
+(function () { var a = document.getElementById("qr"); if (!a || !window.QRCode) return; new QRCode(a, { text: a.href, width: 230, height: 230, correctLevel: QRCode.CorrectLevel.M }); })();
+</script>
 <script src="y56-lesson.js"></script>
 </body>
 </html>

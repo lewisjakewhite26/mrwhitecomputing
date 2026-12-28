@@ -79,7 +79,7 @@
     });
     return first;
   }
-  function toSer(stacks) { return { blocks: { languageVersion: 0, blocks: stacks.map(function (st, i) { var j = chainJson(st); j.x = 24; j.y = 24 + i * 0; return j; }) } }; }
+  function toSer(stacks) { return { blocks: { languageVersion: 0, blocks: stacks.map(function (st, i) { var j = chainJson(st); j.x = 24; j.y = 24 + i * 130; return j; }) } }; }
   /* ---------- toolbox / tabs ---------- */
   function toolbox() {
     var c = []; (LES.blocks || []).forEach(function (t) { c.push({ kind: 'block', type: t }); }); return { kind: 'flyoutToolbox', contents: c };

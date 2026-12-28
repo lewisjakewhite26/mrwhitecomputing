@@ -13,7 +13,7 @@
 <canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
 
 <div class="top">
-  <a class="home" href="index.html#/t/s1"><span data-ph="arrow-left"></span>Unit</a>
+  <a class="home" href="index.html#/t/s1/y12/p"><span data-ph="arrow-left"></span>Unit</a>
   <span class="unit">Moving a robot<b>Lesson 2</b></span>
   <span class="fc">Slide <b id="fc">01</b> / <span id="ft">9</span></span>
   <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
@@ -30,28 +30,28 @@
 </section>
 <section class="part " data-name="Press the buttons">
   <h2>Press the buttons</h2>
-  <div class="rb" data-cfg='{"word": "commands", "levels": [{"start": [2, 2, 0], "explore": true, "prompt": "Press a button. Watch what the robot does."}]}'></div>
+  <div class="rb" data-cfg='{"word": "commands", "cmds": "FB", "levels": [{"start": [2, 2, 0], "explore": true, "prompt": "Press a button. Watch what the robot does."}]}'></div>
 </section>
-<section class="part " data-name="Four buttons">
-  <h2 style="margin-bottom:22px">The robot has four buttons</h2>
-  <div class="grid g2"><div class="card pp" data-s="1" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="arrow-up" style="font-size:64px;line-height:1;color:var(--fwd)"></span><div><h3>Forwards</h3><p>Moves one square the way the robot faces.</p></div></div><div class="card pp" data-s="2" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="arrow-down" style="font-size:64px;line-height:1;color:var(--bck)"></span><div><h3>Backwards</h3><p>Moves one square back. The robot does not turn round.</p></div></div><div class="card pp" data-s="3" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="arrow-arc-left" style="font-size:64px;line-height:1;color:var(--lft)"></span><div><h3>Turn left</h3><p>Turns the robot to the left. It stays on its square.</p></div></div><div class="card pp" data-s="4" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="arrow-arc-right" style="font-size:64px;line-height:1;color:var(--rgt)"></span><div><h3>Turn right</h3><p>Turns the robot to the right. It stays on its square.</p></div></div></div>
-  <div class="banner pp" data-s="5"><span data-ph="lightbulb"></span>Each button is a command. A command tells the robot what to do.</div>
+<section class="part " data-name="Two buttons">
+  <h2 style="margin-bottom:22px">The robot has two buttons today</h2>
+  <div class="grid g2"><div class="card pp" data-s="1" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="arrow-up" style="font-size:64px;line-height:1;color:var(--fwd)"></span><div><h3>Forwards</h3><p>Moves one square the way the robot faces.</p></div></div><div class="card pp" data-s="2" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="arrow-down" style="font-size:64px;line-height:1;color:var(--bck)"></span><div><h3>Backwards</h3><p>Moves one square back. The robot does not turn round.</p></div></div></div>
+  <div class="banner pp" data-s="3"><span data-ph="lightbulb"></span>Each button is a command. A command tells the robot what to do.</div>
 </section>
 <section class="part " data-name="Predict">
   <h2>Where will the robot stop?</h2>
-  <div class="rb" data-cfg='{"word": "commands", "levels": [{"start": [2, 2, 0], "prefill": "F", "lock": true, "guess": true, "max": 1, "prompt": "Tap the square where the robot will stop."}, {"start": [2, 3, 0], "prefill": "FF", "lock": true, "guess": true, "max": 2}, {"start": [2, 1, 0], "prefill": "B", "lock": true, "guess": true, "max": 1}, {"start": [2, 3, 0], "prefill": "FFB", "lock": true, "guess": true, "max": 3}]}'></div>
+  <div class="rb" data-cfg='{"word": "commands", "cmds": "FB", "levels": [{"start": [2, 2, 0], "prefill": "F", "lock": true, "guess": true, "max": 1, "prompt": "Tap the square where the robot will stop."}, {"start": [2, 3, 0], "prefill": "FF", "lock": true, "guess": true, "max": 2}, {"start": [2, 1, 0], "prefill": "B", "lock": true, "guess": true, "max": 1}, {"start": [2, 3, 0], "prefill": "FFB", "lock": true, "guess": true, "max": 3}]}'></div>
 </section>
 <section class="part " data-name="Key words">
 <h2>Key words</h2>
-  <div class="grid g2"><div class="card def pp" data-s="1"><h3 class="m" style="font-size:46px">command</h3><p>An instruction that tells the robot what to do.</p></div><div class="card def pp" data-s="2"><h3 class="m" style="font-size:46px">forwards</h3><p>Moving one square the way the robot faces.</p></div><div class="card def pp" data-s="3"><h3 class="m" style="font-size:46px">backwards</h3><p>Moving one square back, without turning round.</p></div><div class="card def pp" data-s="4"><h3 class="m" style="font-size:46px">turn</h3><p>A turn left or right. The robot stays on its square.</p></div></div>
+  <div class="grid g2"><div class="card def pp" data-s="1"><h3 class="m" style="font-size:46px">command</h3><p>An instruction that tells the robot what to do.</p></div><div class="card def pp" data-s="2"><h3 class="m" style="font-size:46px">forwards</h3><p>Moving one square the way the robot faces.</p></div><div class="card def pp" data-s="3"><h3 class="m" style="font-size:46px">backwards</h3><p>Moving one square back, without turning round.</p></div></div>
 </section>
 <section class="part task" data-name="Task">
   <h2>Get the robot to the star</h2>
-  <div class="rb" data-cfg='{"word": "commands", "levels": [{"start": [0, 3, 0], "goal": [0, 2], "max": 2, "prompt": "Use one button to reach the star."}, {"start": [0, 3, 0], "goal": [0, 1], "max": 3}, {"start": [2, 1, 0], "goal": [2, 3], "max": 3, "prompt": "The star is behind the robot. Which button?"}, {"start": [2, 3, 0], "goal": [2, 0], "max": 4}]}'></div>
+  <div class="rb" data-cfg='{"word": "commands", "cmds": "FB", "levels": [{"start": [0, 3, 0], "goal": [0, 2], "max": 2, "prompt": "Use one button to reach the star."}, {"start": [0, 3, 0], "goal": [0, 1], "max": 3}, {"start": [2, 1, 0], "goal": [2, 3], "max": 3, "prompt": "The star is behind the robot. Which button?"}, {"start": [2, 3, 0], "goal": [2, 0], "max": 4}]}'></div>
 </section>
 <section class="part " data-name="Check">
 <p class="exit-q">What will the robot do if you press Backwards?</p>
-<div class="opts"><button class="opt yes" type="button">Move one square back<span class="tap">Tap to check</span><span class="res">Yes. Backwards moves the robot one square back.</span></button><button class="opt no" type="button">Turn round and go forwards<span class="tap">Tap to check</span><span class="res">No. The robot does not turn round when it goes backwards.</span></button><button class="opt no" type="button">Turn left<span class="tap">Tap to check</span><span class="res">No. Turn left is a different button.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: turning left and right.</div>
+<div class="opts"><button class="opt yes" type="button">Move one square back<span class="tap">Tap to check</span><span class="res">Yes. Backwards moves the robot one square back.</span></button><button class="opt no" type="button">Turn round and go forwards<span class="tap">Tap to check</span><span class="res">No. The robot does not turn round when it goes backwards.</span></button><button class="opt no" type="button">Go forwards two squares<span class="tap">Tap to check</span><span class="res">No. That is two squares forwards, not one square back.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: putting commands in a list.</div>
 </section>
 </div>
 

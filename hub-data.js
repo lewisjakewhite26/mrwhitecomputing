@@ -1,5 +1,7 @@
 /* Data behind the home page: units by half term, lessons and end points.
    Edit by hand. When a unit gains a lesson, add it here with the end points it covers. */
+/* The half term shown as "Now" on the home grid. Change this each half term. */
+window.HUB_NOW = 's1';
 window.HUB_DATA = [
  {
   "id": "a1",
@@ -81,7 +83,8 @@ window.HUB_DATA = [
       "ep": [
        "c"
       ],
-      "note": "Taught on the board this term: pupils explain and direct one child at the board. Using a mouse on their own waits for devices."
+      "note": "Taught on the board this term: pupils explain and direct one child at the board. Using a mouse on their own waits for devices.",
+      "status": "taught"
      },
      {
       "n": 4,
@@ -92,7 +95,8 @@ window.HUB_DATA = [
       "ep": [
        "d"
       ],
-      "note": "Taught on the board this term: the class finds the keys and directs the typist. Typing on their own waits for devices."
+      "note": "Taught on the board this term: the class finds the keys and directs the typist. Typing on their own waits for devices.",
+      "status": "taught"
      },
      {
       "n": 5,
@@ -103,7 +107,8 @@ window.HUB_DATA = [
       "ep": [
        "e"
       ],
-      "note": "Taught on the board this term, one child at a time on the on-screen keyboard."
+      "note": "Taught on the board this term, one child at a time on the on-screen keyboard.",
+      "status": "taught"
      },
      {
       "n": 6,
@@ -889,33 +894,46 @@ window.HUB_DATA = [
        "e2",
        "e4"
       ],
-      "note": ""
+      "note": "Key question: what makes a step exact enough for a robot? Common mistake: writing “make coffee” as one step. Pairs are numbered 1 to 16 on the live board."
      },
      {
       "n": 2,
       "extra": false,
       "t": "Meet the robot",
-      "d": "What each button does.",
+      "d": "Forwards and Backwards. What each button does.",
       "href": "robot-l1.html",
       "ep": [
        "e1"
       ],
-      "note": ""
+      "note": "Key question: what will this command do? Common mistake: thinking Backwards turns the robot round. Pupils predict before they press."
      },
      {
       "n": 3,
       "extra": false,
-      "t": "Left and right",
-      "d": "Turn the robot to face a new way.",
-      "href": "robot-l2.html",
+      "t": "Forwards and backwards",
+      "d": "Put commands in a list. A list of commands is a program.",
+      "href": "robot-l3.html",
       "ep": [
        "e1",
-       "e5"
+       "e3"
       ],
-      "note": ""
+      "note": "Key question: where will the robot end up? Common mistake: skipping ahead in the list. The robot does the commands in order."
      },
      {
       "n": 4,
+      "extra": false,
+      "t": "Left and right",
+      "d": "Turn the robot to face a new way. Be the robot.",
+      "href": "robot-l2.html",
+      "ep": [
+       "e1",
+       "e2",
+       "e5"
+      ],
+      "note": "Includes a floor grid activity where pupils act as the robot. Common mistake: using your own left when the robot faces you. Left and right belong to the way the robot faces."
+     },
+     {
+      "n": 5,
       "extra": false,
       "t": "Robot puzzles",
       "d": "Reach the star with Forwards, Backwards and turns.",
@@ -925,10 +943,22 @@ window.HUB_DATA = [
        "e3",
        "e5"
       ],
-      "note": ""
+      "note": "On levels 4 to 8, pupils predict where the robot will stop after they press Go. Levels 1 to 4 have no turns, so Year 1 can stop there."
      },
      {
-      "n": 5,
+      "n": 6,
+      "extra": false,
+      "t": "Plans, bugs and repeats",
+      "d": "Plan before building. Find and fix a bug. Meet repeat.",
+      "href": "robot-words.html",
+      "ep": [
+       "e4",
+       "e6"
+      ],
+      "note": "Teaches plan, bug, debug and repeat. Pupils draw an arrow plan on a whiteboard before they build. Common mistake: pressing blocks without a plan."
+     },
+     {
+      "n": 7,
       "extra": false,
       "t": "Plan a route",
       "d": "Plan first, then test. Use fewer blocks.",
@@ -938,10 +968,10 @@ window.HUB_DATA = [
        "e5",
        "e6"
       ],
-      "note": ""
+      "note": "Plan on a whiteboard first, then build. Levels 1 to 3 have no turns, for Year 1. Repeat is needed in the second to last level and helps in the last. Common mistake: counting squares instead of commands."
      },
      {
-      "n": 6,
+      "n": 8,
       "extra": false,
       "t": "Bugs and routes",
       "d": "Fix a program. Find two ways to the star.",
@@ -950,10 +980,10 @@ window.HUB_DATA = [
        "e5",
        "e7"
       ],
-      "note": ""
+      "note": "Tap the cross on a block to remove it. Levels 1 to 3 have no turns, for Year 1. Two routes must visit different squares. Ask which route used fewer blocks."
      },
      {
-      "n": 7,
+      "n": 9,
       "extra": false,
       "t": "Design a level",
       "d": "Make a puzzle for a friend to solve.",
@@ -961,7 +991,7 @@ window.HUB_DATA = [
       "ep": [
        "e6"
       ],
-      "note": ""
+      "note": "The level must be solvable before a friend can play it. Pupils swap iPads."
      }
     ]
    },
@@ -1123,47 +1153,58 @@ window.HUB_DATA = [
       "n": 1,
       "extra": false,
       "t": "Introducing variables",
-      "d": "Things that change in a game.",
+      "d": "What a variable is, and being one with a partner.",
       "href": "variables-l1.html",
       "ep": [
        "e1"
       ],
-      "note": ""
+      "note": "No building today. Pairs act out a variable on a whiteboard. Common mistake: adding to the old value when the command says set."
      },
      {
       "n": 2,
       "extra": false,
-      "t": "Variables in programming",
-      "d": "Name, set and change a variable.",
-      "href": "variables-l2.html",
-      "ep": [
-       "e1",
-       "e2"
-      ],
-      "note": ""
-     },
-     {
-      "n": 3,
-      "extra": false,
       "t": "Add a score",
-      "d": "Count the stars you catch.",
-      "href": "code-engine.html?u=game&l=3",
+      "d": "Set, change and check a variable in the star game.",
+      "href": "variables-l2.html",
       "ep": [
        "e2",
        "e3"
       ],
-      "note": ""
+      "note": "The slides have a QR code that opens the star game on iPads. Tapping the code opens it on the board."
      },
      {
-      "n": 4,
+      "n": 3,
       "extra": false,
       "t": "Add lives",
       "d": "Lose a life when a star is missed.",
       "href": "code-engine.html?u=game&l=4",
       "ep": [
+       "e2",
        "e3"
       ],
-      "note": ""
+      "note": "Carries on from the lesson 2 game on the same iPad. Common mistake: changing lives by 1 instead of -1."
+     },
+     {
+      "n": 0,
+      "extra": true,
+      "t": "Python",
+      "d": "Change real code and watch the game change.",
+      "href": "python.html",
+      "ep": [
+       "e2"
+      ],
+      "note": "Eight levels for anyone who has finished. The game already works and Start again always brings it back. Level 3 is good on the board with the whole class."
+     },
+     {
+      "n": 4,
+      "extra": false,
+      "t": "Build it in Scratch",
+      "d": "The same two variables, from a blank project.",
+      "href": "variables-l4.html",
+      "ep": [
+       "e3"
+      ],
+      "note": "Guest projects in Scratch do not save to an account, so finish and test in this lesson."
      },
      {
       "n": 5,
@@ -1175,7 +1216,7 @@ window.HUB_DATA = [
        "e4",
        "e5"
       ],
-      "note": ""
+      "note": "Back in our tool, using the game from lesson 3 on the same iPad."
      },
      {
       "n": 6,
@@ -1187,7 +1228,7 @@ window.HUB_DATA = [
        "e3",
        "e6"
       ],
-      "note": ""
+      "note": "Pupils answer two questions about why they used their variables."
      }
     ]
    }

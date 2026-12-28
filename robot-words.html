@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Plans, bugs and repeats | Moving a robot | Mr White</title>
+<link rel="stylesheet" href="y12-lesson.css">
+<link rel="stylesheet" href="y12-robot.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
+
+<div class="top">
+  <a class="home" href="index.html#/t/s1/y12/p"><span data-ph="arrow-left"></span>Unit</a>
+  <span class="unit">Moving a robot<b>Lesson 6</b></span>
+  <span class="fc">Slide <b id="fc">01</b> / <span id="ft">9</span></span>
+  <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
+</div>
+
+<div class="area">
+<section class="part " data-name="Title">
+  <div class="panel title-panel">
+    <p class="kick">Year 1 and 2 computing</p>
+    <h1>Plans, bugs and repeats</h1>
+    <p class="kick lab">We are learning to</p>
+    <p class="sub">plan a route before we build it, find and fix a bug, and use repeat.</p>
+  </div>
+</section>
+<section class="part " data-name="Remember">
+  <h2>Remember lesson 5</h2>
+  <div class="qs">
+    <div class="q pp" data-s="1"><span data-ph="list-numbers"></span>What is a program?</div>
+    <div class="q pp" data-s="2"><span data-ph="arrow-arc-left"></span>Does a turn move the robot to a new square?</div>
+    <div class="q pp" data-s="3"><span data-ph="compass"></span>The robot faces down. Which way does it face after Turn left?</div>
+    <div class="banner pp" data-s="4"><span data-ph="lightbulb"></span>Today we plan first, then build.</div>
+  </div>
+</section>
+<section class="part " data-name="Plan first">
+  <h2 style="margin-bottom:22px">Plan before you build</h2>
+  <div class="split">
+    <div>
+      <div class="row3 pp" data-s="1"><span class="n">1</span><div><h3>Look</h3><p>Find the robot and the star on the grid.</p></div></div>
+      <div class="row3 pp" data-s="2"><span class="n">2</span><div><h3>Draw</h3><p>On your whiteboard, draw one arrow for each command.</p></div></div>
+      <div class="row3 pp" data-s="3"><span class="n">3</span><div><h3>Check</h3><p>Point at each arrow. Follow the robot in your head.</p></div></div>
+    </div>
+    <div class="card pp" data-s="4"><h3>A plan comes first</h3><p>A plan is what you decide before you start. Then you build your program from the plan.</p></div>
+  </div>
+</section>
+<section class="part task" data-name="Plan task">
+  <h2>Plan it, then build it</h2>
+  <div class="rb" data-cfg='{"levels": [{"start": [2, 3, 0], "goal": [2, 0], "max": 4, "prompt": "Draw your plan on your whiteboard first. Then build it."}, {"start": [2, 0, 0], "goal": [2, 2], "max": 4, "prompt": "The star is behind the robot. Plan it, then build it."}, {"start": [0, 3, 0], "goal": [2, 2], "max": 5, "prompt": "This plan needs a turn. Draw it first."}, {"start": [4, 3, 0], "goal": [2, 1], "max": 5, "prompt": "Plan first. Which way must the robot turn?"}]}'></div>
+</section>
+<section class="part " data-name="What is a bug">
+  <h2 style="margin-bottom:22px">What is a bug?</h2>
+  <div class="grid g2"><div class="card pp" data-s="1" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="warning" style="font-size:64px;line-height:1;color:var(--fwd)"></span><div><h3>A bug</h3><p>A mistake in a program. The robot does not do what you wanted.</p></div></div><div class="card pp" data-s="2" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="magnifying-glass" style="font-size:64px;line-height:1;color:var(--lft)"></span><div><h3>Debug</h3><p>To find a bug and fix it.</p></div></div></div>
+  <div class="banner pp" data-s="3"><span data-ph="lightbulb"></span>Press Go and watch. The robot shows you where the program goes wrong.</div>
+</section>
+<section class="part task" data-name="Fix the bug">
+  <h2>Debug the program</h2>
+  <div class="rb" data-cfg='{"levels": [{"start": [2, 3, 0], "goal": [2, 0], "prefill": "FFB", "max": 4, "prompt": "This program has a bug. Tap a block to remove it, then fix the program."}, {"start": [0, 3, 0], "goal": [2, 3], "prefill": "LFF", "max": 3, "prompt": "This program has a bug. The star is to the right."}]}'></div>
+</section>
+<section class="part " data-name="Repeat">
+  <h2 style="margin-bottom:22px">Repeat does it again</h2>
+  <div class="grid g2">
+    <div class="card pp" data-s="1"><h3>Without repeat</h3><p>Forwards, Forwards, Forwards, Forwards.</p><p><b>4 blocks</b></p></div>
+    <div class="card pp" data-s="2"><h3>With repeat</h3><p>Repeat 4 times: Forwards.</p><p><b>2 blocks</b></p></div>
+  </div>
+  <div class="banner pp" data-s="3"><span data-ph="repeat"></span>A repeat block does the commands inside it again. You will use it in the next puzzles.</div>
+</section>
+<section class="part " data-name="Key words">
+<h2>Key words</h2>
+  <div class="grid g2"><div class="card def pp" data-s="1"><h3 class="m" style="font-size:46px">plan</h3><p>What you decide before you start building.</p></div><div class="card def pp" data-s="2"><h3 class="m" style="font-size:46px">bug</h3><p>A mistake in a program.</p></div><div class="card def pp" data-s="3"><h3 class="m" style="font-size:46px">debug</h3><p>To find a bug and fix it.</p></div><div class="card def pp" data-s="4"><h3 class="m" style="font-size:46px">repeat</h3><p>To do the same commands again.</p></div></div>
+</section>
+<section class="part task" data-name="Task">
+  <h2>Plan, build, debug</h2>
+  <div class="rb" data-cfg='{"levels": [{"start": [1, 3, 0], "goal": [3, 1], "max": 5, "prompt": "Plan on your whiteboard. Then build it."}, {"start": [0, 0, 1], "goal": [2, 2], "prefill": "FFLFF", "max": 5, "prompt": "Debug this program. The robot faces right."}, {"start": [4, 3, 0], "goal": [0, 3], "max": 4, "prompt": "Plan a route to the star on the left."}]}'></div>
+</section>
+<section class="part " data-name="Check">
+<p class="exit-q">What does debug mean?</p>
+<div class="opts"><button class="opt yes" type="button">Find a bug and fix it<span class="tap">Tap to check</span><span class="res">Yes. To debug is to find the mistake and fix it.</span></button><button class="opt no" type="button">Press Go again and again<span class="tap">Tap to check</span><span class="res">No. Pressing Go again does not fix a mistake.</span></button><button class="opt no" type="button">Make the robot go faster<span class="tap">Tap to check</span><span class="res">No. Debug is about mistakes, not speed.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: plan routes in the robot puzzles.</div>
+</section>
+</div>
+
+<div class="foot">
+  <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
+  <div class="thread" id="cells"></div>
+  <div class="dots" id="dots"></div>
+  <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
+</div>
+</div>
+<script src="y12-lesson.js"></script>
+<script src="y12-robot.js"></script>
+</body>
+</html>

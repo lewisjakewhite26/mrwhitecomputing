@@ -54,7 +54,7 @@
   button{font-family:var(--font)}
 
   /* ================= YEAR-GROUP PICKER ================= */
-  #view-picker{max-width:1080px;margin:0 auto;padding:clamp(28px,6vw,72px) clamp(20px,5vw,40px) 80px}
+  #view-picker{overflow-x:clip;max-width:1080px;margin:0 auto;padding:clamp(28px,6vw,72px) clamp(20px,5vw,40px) 80px}
   .pick-head h1{font-weight:700;font-size:clamp(2.4rem,5.4vw,3.8rem);letter-spacing:-0.03em;line-height:1.03;margin:0;text-wrap:balance}
   .pick-head .kick{font-weight:600;color:var(--proc);font-size:clamp(1rem,1.6vw,1.2rem);margin:0 0 10px}
   .pick-head .intro{font-size:clamp(1.15rem,1.9vw,1.45rem);color:var(--muted);line-height:1.5;max-width:60ch;margin:18px 0 0}
@@ -75,62 +75,106 @@
   .group .tag{font-size:.85rem;font-weight:600;color:var(--soft)}
   .group.ready .tag{color:var(--out)}
 
-  /* ================= HOME: HALF-TERM ACCORDION ================= */
-  #view-picker{max-width:1180px}
-  .hh-list{margin:clamp(28px,5vw,48px) 0 0;display:flex;flex-direction:column;gap:14px}
-  .hh-term{background:var(--paper);border:1px solid var(--paper-edge);border-radius:22px;box-shadow:var(--shadow-sm);transition:box-shadow .2s var(--ease)}
-  .hh-term[open]{box-shadow:var(--shadow-md)}
-  .hh-term>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:150px minmax(0,1fr) auto 28px;gap:20px;align-items:center;padding:22px 26px;border-radius:22px}
-  .hh-term>summary::-webkit-details-marker{display:none}
-  .hh-name{font-weight:700;font-size:1.5rem;letter-spacing:-0.02em}
-  .hh-units{margin:0;padding:0;list-style:none;color:var(--muted);font-size:.98rem;line-height:1.55}
-  .hh-units b{font-weight:600;color:var(--ink)}
-  .hh-units .nb{color:var(--soft)}
-  .hh-count{text-align:right;font-size:.88rem;font-weight:600;color:var(--out);line-height:1.5}
-  .hh-count span{display:block;color:var(--red)}
-  .hh-count.none{color:var(--soft)}
-  .hh-chev{width:28px;height:28px;color:var(--soft);transition:transform .25s var(--ease)}
-  .hh-term[open] .hh-chev{transform:rotate(180deg)}
-  .hh-body{padding:0 26px 26px;display:flex;flex-direction:column;gap:26px}
-  .hh-unit{border-top:1px solid var(--hair);padding-top:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px 32px}
-  .hh-uh{grid-column:1/-1}
-  .hh-uh .yl{margin:0 0 4px;font-weight:600;color:var(--proc);font-size:.95rem}
-  .hh-uh h3{margin:0;font-size:1.5rem;letter-spacing:-0.02em}
-  .hh-uh p{margin:6px 0 0;color:var(--muted);line-height:1.5;max-width:74ch}
-  .hh-les{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-  .hh-les>li>a{display:grid;grid-template-columns:36px minmax(0,1fr) 18px;gap:12px;align-items:start;padding:11px 12px;border-radius:14px;border:1px solid var(--paper-edge);background:var(--paper);color:var(--ink);text-decoration:none;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
-  .hh-les>li>a:hover{border-color:color-mix(in srgb,var(--proc) 40%,var(--paper-edge));box-shadow:var(--shadow-sm)}
-  .hh-les .no{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:.9rem;background:color-mix(in srgb,var(--proc) 11%,var(--paper));color:var(--proc)}
-  .hh-les .ex .no{background:color-mix(in srgb,var(--soft) 14%,var(--paper));color:var(--soft)}
-  .hh-les b{display:block;font-weight:600;line-height:1.3}
-  .hh-les small{display:block;margin-top:2px;color:var(--muted);font-size:.86rem;line-height:1.4}
-  .hh-les svg{width:16px;height:16px;margin-top:10px;color:var(--soft)}
-  .hh-more{margin-top:10px;font-size:.92rem}
-  .hh-more a{color:var(--in);font-weight:600}
-  .hh-sheets{display:block;margin:4px 0 0 60px;font-size:.84rem}
-  .hh-sheets a{color:var(--in)}
-  .hh-ep h4{margin:0 0 8px;font-size:1.02rem}
-  .hh-scroll{overflow-x:auto;border:1px solid var(--paper-edge);border-radius:14px;background:var(--paper)}
-  .hh-t{width:100%;border-collapse:collapse;font-size:.9rem}
-  .hh-t th,.hh-t td{padding:9px 10px;border-bottom:1px solid var(--hair);text-align:center;vertical-align:middle}
-  .hh-t th{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:700;white-space:nowrap}
-  .hh-t th:first-child,.hh-t td:first-child{text-align:left;white-space:nowrap;font-weight:700;color:var(--proc);width:1%}
-  .hh-t td.t{text-align:left;line-height:1.35;min-width:200px}
-  .hh-t tr:last-child td{border-bottom:0}
-  .hh-t .dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--proc)}
-  .hh-t .gap{display:block;margin-top:2px;color:var(--red);font-weight:700;font-size:.82rem}
-  .hh-nb{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
-  .hh-nb li{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;line-height:1.4;color:var(--muted);font-size:.92rem}
-  .hh-nb i{font-style:normal;font-weight:700;color:var(--soft)}
-  .hh-soon{margin:0 0 12px;color:var(--soft);font-weight:600}
-  @media (max-width:860px){
-    .hh-term>summary{grid-template-columns:minmax(0,1fr) 28px;gap:8px 12px}
-    .hh-units{grid-column:1/-1;grid-row:2}
-    .hh-count{grid-column:1;text-align:left;grid-row:3}
-    .hh-chev{grid-column:2;grid-row:1}
-    .hh-unit{grid-template-columns:minmax(0,1fr)}
+  /* ================= HOME: UNIT GRID ================= */
+  body:has(#view-picker.on){background:#f2f5fa}
+  #view-picker{--hx-ink:#141b2d;--hx-mut:#566179;--hx-line:#dbe2ef;--hx-ease:cubic-bezier(.22,1,.36,1);--hx-io:cubic-bezier(.65,0,.35,1);
+    --hx-serif:ui-serif,"New York","Iowan Old Style","Charter",Georgia,serif;max-width:1240px;color:var(--hx-ink)}
+  #view-picker .y12{--c:#087a68} #view-picker .y34{--c:#a65204} #view-picker .y56{--c:#3452d1}
+  .hx-head{margin-bottom:clamp(26px,4vw,44px)}
+  .hx-kick{margin:0 0 14px;font-size:.95rem;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--hx-mut)}
+  .hx-head h1{margin:0;font-family:var(--hx-serif);font-weight:600;font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:-.03em;line-height:1}
+  .hx-head p.intro{margin:16px 0 0;font-size:clamp(1.1rem,1.7vw,1.3rem);color:var(--hx-mut);max-width:52ch;line-height:1.45}
+  .hx-grid{display:grid;grid-template-columns:170px repeat(6,minmax(0,1fr));column-gap:12px;row-gap:12px;align-items:stretch}
+  .hx-th{padding:0 4px 10px;font-weight:650;font-size:.98rem;color:var(--hx-mut);border-bottom:1.5px solid var(--hx-line);position:relative;display:flex;align-items:flex-end;gap:8px;min-height:44px}
+  .hx-th.now{color:var(--hx-ink);border-bottom-color:var(--hx-ink)}
+  .hx-th .nw{margin-left:auto;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--hx-ink)}
+    .hx-rl{display:flex;flex-direction:column;justify-content:center;padding-right:10px;position:relative}
+  .hx-rl b{font-family:var(--hx-serif);font-weight:600;font-size:1.28rem;line-height:1.15;letter-spacing:-.01em;color:var(--c)}
+  .hx-rl span{margin-top:4px;font-size:.88rem;color:var(--hx-mut)}
+  .hx-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:112px;padding:16px 15px 14px;border-radius:16px;background:#fff;border:1px solid var(--hx-line);position:relative;overflow:hidden;
+    box-shadow:0 1px 0 rgba(20,27,45,.03);transition:transform .4s var(--hx-ease),box-shadow .4s var(--hx-ease),background-color .4s var(--hx-ease),border-color .4s var(--hx-ease),color .4s var(--hx-ease);
+    animation:hx-rise .8s var(--hx-ease) both;animation-delay:calc(var(--col) * 45ms + var(--row) * 90ms + 80ms);-webkit-tap-highlight-color:transparent}
+  @keyframes hx-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .hx-tile::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--c);transition:height .35s var(--hx-ease)}
+  @media (hover:hover){.hx-tile:hover{transform:translateY(-3px);box-shadow:0 14px 28px -14px rgba(20,27,45,.28),0 3px 8px -4px rgba(20,27,45,.12);border-color:#c5cfe2}.hx-tile:hover::before{height:7px}}
+  .hx-tile:active{transform:translateY(-1px) scale(.985);transition-duration:.12s}
+  .hx-tile:focus-visible{outline:2.5px solid var(--c);outline-offset:3px}
+  .hx-tile .hx-tl{display:none;font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--hx-mut)}
+  .hx-tile .hx-tt{overflow-wrap:anywhere;hyphens:auto;font-family:var(--hx-serif);font-weight:600;font-size:1.12rem;line-height:1.18;letter-spacing:-.005em;text-wrap:balance}
+  .hx-tile .hx-tm{margin-top:auto;font-size:.88rem;color:var(--hx-mut);transition:color .4s var(--hx-ease)}
+  .hx-tile[aria-pressed="true"]{background:var(--hx-ink);border-color:var(--hx-ink);color:#fff;transform:translateY(-3px);box-shadow:0 18px 34px -14px rgba(20,27,45,.5)}
+  .hx-tile[aria-pressed="true"] .hx-tm,.hx-tile[aria-pressed="true"] .hx-tl{color:#aeb9d3}
+  .hx-tile.soon{background:transparent;border:1.5px dashed #8f9bb5;box-shadow:none}
+  .hx-tile.soon::before{opacity:.35}
+  .hx-tile.soon .hx-tt{color:#4d5873}
+  .hx-tile.soon[aria-pressed="true"]{background:var(--hx-ink);border:1.5px solid var(--hx-ink)}
+  .hx-tile.soon[aria-pressed="true"] .hx-tt{color:#fff}
+  .hx-pw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--hx-io);margin-top:22px}
+  .hx-pw.open{grid-template-rows:1fr}
+  .hx-pi{--sp:min(50px,clamp(20px,5vw,40px));overflow:hidden;min-height:0;padding:0 var(--sp) 80px;margin:0 calc(var(--sp) * -1) -80px}
+  .hx-panel{overflow:hidden;background:#fff;border:1px solid var(--hx-line);border-radius:26px;padding:clamp(24px,3.4vw,44px);box-shadow:0 30px 60px -34px rgba(20,27,45,.32);opacity:0;transform:translateY(10px);transition:opacity .5s var(--hx-ease) .12s,transform .6s var(--hx-ease) .12s}
+  .hx-pw.open .hx-panel{opacity:1;transform:none}
+  .hx-ph{display:flex;gap:28px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid var(--hx-line)}
+  .hx-ph .k{margin:0 0 8px;font-size:.92rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+  .hx-ph h2{margin:0;font-family:var(--hx-serif);font-weight:600;font-size:clamp(1.9rem,3.6vw,2.8rem);letter-spacing:-.02em;line-height:1.05}
+  .hx-ph p{margin:12px 0 0;color:var(--hx-mut);line-height:1.5;max-width:62ch}
+  .hx-tabs{position:relative;display:flex;gap:14px}
+  .hx-tabs button{all:unset;cursor:pointer;box-sizing:border-box;min-height:44px;padding:12px 8px 14px;font-weight:650;font-size:1.02rem;color:var(--hx-mut);transition:color .3s var(--hx-ease)}
+  .hx-tabs button{white-space:nowrap}
+  @media (max-width:480px){.hx-tabs{gap:4px}.hx-tabs button{font-size:.94rem;padding-left:6px;padding-right:6px}}
+  .hx-tabs button[hidden],.hx-tabs[hidden]{display:none}
+  .hx-tabs button:hover{color:var(--hx-ink)}
+  .hx-tabs button[aria-selected="true"]{color:var(--hx-ink)}
+  .hx-tabs button:focus-visible{outline:2.5px solid var(--c);outline-offset:3px;border-radius:4px}
+  .hx-tabs i{position:absolute;left:0;bottom:0;height:3px;border-radius:3px;background:var(--c);width:var(--w,40px);transform:translateX(var(--x,0));transition:transform .5s var(--hx-ease),width .5s var(--hx-ease)}
+  .hx-body{padding-top:14px}
+  @keyframes hx-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .hx-les{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:44px}
+  .hx-les li{border-bottom:1px solid var(--hx-line);animation:hx-fade .55s var(--hx-ease) both;animation-delay:calc(var(--i,0) * 45ms + 120ms)}
+  .hx-les a.l{display:grid;grid-template-columns:52px minmax(0,1fr) 22px;gap:6px 6px;align-items:baseline;padding:18px 8px 18px 6px;color:inherit;text-decoration:none;border-radius:12px;position:relative;transition:background-color .35s var(--hx-ease),padding .35s var(--hx-ease)}
+  @media (hover:hover){.hx-les a.l:hover{background:#f4f7fc;padding-left:14px}.hx-les a.l:hover .n{color:var(--c)}.hx-les a.l:hover svg{opacity:1;transform:none}}
+  .hx-les a.l:focus-visible{outline:2.5px solid var(--c);outline-offset:-2px}
+  .hx-les .n{font-family:var(--hx-serif);font-size:2rem;line-height:1;font-weight:500;color:#6b7690;transition:color .35s var(--hx-ease)}
+  .hx-les b{display:block;font-weight:650;font-size:1.08rem;line-height:1.28}
+  .hx-les small{display:block;margin-top:4px;color:var(--hx-mut);font-size:.93rem;line-height:1.42}
+  .hx-les.nt .l{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px;align-items:baseline;padding:18px 8px 18px 6px}
+  .hx-les.nt small{color:#4d5873}
+  .hx-les svg{width:18px;height:18px;align-self:center;color:var(--c);opacity:.4;transform:none;transition:opacity .35s var(--hx-ease),transform .45s var(--hx-ease)}
+  .hx-les .sh{display:block;margin:-8px 0 14px 58px;font-size:.88rem}
+  .hx-les .sh a{color:var(--c);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+  .hx-les li.ex .n{color:#8590a8}
+  .hx-more{margin:22px 0 0}
+  .hx-more a{color:var(--c);font-weight:650;text-underline-offset:3px}
+  .hx-soon{margin:22px 0 4px;font-family:var(--hx-serif);font-size:1.5rem;color:var(--hx-mut)}
+  .hx-ep{margin:0;padding:0;list-style:none}
+  .hx-ep li{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:14px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--hx-line);animation:hx-fade .55s var(--hx-ease) both;animation-delay:calc(var(--i,0) * 35ms + 100ms)}
+  .hx-ep .y{font-size:.82rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--hx-mut)}
+  .hx-ep .t{line-height:1.4}
+  .hx-ep .gap.tb{color:#8a5a00}
+  .hx-ep .gap{display:block;margin-top:2px;font-size:.88rem;font-weight:700;color:#b3261e}
+  .hx-ep .ls{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:flex-end}
+  .hx-ep .ls a{display:inline-flex;align-items:center;min-height:44px;color:var(--c);font-weight:700;font-size:.95rem;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+  @media (max-width:1100px){
+    .hx-grid{grid-template-columns:minmax(0,1fr);row-gap:10px}
+    .hx-grid>.hx-sp,.hx-th{display:none}
+    .hx-rl{margin-top:20px;padding:0 0 6px;flex-direction:row;align-items:baseline;gap:12px}
+    .hx-rl:first-of-type{margin-top:0}
+    .hx-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .hx-tile .hx-tl{display:block}
+    .hx-les{grid-template-columns:minmax(0,1fr)}
   }
-  @media (max-width:1100px){ .hh-unit{grid-template-columns:minmax(0,1fr)} .hh-t td.t{min-width:0} }
+  @media (max-width:640px){ .hx-row{grid-template-columns:repeat(2,minmax(0,1fr))} .hx-ep li{grid-template-columns:minmax(0,1fr)} .hx-ep .ls{justify-content:flex-start} }
+  @media (min-width:1101px){ .hx-row{display:contents} }
+  @media (min-width:1600px){
+    #view-picker{max-width:min(1760px,94vw)}
+    .hx-grid{grid-template-columns:200px repeat(6,minmax(0,1fr));column-gap:16px;row-gap:16px}
+    .hx-tile{min-height:140px;padding:20px 18px 18px}
+    .hx-tile .hx-tt{font-size:1.45rem}.hx-tile .hx-tm{font-size:1.05rem}
+    .hx-th{font-size:1.15rem}.hx-rl b{font-size:1.55rem}.hx-rl span{font-size:1.02rem}
+    .hx-les b{font-size:1.28rem}.hx-les small{font-size:1.08rem}.hx-les .n{font-size:2.4rem}
+    .hx-ep .t{font-size:1.15rem}
+  }
+  .hx-grid.still .hx-tile{animation:none}
 
   .hub-back{
     display:inline-flex;align-items:center;gap:6px;background:none;border:0;cursor:pointer;
@@ -659,12 +703,13 @@
 
 <!-- ================= YEAR-GROUP PICKER ================= -->
 <section id="view-picker" class="view">
-  <div class="pick-head">
-    <p class="kick">Hartburn Computing</p>
+  <div class="hx-head">
+    <p class="hx-kick">Hartburn Computing</p>
     <h1>Computing units</h1>
-    <p class="intro">Open a half term to see its unit for each year group, with the lessons and the end points they cover.</p>
+    <p class="intro">One unit for every year group, every half term. Choose a unit to see its lessons.</p>
   </div>
-  <div class="hh-list" id="hh-list"></div>
+  <div class="hx-grid" id="hx-grid"></div>
+  <div class="hx-pw" id="hx-pw"><div class="hx-pi"><div class="hx-panel" id="hx-panel"></div></div></div>
 </section>
 
 <!-- ================= HUB ================= -->
@@ -2272,7 +2317,7 @@ window.HB_GAUGE = (function(){
     for(var k in views){ views[k].classList.toggle('on', k === v); }
     document.body.style.overflow = (v === 'deck' || v === 'deck2') ? 'hidden' : 'auto';
     try{
-      if(v === 'picker' && openTermId){ openTerm(openTermId); }
+      if(v === 'picker' && openTermId){ openTerm(openTermId, parts[2], parts[3]); }
       else if(v === 'hub'){ buildHub(group); window.scrollTo(0,0); }
       else if(v === 'deck'){ initDeck(); go(slide, 0, true); }
       else if(v === 'deck2'){ window.HB_DECK.open(unit, slide); }
@@ -2439,52 +2484,124 @@ window.HB_GAUGE = (function(){
       endpoints:ENDPOINTS.y56
     }
   };
-  /* ---------- home: half-term accordion, from hub-data.js ---------- */
-  var HH_CHEV = '<svg class="hh-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-  var HH_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
-  function hhGaps(u){
-    if(!u.built) return 0;
-    return u.eps.filter(function(e){ return !u.lessons.some(function(l){ return (l.ep || []).indexOf(e[0]) > -1; }); }).length;
-  }
-  function hhUnit(u){
-    var h = '<div class="hh-unit"><div class="hh-uh"><p class="yl">' + u.yl + '</p><h3>' + u.title + '</h3><p>' + u.strand + (u.enquiry ? '. Enquiry question: ' + u.enquiry : '') + '</p></div>';
-    if(!u.built){
-      h += '<div><p class="hh-soon">Not built yet</p></div><div class="hh-ep"><h4>End points to cover</h4><ul class="hh-nb">' +
-        u.eps.map(function(e){ return '<li><i>' + e[1] + '</i><span>' + e[2] + '</span></li>'; }).join('') + '</ul></div></div>';
-      return h;
-    }
-    h += '<div><ol class="hh-les">' + u.lessons.map(function(l){
-      var tag = l.extra ? 'Extra' : l.n;
-      return '<li class="' + (l.extra ? 'ex' : '') + '"><a href="' + l.href + '"><span class="no">' + (l.extra ? '+' : l.n) + '</span><span><b>' + (l.extra ? 'Extra: ' : '') + l.t + '</b>' + (l.d ? '<small>' + l.d + '</small>' : '') + '</span>' + HH_ARROW + '</a>' +
-        (l.sheets ? '<span class="hh-sheets"><a href="' + l.sheets[0] + '">' + l.sheets[1] + '</a></span>' : '') + '</li>';
-    }).join('') + '</ol>' + (u.more ? '<p class="hh-more"><a href="' + u.more.href + '">' + u.more.label + '</a></p>' : '') + '</div>';
-    var cols = u.lessons.filter(function(l){ return !l.extra || (l.ep || []).length; });
-    h += '<div class="hh-ep"><h4>End points</h4><div class="hh-scroll"><table class="hh-t"><tr><th>Year</th><th style="text-align:left">End point</th>' +
-      cols.map(function(l){ return '<th title="' + l.t.replace(/"/g, '&quot;') + '">' + (l.extra ? 'Extra' : 'L' + l.n) + '</th>'; }).join('') + '</tr>' +
-      u.eps.map(function(e){
-        var hit = cols.filter(function(l){ return (l.ep || []).indexOf(e[0]) > -1; });
-        return '<tr><td>' + e[1] + '</td><td class="t">' + e[2] + (hit.length ? '' : '<span class="gap">Not covered yet</span>') + '</td>' +
-          cols.map(function(l){ return '<td>' + (hit.indexOf(l) > -1 ? '<span class="dot" aria-label="' + (l.extra ? 'Extra: ' : 'Lesson ') + l.t.replace(/"/g, '&quot;') + '"></span>' : '') + '</td>'; }).join('') + '</tr>';
-      }).join('') + '</table></div></div></div>';
-    return h;
-  }
+  /* ---------- home: year-by-half-term grid, from hub-data.js ---------- */
+  var HX_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var HX = { now:window.HUB_NOW || 's1', sel:null, tab:'lessons', pupil:false };
+  /* Pupil view: lesson pages link here with /p on the end, so children see lesson titles only (no notes, no end points).
+     If the full hub was opened first in this tab, it is Mr White's tab and keeps everything. */
+  function hxTeacher(set){ try{ if(set) sessionStorage.setItem('hxTeacher','1'); return !!sessionStorage.getItem('hxTeacher'); }catch(e){ return !!set; } }
+  if(!location.hash || /^#\/t\/(?!.*\/p$)/.test(location.hash)) hxTeacher(true);
+  var HX_Y = [['y12','Years 1 and 2'],['y34','Years 3 and 4'],['y56','Years 5 and 6']];
+  function hxTerm(id){ return (window.HUB_DATA || []).filter(function(t){ return t.id === id; })[0]; }
+  function hxUnit(y, id){ var t = hxTerm(id); return t && t.units.filter(function(u){ return u.y === y; })[0]; }
+  function hxQ(s){ return String(s).replace(/"/g, '&quot;'); }
   function buildHome(){
-    var list = document.getElementById('hh-list');
-    list.innerHTML = (window.HUB_DATA || []).map(function(t){
-      var built = t.units.filter(function(u){ return u.built; }), gaps = 0;
-      built.forEach(function(u){ gaps += hhGaps(u); });
-      return '<details class="hh-term" id="term-' + t.id + '"' + (t.id === 's1' ? ' open' : '') + '><summary><span class="hh-name">' + t.name + '</span>' +
-        '<ul class="hh-units">' + t.units.map(function(u){ return '<li><b>' + u.yl + ':</b> ' + (u.built ? u.title : '<span class="nb">' + u.title + '</span>') + '</li>'; }).join('') + '</ul>' +
-        '<span class="hh-count' + (built.length ? '' : ' none') + '">' + (built.length ? built.length + (built.length === 1 ? ' unit ready' : ' units ready') : 'Not built yet') + (gaps ? '<span>' + gaps + (gaps === 1 ? ' end point' : ' end points') + ' not covered</span>' : '') + '</span>' + HH_CHEV + '</summary>' +
-        '<div class="hh-body">' + t.units.map(hhUnit).join('') + '</div></details>';
-    }).join('');
+    var D = window.HUB_DATA || [], g = document.getElementById('hx-grid');
+    var h = '<div class="hx-sp"></div>' + D.map(function(t){ return '<div class="hx-th' + (t.id === HX.now ? ' now' : '') + '">' + t.name + (t.id === HX.now ? '<span class="nw">Now</span>' : '') + '</div>'; }).join('');
+    HX_Y.forEach(function(yy, r){
+      var built = D.filter(function(t){ return hxUnit(yy[0], t.id).built; }).length;
+      h += '<div class="hx-rl ' + yy[0] + '"><b>' + yy[1] + '</b><span>' + built + ' of ' + D.length + ' built</span></div><div class="hx-row ' + yy[0] + '">';
+      D.forEach(function(t, c){
+        var u = hxUnit(yy[0], t.id);
+        h += '<button type="button" class="hx-tile ' + yy[0] + (u.built ? '' : ' soon') + '" data-y="' + yy[0] + '" data-t="' + t.id + '" aria-pressed="false" style="--row:' + r + ';--col:' + c + '">' +
+          '<span class="hx-tl">' + t.name + '</span><span class="hx-tt">' + u.title + '</span><span class="hx-tm">' + (u.built ? u.lessons.length + ' lessons' : 'Planned') + '</span></button>';
+      });
+      h += '</div>';
+    });
+    g.innerHTML = h;
   }
+  function hxBody(u){
+    if(HX.pupil && !u.built) return '<p class="hx-soon">Not built yet.</p>';
+    if(HX.tab === 'notes'){
+      return '<ol class="hx-les nt">' + u.lessons.filter(function(l){ return l.note; }).map(function(l, i){
+        return '<li class="' + (l.extra ? 'ex' : '') + '" style="--i:' + i + '"><div class="l"><span class="n">' + (l.extra ? '+' : l.n) + '</span><span><b>' + l.t + '</b><small>' + l.note + '</small></span></div></li>';
+      }).join('') + '</ol>';
+    }
+    if(HX.tab === 'lessons' && u.built){
+      return '<ol class="hx-les">' + u.lessons.filter(function(l){ return !HX.pupil || !/\(Year \d\)/.test(l.t); }).map(function(l, i){
+        return '<li class="' + (l.extra ? 'ex' : '') + '" style="--i:' + i + '"><a class="l" href="' + l.href + '"><span class="n">' + (l.extra ? '+' : l.n) + '</span><span><b>' + (l.extra ? 'Extra: ' : '') + l.t + '</b>' + (l.d ? '<small>' + l.d + '</small>' : '') + '</span>' + HX_ARROW + '</a>' +
+          (l.sheets && !HX.pupil ? '<span class="sh"><a href="' + l.sheets[0] + '">' + l.sheets[1] + '</a></span>' : '') + '</li>';
+      }).join('') + '</ol>' + (u.more && !HX.pupil ? '<p class="hx-more"><a href="' + u.more.href + '">' + u.more.label + '</a></p>' : '');
+    }
+    var cols = u.built ? u.lessons : [];
+    return (u.built ? '' : '<p class="hx-soon">Not built yet. These are the end points it needs to cover.</p>') + '<ul class="hx-ep">' + u.eps.map(function(e, i){
+      var hit = cols.filter(function(l){ return (l.ep || []).indexOf(e[0]) > -1; });
+      var real = hit.filter(function(l){ return !l.extra && l.status !== 'taught'; }), board = hit.filter(function(l){ return !l.extra && l.status === 'taught'; });
+      var flag = !u.built || real.length ? '' : (board.length ? '<span class="gap tb">Taught on the board, not practised yet</span>' : '<span class="gap">Not covered yet</span>');
+      return '<li style="--i:' + i + '"><span class="y">' + e[1] + '</span><span class="t">' + e[2] + flag + '</span><span class="ls">' +
+        hit.map(function(l){ return '<a href="' + l.href + '" title="' + hxQ(l.t) + '" aria-label="' + (l.extra ? 'Extra lesson' : 'Lesson ' + l.n) + ': ' + hxQ(l.t) + '">' + (l.extra ? 'Extra ' + String.fromCharCode(65 + u.lessons.filter(function(x){ return x.extra; }).indexOf(l)) : 'Lesson ' + l.n) + '</a>'; }).join('') + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  function hxBar(){
+    var p = document.getElementById('hx-panel'), on = p.querySelector('.hx-tabs [aria-selected="true"]'), bar = p.querySelector('.hx-tabs i');
+    if(on && bar){ bar.style.setProperty('--x', on.offsetLeft + 'px'); bar.style.setProperty('--w', on.offsetWidth + 'px'); }
+  }
+  function hxPanel(){
+    var pw = document.getElementById('hx-pw'), p = document.getElementById('hx-panel');
+    if(!HX.sel){ pw.classList.remove('open'); return; }
+    var u = hxUnit(HX.sel.y, HX.sel.t), t = hxTerm(HX.sel.t);
+    var hasNotes = u.built && u.lessons.some(function(l){ return l.note; });
+    if(!u.built) HX.tab = 'eps';
+    if(HX.pupil && u.built) HX.tab = 'lessons';
+    if(HX.tab === 'notes' && !hasNotes) HX.tab = 'lessons';
+    var h0 = pw.classList.contains('open') ? p.offsetHeight : 0;
+    p.className = 'hx-panel ' + u.y;
+    p.innerHTML = '<div class="hx-ph"><div><p class="k">' + u.yl + ' &middot; ' + t.name + '</p><h2>' + u.title + '</h2><p>' + u.strand + (u.enquiry ? '. ' + u.enquiry : '') + '</p></div>' +
+      '<div class="hx-tabs" role="tablist"' + (HX.pupil ? ' hidden' : '') + '><button type="button" role="tab" data-tab="lessons" aria-selected="' + (HX.tab === 'lessons') + '"' + (u.built ? '' : ' hidden') + '>Lessons</button><button type="button" role="tab" data-tab="eps" aria-selected="' + (HX.tab === 'eps') + '">End points</button>' + (hasNotes ? '<button type="button" role="tab" data-tab="notes" aria-selected="' + (HX.tab === 'notes') + '">Teacher notes</button>' : '') + '<i></i></div></div>' +
+      '<div class="hx-body">' + hxBody(u) + '</div>';
+    pw.classList.add('open');
+    hxBar();
+    if(h0){
+      p.style.transition = 'none'; p.style.height = 'auto';
+      var h1 = p.offsetHeight;
+      if(Math.abs(h1 - h0) > 4){
+        p.style.height = h0 + 'px'; void p.offsetHeight;
+        p.style.transition = 'height .55s var(--hx-io), opacity .5s var(--hx-ease) .12s, transform .6s var(--hx-ease) .12s';
+        p.style.height = h1 + 'px';
+        setTimeout(function(){ p.style.height = ''; p.style.transition = ''; }, 620);
+      } else { p.style.height = ''; p.style.transition = ''; }
+    }
+  }
+  function hxSelect(y, id, scroll){
+    HX.sel = { y:y, t:id };
+    try{ var hh = '#/t/' + id + '/' + y + (HX.pupil ? '/p' : ''); if((!location.hash || /^#\/t\//.test(location.hash)) && location.hash !== hh){ history.replaceState(null, '', hh); lastRoute = hh.replace(/^#\/?/,''); } }catch(e){}
+    [].forEach.call(document.querySelectorAll('.hx-tile'), function(b){ b.setAttribute('aria-pressed', (b.dataset.y === y && b.dataset.t === id) ? 'true' : 'false'); });
+    hxPanel();
+    if(scroll){ setTimeout(function(){ var r = document.getElementById('hx-pw').getBoundingClientRect(); if(r.top > innerHeight * .45) window.scrollBy({ top:r.top - 24, behavior:'smooth' }); }, 420); }
+  }
+  document.getElementById('hx-grid').addEventListener('click', function(e){
+    var b = e.target.closest('.hx-tile'); if(!b) return;
+    if(HX.sel && HX.sel.y === b.dataset.y && HX.sel.t === b.dataset.t){ HX.sel = null; b.setAttribute('aria-pressed', 'false'); hxPanel(); return; }
+    HX.tab = 'lessons';
+    hxSelect(b.dataset.y, b.dataset.t, true);
+  });
+  document.getElementById('hx-grid').addEventListener('keydown', function(e){
+    var k = { ArrowRight:[1,0], ArrowLeft:[-1,0], ArrowDown:[0,1], ArrowUp:[0,-1] }[e.key]; if(!k) return;
+    var b = e.target.closest('.hx-tile'); if(!b) return;
+    var ys = HX_Y.map(function(v){ return v[0]; }), ts = (window.HUB_DATA || []).map(function(t){ return t.id; });
+    var yi = ys.indexOf(b.dataset.y) + k[1], ti = ts.indexOf(b.dataset.t) + k[0];
+    if(yi < 0 || yi >= ys.length || ti < 0 || ti >= ts.length) return;
+    var n = document.querySelector('.hx-tile[data-y="' + ys[yi] + '"][data-t="' + ts[ti] + '"]'); if(n){ e.preventDefault(); n.focus(); }
+  });
+  document.getElementById('hx-panel').addEventListener('click', function(e){
+    var b = e.target.closest('[data-tab]'); if(!b || b.dataset.tab === HX.tab || !HX.sel) return;
+    HX.tab = b.dataset.tab;
+    [].forEach.call(this.querySelectorAll('[data-tab]'), function(x){ x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    hxBar();
+    this.querySelector('.hx-body').innerHTML = hxBody(hxUnit(HX.sel.y, HX.sel.t));
+  });
   buildHome();
-  function openTerm(id){
-    var d = document.getElementById('term-' + id);
-    if(!d) return;
-    [].forEach.call(document.querySelectorAll('.hh-term'), function(x){ x.open = (x === d); });
-    d.scrollIntoView({block:'start'});
+  try{ if(sessionStorage.getItem('hxSeen')) document.getElementById('hx-grid').classList.add('still'); sessionStorage.setItem('hxSeen','1'); }catch(e){}
+  HX.pupil = /^#\/t\/.*\/p$/.test(location.hash) && !hxTeacher();
+  (function(){ var m = /^#\/t\/(\w+)\/(y\d\d)/.exec(location.hash); if(m && hxUnit(m[2], m[1])) hxSelect(m[2], m[1], false); else hxSelect('y12', HX.now, false); })();
+  if(window.ResizeObserver) new ResizeObserver(hxBar).observe(document.getElementById('hx-panel'));
+  function openTerm(id, y, p){
+    if(p !== 'p') hxTeacher(true);
+    HX.pupil = p === 'p' && !hxTeacher();
+    var cur = HX.sel && hxUnit(HX.sel.y, id);
+    HX.tab = 'lessons';
+    hxSelect(hxUnit(y, id) ? y : (cur && cur.built ? HX.sel.y : 'y12'), id, false);
+    window.scrollTo({ top:0 });
   }
 
   /* ---------- hub ---------- */
@@ -2599,7 +2716,7 @@ window.HB_GAUGE = (function(){
     prevBtn = document.getElementById('prev'); nextBtn = document.getElementById('next');
     notes = document.getElementById('notes'); overview = document.getElementById('overview');
 
-    document.getElementById('exit').addEventListener('click', function(){ location.hash = '#/g/y56'; });
+    document.getElementById('exit').addEventListener('click', function(){ location.hash = '#/t/a1/y56/p'; });
     prevBtn.addEventListener('click', back);
     nextBtn.addEventListener('click', forward);
     navBtns.forEach(function(b){ b.addEventListener('click', function(){
@@ -3264,7 +3381,7 @@ window.HB_GAUGE = (function(){
   /* ---------- worksheets ---------- */
   function sheetShell(title, task, body){
     return '<div class="ws-bar no-print">'
-      + '<button class="back" onclick="history.length>1?history.back():(location.hash=\'#/g/y56\')">&lsaquo; Back</button>'
+      + '<button class="back" onclick="history.length>1?history.back():(location.hash=\'#/t/a1/y56/p\')">&lsaquo; Back</button>'
       + '<button class="pr" onclick="window.print()">Print</button></div>'
       + '<div class="sheet"><div class="eyeb">Systems and Searching &middot; Lesson 1</div>'
       + '<h1>' + title + '</h1>'
@@ -4867,7 +4984,7 @@ window.HB_GAUGE = (function(){
   }
 
   /* =================== YEAR 3/4 · CONNECTING COMPUTERS · LESSON 1 =================== */
-  var Y34META = { eyebrow:'Connecting Computers &middot; Lesson 1', exitHash:'#/g/y34' };
+  var Y34META = { eyebrow:'Connecting Computers &middot; Lesson 1', exitHash:'#/t/a1/y34/p' };
   var Y34_NOTES = [
     ["Introduction · 1 min","How does a digital device work?","Set the big idea: every digital device does three jobs, which are input, process and output. Keep it light; they meet it properly in a moment."],
     ["Introduction · 2 min","Today you will…","Read the four together. Pupils rate themselves on these at the end. 'Follow a process' links to maths function machines."],
@@ -5215,7 +5332,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 1/2 · TECHNOLOGY AROUND US · LESSON 1 =================== */
-  var Y12META = { eyebrow:'Technology around us &middot; Lesson 1', exitHash:'#/g/y12' };
+  var Y12META = { eyebrow:'Technology around us &middot; Lesson 1', exitHash:'#/t/a1/y12/p' };
   var Y12_NOTES = [
     ["Introduction · 1 min","What is technology?","Ask what pupils think the word means. Common answers: computers, electric things. Hold those for now."],
     ["Introduction · 1 min","Today you will…","Read the three together. Pupils rate themselves on these at the end."],
@@ -5343,7 +5460,7 @@ window.HB_GAUGE = (function(){
   function revealInit(el){ [].forEach.call(el.querySelectorAll('.d2-rc'), function(c){ c.addEventListener('click', function(){ c.classList.toggle('open'); }); }); }
 
   /* =================== YEAR 3/4 · CONNECTING COMPUTERS · LESSON 2 =================== */
-  var Y34META2 = { eyebrow:'Connecting Computers &middot; Lesson 2', exitHash:'#/g/y34' };
+  var Y34META2 = { eyebrow:'Connecting Computers &middot; Lesson 2', exitHash:'#/t/a1/y34/p' };
   var Y34_NOTES2 = [
     ["Introduction · 1 min","What parts make up a digital device?","Recap Lesson 1: input, process, output. This lesson carries what used to be two: naming the parts, then the school invention task from the old Lesson 3. Runs about 60 minutes, and Lesson 3's slot is free for now."],
     ["Introduction · 2 min","Today you will…","Read the three together. Pupils rate themselves on these at the end."],
@@ -5506,7 +5623,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 3/4 · CONNECTING COMPUTERS · LESSON 3 =================== */
-  var Y34META3 = { eyebrow:'Connecting Computers &middot; Lesson 3', exitHash:'#/g/y34' };
+  var Y34META3 = { eyebrow:'Connecting Computers &middot; Lesson 3', exitHash:'#/t/a1/y34/p' };
   var Y34_NOTES3 = [
     ["Introduction · 3 min","How do digital devices help us?","Recap Lessons 1 and 2: input, process, output. Today we compare a digital way of doing a task with a non-digital way."],
     ["Introduction · 2 min","Today you will…","Read the three together."],
@@ -5614,7 +5731,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 5/6 · SYSTEMS AND SEARCHING · LESSON 3 =================== */
-  var Y56META3 = { eyebrow:'Systems and Searching &middot; Lesson 3', exitHash:'#/g/y56' };
+  var Y56META3 = { eyebrow:'Systems and Searching &middot; Lesson 3', exitHash:'#/t/a1/y56/p' };
   var Y56_NOTES3 = [
     ["Introduction · 2 min","Searching the web","Recap: a search engine is a system. Today's focus is the search itself."],
     ["Introduction · 2 min","Today you will…","Read the three together."],
@@ -5786,7 +5903,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 3/4 · CONNECTING COMPUTERS · LESSON 4 =================== */
-  var Y34META4 = { eyebrow:'Connecting Computers &middot; Lesson 4', exitHash:'#/g/y34' };
+  var Y34META4 = { eyebrow:'Connecting Computers &middot; Lesson 4', exitHash:'#/t/a1/y34/p' };
   var Y34_NOTES4 = [
     ["Introduction · 2 min","How am I connected?","Lessons 1 to 3 looked at devices. From here, the unit looks at how devices join up into networks."],
     ["Introduction · 2 min","Today you will…","Read the three together."],
@@ -5908,7 +6025,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 5/6 · SYSTEMS AND SEARCHING · LESSON 4 =================== */
-  var Y56META4 = { eyebrow:'Systems and Searching &middot; Lesson 4', exitHash:'#/g/y56' };
+  var Y56META4 = { eyebrow:'Systems and Searching &middot; Lesson 4', exitHash:'#/t/a1/y56/p' };
   var Y56_NOTES4 = [
     ["Introduction · 3 min","Selecting search results","A brief history, on the timeline: the web in 1989, the first website in 1991, Mosaic in 1993, Yahoo! in 1994, Google in 1998, and where we are today. Hover or tap a milestone for the fuller story."],
     ["Introduction · 2 min","Today you will…","Read the three together."],
@@ -6138,7 +6255,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 3/4 · CONNECTING COMPUTERS · LESSON 5 =================== */
-  var Y34META5 = { eyebrow:'Connecting Computers &middot; Lesson 5', exitHash:'#/g/y34' };
+  var Y34META5 = { eyebrow:'Connecting Computers &middot; Lesson 5', exitHash:'#/t/a1/y34/p' };
   var Y34_NOTES5 = [
     ["Introduction · 3 min","How are computers connected?","Recap the network switch from Lesson 4: it reads only who a message is going to, then passes it on."],
     ["Introduction · 2 min","Today you will…","Read the three together."],
@@ -6256,7 +6373,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 5/6 · SYSTEMS AND SEARCHING · LESSON 5 =================== */
-  var Y56META5 = { eyebrow:'Systems and Searching &middot; Lesson 5', exitHash:'#/g/y56' };
+  var Y56META5 = { eyebrow:'Systems and Searching &middot; Lesson 5', exitHash:'#/t/a1/y56/p' };
   var Y56_NOTES5 = [
     ["Introduction · 1 min","How search results are ranked","Last lesson was Extra: Let's go searching. Today is the next question, which is what decides the order the results come back in."],
     ["Reboot · 4 min","Last time","Ask each question before you reveal its answer. Take three or four answers first, or use mini whiteboards. The last line sets up today: the index finds thousands of matching pages, so what decides which one comes first?"],
@@ -6449,7 +6566,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 1/2 · TECHNOLOGY AROUND US · LESSON 6 =================== */
-  var Y12META6 = { eyebrow:'Technology around us &middot; Lesson 6', exitHash:'#/g/y12' };
+  var Y12META6 = { eyebrow:'Technology around us &middot; Lesson 6', exitHash:'#/t/a1/y12/p' };
   var Y12_NOTES6 = [
     ["Introduction · 1 min","Using a computer responsibly","Last lesson of the unit. Ask what 'responsibly' means before you go on: looking after something, and thinking about other people."],
     ["Introduction · 2 min","Today you will…","Read the three together."],
@@ -6635,7 +6752,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 3/4 · CONNECTING COMPUTERS · LESSON 6 =================== */
-  var Y34META6 = { eyebrow:'Connecting Computers &middot; Lesson 6', exitHash:'#/g/y34' };
+  var Y34META6 = { eyebrow:'Connecting Computers &middot; Lesson 6', exitHash:'#/t/a1/y34/p' };
   var Y34_NOTES6 = [
     ["Introduction · 3 min","What does our school network look like?","Recap: switch, server and wireless access point from Lessons 4 and 5. Ask what each one does."],
     ["Introduction · 2 min","Today you will…","Read the three together."],
@@ -6757,7 +6874,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 5/6 · SYSTEMS AND SEARCHING · LESSON 6 =================== */
-  var Y56META6 = { eyebrow:'Systems and Searching &middot; Lesson 6', exitHash:'#/g/y56' };
+  var Y56META6 = { eyebrow:'Systems and Searching &middot; Lesson 6', exitHash:'#/t/a1/y56/p' };
   var Y56_NOTES6 = [
     ["Introduction · 3 min","How are searches influenced?","With a partner, agree definitions for selection and ranking from Lessons 4 and 5."],
     ["Introduction · 2 min","Today you will…","Read the three together."],
@@ -6913,7 +7030,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 1/2 · TECHNOLOGY AROUND US · LESSON 2 =================== */
-  var Y12META2 = { eyebrow:'Technology around us &middot; Lesson 2', exitHash:'#/g/y12' };
+  var Y12META2 = { eyebrow:'Technology around us &middot; Lesson 2', exitHash:'#/t/a1/y12/p' };
   var Y12_NOTES2 = [
     ["Introduction · 1 min","Using computer technology","Recap: technology is anything people make to help us. A computer is technology that can do many jobs."],
     ["Introduction · 1 min","Today you will…","Read the three together."],
@@ -7121,7 +7238,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 1/2 · TECHNOLOGY AROUND US · LESSON 3 =================== */
-  var Y12META3 = { eyebrow:'Technology around us &middot; Lesson 3', exitHash:'#/g/y12' };
+  var Y12META3 = { eyebrow:'Technology around us &middot; Lesson 3', exitHash:'#/t/a1/y12/p' };
   var Y12_NOTES3 = [
     ["Introduction · 3 min","Developing mouse skills","Recap the parts of a computer from Lesson 2. Ask pupils to name what the screen, keyboard, mouse and base unit each do."],
     ["Introduction · 2 min","Today you will…","Read the three together. Without a mouse each, today builds the idea and the words for it; the physical skill waits until the equipment is in the room."],
@@ -7357,7 +7474,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 1/2 · TECHNOLOGY AROUND US · LESSON 4 =================== */
-  var Y12META4 = { eyebrow:'Technology around us &middot; Lesson 4', exitHash:'#/g/y12' };
+  var Y12META4 = { eyebrow:'Technology around us &middot; Lesson 4', exitHash:'#/t/a1/y12/p' };
   var Y12_NOTES4 = [
     ["Introduction · 2 min","Using a computer keyboard","Recap: a mouse points, clicks and drags. Today's job for the keyboard is writing."],
     ["Introduction · 2 min","Today you will…","Read the three together. As with the mouse, this is about finding the keys and knowing what they do; typing at speed waits for a keyboard each."],
@@ -7515,7 +7632,7 @@ window.HB_GAUGE = (function(){
   // stands on its own: eight sentences somebody else got wrong, fixed on
   // the board one child at a time while the class says what to do.
   Object.assign(PH, {"cat":"<path d=\"M96,140a12,12,0,1,1-12-12A12,12,0,0,1,96,140Zm76-12a12,12,0,1,0,12,12A12,12,0,0,0,172,128Zm60-80v88c0,52.93-46.65,96-104,96S24,188.93,24,136V48A16,16,0,0,1,51.31,36.69c.14.14.26.27.38.41L69,57a111.22,111.22,0,0,1,118.1,0L204.31,37.1c.12-.14.24-.27.38-.41A16,16,0,0,1,232,48Zm-16,0-21.56,24.8A8,8,0,0,1,183.63,74,88.86,88.86,0,0,0,168,64.75V88a8,8,0,1,1-16,0V59.05a97.43,97.43,0,0,0-16-2.72V88a8,8,0,1,1-16,0V56.33a97.43,97.43,0,0,0-16,2.72V88a8,8,0,1,1-16,0V64.75A88.86,88.86,0,0,0,72.37,74a8,8,0,0,1-10.81-1.17L40,48v88c0,41.66,35.21,76,80,79.67V195.31l-13.66-13.66a8,8,0,0,1,11.32-11.31L128,180.68l10.34-10.34a8,8,0,0,1,11.32,11.31L136,195.31v20.36c44.79-3.69,80-38,80-79.67Z\"/>","fish":"<path d=\"M168,76a12,12,0,1,1-12-12A12,12,0,0,1,168,76Zm48.72,67.64c-19.37,34.9-55.44,53.76-107.24,56.1l-22,51.41A8,8,0,0,1,80.1,256l-.51,0a8,8,0,0,1-7.19-5.78L57.6,198.39,5.8,183.56a8,8,0,0,1-1-15.05l51.41-22c2.35-51.78,21.21-87.84,56.09-107.22,24.75-13.74,52.74-15.84,71.88-15.18,18.64.64,36,4.27,38.86,6a8,8,0,0,1,2.83,2.83c1.69,2.85,5.33,20.21,6,38.85C232.55,90.89,230.46,118.89,216.72,143.64Zm-55.18,29a52.11,52.11,0,0,1-33.4-44.78A52.09,52.09,0,0,1,83.37,94.47q-10.45,23.79-11.3,57.59a8,8,0,0,1-4.85,7.17L31.83,174.37l34.45,9.86a8,8,0,0,1,5.49,5.5l9.84,34.44,15.16-35.4a8,8,0,0,1,7.17-4.84Q137.71,183.12,161.54,172.64ZM212.42,43.57c-14.15-3-64.1-11-100.3,14.75a81.21,81.21,0,0,0-16,15.07,36,36,0,0,0,39.35,38.44,8,8,0,0,1,8.73,8.73,36,36,0,0,0,38.47,39.34,80.81,80.81,0,0,0,15-16C223.42,107.73,215.42,57.74,212.42,43.57Z\"/>","sun":"<path d=\"M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z\"/>","bird":"<path d=\"M176,68a12,12,0,1,1-12-12A12,12,0,0,1,176,68Zm64,12a8,8,0,0,1-3.56,6.66L216,100.28V120A104.11,104.11,0,0,1,112,224H24a16,16,0,0,1-12.49-26l.1-.12L96,96.63V76.89C96,43.47,122.79,16.16,155.71,16H156a60,60,0,0,1,57.21,41.86l23.23,15.48A8,8,0,0,1,240,80Zm-22.42,0L201.9,69.54a8,8,0,0,1-3.31-4.64A44,44,0,0,0,156,32h-.22C131.64,32.12,112,52.25,112,76.89V99.52a8,8,0,0,1-1.85,5.13L24,208h26.9l70.94-85.12a8,8,0,1,1,12.29,10.24L71.75,208H112a88.1,88.1,0,0,0,88-88V96a8,8,0,0,1,3.56-6.66Z\"/>","house":"<path d=\"M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z\"/>","cursor-text":"<path d=\"M184,208a8,8,0,0,1-8,8H160a40,40,0,0,1-32-16,40,40,0,0,1-32,16H80a8,8,0,0,1,0-16H96a24,24,0,0,0,24-24V136H104a8,8,0,0,1,0-16h16V80A24,24,0,0,0,96,56H80a8,8,0,0,1,0-16H96a40,40,0,0,1,32,16,40,40,0,0,1,32-16h16a8,8,0,0,1,0,16H160a24,24,0,0,0-24,24v40h16a8,8,0,0,1,0,16H136v40a24,24,0,0,0,24,24h16A8,8,0,0,1,184,208Z\"/>","arrow-left":"<path d=\"M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z\"/>","backspace":"<path d=\"M216,40H68.53a16.08,16.08,0,0,0-13.72,7.77L9.14,123.88a8,8,0,0,0,0,8.24l45.67,76.11A16.08,16.08,0,0,0,68.53,216H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM61.67,204.12,68.53,200h0ZM216,200H68.53l-43.2-72,43.2-72H216ZM106.34,146.34,124.69,128l-18.35-18.34a8,8,0,0,1,11.32-11.32L136,116.69l18.34-18.35a8,8,0,0,1,11.32,11.32L147.31,128l18.35,18.34a8,8,0,0,1-11.32,11.32L136,139.31l-18.34,18.35a8,8,0,0,1-11.32-11.32Z\"/>","arrow-fat-up":"<path d=\"M229.66,114.34l-96-96a8,8,0,0,0-11.32,0l-96,96A8,8,0,0,0,32,128H72v80a16,16,0,0,0,16,16h80a16,16,0,0,0,16-16V128h40a8,8,0,0,0,5.66-13.66ZM176,112a8,8,0,0,0-8,8v88H88V120a8,8,0,0,0-8-8H51.31L128,35.31,204.69,112Z\"/>","text-aa":"<path d=\"M87.24,52.59a8,8,0,0,0-14.48,0l-64,136a8,8,0,1,0,14.48,6.81L39.9,160h80.2l16.66,35.4a8,8,0,1,0,14.48-6.81ZM47.43,144,80,74.79,112.57,144ZM200,96c-12.76,0-22.73,3.47-29.63,10.32a8,8,0,0,0,11.26,11.36c3.8-3.77,10-5.68,18.37-5.68,13.23,0,24,9,24,20v3.22A42.76,42.76,0,0,0,200,128c-22.06,0-40,16.15-40,36s17.94,36,40,36a42.73,42.73,0,0,0,24-7.25,8,8,0,0,0,16-.75V132C240,112.15,222.06,96,200,96Zm0,88c-13.23,0-24-9-24-20s10.77-20,24-20,24,9,24,20S213.23,184,200,184Z\"/>"});
-  var Y12META5 = { eyebrow:'Technology around us &middot; Lesson 5', exitHash:'#/g/y12' };
+  var Y12META5 = { eyebrow:'Technology around us &middot; Lesson 5', exitHash:'#/t/a1/y12/p' };
   var Y12_NOTES5 = [
     ["Introduction · 2 min","Fixing mistakes","Recap Lesson 4: they found the letters of their name and used Backspace. Today Mr White-bot is throwing a disco - but every line of the invite has a mistake in it, and fixing one is the only way to find out what happens next. It's one animation page with buttons across the top for each round: watch a round, it freezes on the mistake, then switch to this deck to fix it together before clicking the next round in the same tab."],
     ["Introduction · 1 min","Today you will…","Read the three together."],
@@ -7735,7 +7852,7 @@ window.HB_GAUGE = (function(){
   };
 
   /* =================== YEAR 5/6 · SYSTEMS AND SEARCHING · LESSON 2 =================== */
-  var Y56META2 = { eyebrow:'Systems and Searching &middot; Lesson 2', exitHash:'#/g/y56' };
+  var Y56META2 = { eyebrow:'Systems and Searching &middot; Lesson 2', exitHash:'#/t/a1/y56/p' };
   var Y56_NOTES2 = [
     ["Introduction · 2 min","Computer systems and us","Recap Lesson 1's smart locker system. How do computers help it work?"],
     ["Introduction · 2 min","Today you will…","Read the four together."],

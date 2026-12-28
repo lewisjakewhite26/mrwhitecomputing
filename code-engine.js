@@ -63,8 +63,8 @@
   var lv = $('.ce-lv', root);
   Object.keys(CFG.lessons).forEach(function (n) {
     if (!CFG.lessons[n].tool) return;
-    var b = mk('button', n === lessonNo ? 'on' : '', n); b.title = CFG.lessons[n].title;
-    b.addEventListener('click', function () { location.search = '?l=' + n; });
+    var b = mk('button', n === lessonNo ? 'on' : '', CFG.lessons[n].no || n); b.title = CFG.lessons[n].title;
+    b.addEventListener('click', function () { location.search = '?u=' + unit + '&l=' + n; });
     lv.appendChild(b);
   });
 

@@ -24,6 +24,19 @@
     ['m_f', 'm_b', 'm_l', 'm_r'].forEach(function (t) { defs.push({ type: t, message0: '%1 ' + NAME[t], args0: [{ type: 'field_image', src: uri(ARR[t]), width: 30, height: 30 }], previousStatement: null, nextStatement: null, colour: COL[t] }); });
     defs.push({ type: 'm_rep', message0: 'repeat %1 times', args0: [{ type: 'field_number', name: 'N', value: 2, min: 1, max: 9 }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: COL.m_rep });
     Blockly.common.defineBlocksWithJsonArray(defs);
+    /* A small cross on every command block: tap it to remove that block, even from the middle of the list. */
+    var XSVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    ['m_f', 'm_b', 'm_l', 'm_r', 'm_rep'].forEach(function (t) {
+      var orig = Blockly.Blocks[t].init;
+      Blockly.Blocks[t].init = function () {
+        orig.call(this);
+        if (this.workspace && this.workspace.isFlyout) return;
+        var self = this;
+        this.inputList[0].appendField(new Blockly.FieldImage(uri(XSVG), 24, 24, 'Remove this block', function () {
+          if (running || designing) return; self.dispose(true); updateCount();
+        }));
+      };
+    });
   }
 
   function totalBlocks() { var n = 0; ws.getAllBlocks(false).forEach(function (b) { if (b.type !== 'm_start') n++; }); return n; }
@@ -43,6 +56,7 @@
   function buildTap() {
     K.elTap.hidden = false; K.elTap.innerHTML = '';
     (L.tools || 'FBLR').split('').forEach(function (k) {
+      if (!LETTER[k]) return;
       var t = LETTER[k], b = mk('button', '', ARR[t] + NAME[t]); b.style.background = COL[t];
       b.addEventListener('click', function () { if (!running) addBlock(t); }); K.elTap.appendChild(b);
     });
@@ -52,7 +66,7 @@
     }); K.elTap.appendChild(u);
   }
   function toolbox() {
-    var c = []; (L.tools || 'FBLR').split('').forEach(function (k) { c.push({ kind: 'block', type: LETTER[k] }); });
+    var c = []; (L.tools || 'FBLR').split('').forEach(function (k) { if (LETTER[k]) c.push({ kind: 'block', type: LETTER[k] }); });
     if ((L.tools || '').indexOf('P') >= 0) c.push({ kind: 'block', type: 'm_rep' });
     return { kind: 'flyoutToolbox', contents: c };
   }
@@ -93,7 +107,8 @@
     }
     await wait(520); return null;
   }
-  function markTrail() { var cols = L.cols || 5, idx = pos.r * cols + pos.c, cell = boardEl.querySelector('.mz-g').children[idx]; if (cell) cell.classList.add('t'); }
+  var visited = {};
+  function markTrail() { visited[pos.c + ',' + pos.r] = 1; var cols = L.cols || 5, idx = pos.r * cols + pos.c, cell = boardEl.querySelector('.mz-g').children[idx]; if (cell) cell.classList.add('t'); }
   async function runList(first, my) {
     var b = first;
     while (b) {
@@ -109,9 +124,10 @@
   function cellTap(idx) { if (!predicting) return; var cols = L.cols || 5; pred = [idx % cols, (idx / cols) | 0]; predicting = false; predDone[li] = 1; markPred(); go(); }
   async function go() {
     if (running || designing) return;
-    if (L.predict && !predDone[li] && !predicting) { predicting = true; K.say('Before you press Go: tap the square where the robot will stop.'); [].forEach.call(boardEl.querySelectorAll('.mz-c'), function (c, i) { c.onclick = function () { cellTap(i); }; }); return; } running = true; K.btnGo.disabled = true; var my = K.nextToken(); resetBot();
+    if (L.predict && !predDone[li] && !predicting) { predicting = true; K.say('Now tap the square where you think the robot will stop. Then it will move.'); [].forEach.call(boardEl.querySelectorAll('.mz-c'), function (c, i) { c.onclick = function () { cellTap(i); }; }); return; } running = true; K.btnGo.disabled = true; var my = K.nextToken(); resetBot();
     var start = ws.getTopBlocks(true).filter(function (b) { return b.type === 'm_start'; })[0];
     await wait(250);
+    visited = {}; visited[pos.c + ',' + pos.r] = 1;
     var res = await runList(start.getNextBlock(), my);
     if (my !== K.token) { running = false; updateCount(); return; }
     K.unhl(); running = false;
@@ -127,8 +143,12 @@
   var sigs = {};
   function sig() { return ws.getTopBlocks(true).filter(function (b) { return b.type === 'm_start'; }).map(function (st) { return K.chainOf(st.getNextBlock()).map(function (b) { return b.type + (b.type === 'm_rep' ? b.getFieldValue('N') : ''); }).join(','); })[0]; }
   function win() {
-    if (L.routes) { sigs[li] = sigs[li] || {}; sigs[li][sig()] = 1; var n = Object.keys(sigs[li]).length;
-      if (n < L.routes) { K.say('That is route ' + n + '. Now build a different one and press Go.', 'good'); return; } }
+    if (L.routes) { sigs[li] = sigs[li] || {}; var rs = Object.keys(visited).sort().join('|');
+      if (sigs[li][rs]) { K.say('You found that route already. Build one that goes through different squares.', 'bad'); return; }
+      sigs[li][rs] = totalBlocks(); var n = Object.keys(sigs[li]).length;
+      if (n < L.routes) { K.say('That is route ' + n + '. Now build a different one and press Go.', 'good'); return; }
+      if (L.compare) { var cs = Object.keys(sigs[li]).map(function (k) { return sigs[li][k]; });
+        pnote = cs[0] === cs[1] ? ' Both routes used ' + cs[0] + ' blocks.' : ' Route 1 used ' + cs[0] + ' blocks. Route 2 used ' + cs[1] + ' blocks. Route ' + (cs[0] < cs[1] ? '1' : '2') + ' is shorter.'; } }
     done[li] = 1; K.save(K.KEY + ':done', done); refreshDots();
     var nx = !LES.designer && li < LES.levels.length - 1;
     K.say('The robot reached the star.' + pnote, 'good', nx ? '<button class="nx" type="button">Next level</button>' : '<span style="margin-left:auto;font-weight:700">All levels done</span>');
@@ -184,7 +204,7 @@
     (L.prefill || '').split('').forEach(function (k) { var b = ws.newBlock(LETTER[k]); b.initSvg(); b.render(); prev.nextConnection.connect(b.previousConnection); prev = b; }); loading = false;
     var sv = K.load(K.KEY + ':ws' + i); if (sv && !LES.designer) { loading = true; ws.clear(); Blockly.serialization.workspaces.load(sv, ws); loading = false; }
     ws.updateToolbox(toolbox()); buildTap(); drawBoard(); resetBot(); brief(); updateCount();
-    K.say(L.hint || 'Add commands, then press Go.');
+    K.say((L.hint || (L.predict ? 'Add commands.' : 'Add commands, then press Go.')) + (L.predict ? ' You will predict before the robot moves.' : ''));
     ws.scroll(0, 0);
   }
   K.setApi({
