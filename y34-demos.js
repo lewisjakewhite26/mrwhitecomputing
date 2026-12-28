@@ -40,7 +40,7 @@
     function home() { sprite.style.transition = 'none'; sprite.style.transform = 'translate(' + ((scr.offsetWidth - 150) / 2) + 'px,150px)'; void sprite.offsetWidth; sprite.style.transition = ''; }
     function idle() { msg(say, '', 'hand-pointing', L.prompt || (L.guess ? (guess ? 'Now press Go and see if you are right.' : 'Tap the note you think plays last.') : 'Add blocks, then press Go.')); }
     function draw() {
-      stack.innerHTML = '<div class="sblk hat">' + ph('flag') + 'when flag clicked</div>';
+      stack.innerHTML = '<div class="sblk hat">' + 'when ' + ph('flag') + ' clicked</div>';
       if (!prog.length) stack.insertAdjacentHTML('beforeend', '<div class="empty">Add blocks from below.</div>');
       prog.forEach(function (k, i) {
         var b = document.createElement('div'); b.className = 'sblk s' + (i >= lastLen ? ' new' : '') + (L.lock ? ' lk' : ''); b.dataset.i = i;
@@ -125,7 +125,7 @@
     function draw() {
       [0, 1].forEach(function (i) {
         var st = root.querySelector('.stack[data-i="' + i + '"]');
-        st.innerHTML = (on[i] ? '<button class="sblk hat tg" type="button" data-i="' + i + '">' + ph('flag') + 'when flag clicked</button>' : '<div class="sblk gone">block removed</div>') + '<div class="sblk s">play note ' + notes[i] + '</div>';
+        st.innerHTML = (on[i] ? '<button class="sblk hat tg" type="button" data-i="' + i + '">' + 'when ' + ph('flag') + ' clicked</button>' : '<div class="sblk gone">block removed</div>') + '<div class="sblk s">play note ' + notes[i] + '</div>';
       });
     }
     msg(say, '', 'hand-pointing', 'Click the green flag and watch both sprites.');
@@ -137,9 +137,9 @@
       await wait(700);
       [0, 1].forEach(function (i) { root.querySelector('.s' + i).classList.remove('hopping', 'sing'); });
       var t;
-      if (ran.length === 2) t = 'Both sprites ran. Both scripts start with when flag clicked.';
+      if (ran.length === 2) t = 'Both sprites ran. Both scripts start with when green flag clicked.';
       else if (ran.length === 1) t = 'Only Sprite ' + (ran[0] + 1) + ' ran. The other script has no starting block.';
-      else t = 'Nothing happened. No script starts with when flag clicked.';
+      else t = 'Nothing happened. No script starts with when green flag clicked.';
       msg(say, 'win', 'flag', t);
       if (ran.length < 2) { on = [true, true]; await wait(2200); draw(); msg(say, '', 'hand-pointing', 'The blocks are back. Try removing a different one.'); }
       running = false; goBtn.disabled = false;

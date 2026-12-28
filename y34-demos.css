@@ -72,3 +72,6 @@ button.sblk.hat:hover { background: rgba(255,255,255,.28); }
 .sf-sc { margin-top: 12px; display: grid; grid-template-columns: 150px 1fr; align-items: start; gap: 6px 14px; }
 .sf-sc .stack { margin-top: 0; }
 .sf-nm { font: 650 26px var(--sans); color: var(--text2); padding-top: 8px; }
+
+/* darker frosted base so text stays readable over the ribbon */
+.sd-script, .sd-pal, .sd-say, .sd-stage { background: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.04)), rgba(9,26,42,.62); }

@@ -268,3 +268,13 @@ body { text-shadow: 0 1px 14px rgba(5,15,25,.5); }
 .node::before { background: #17354b; }
 .play { background: rgba(8,22,34,.5); }
 .ev { --c: #ffbf00; } .snd { --c: #d65cd6; } .mo { --c: #4c97ff; } .lo { --c: #ffab19; } .lk { --c: #9966ff; }
+
+/* frosted cards */
+.card, .q, .stp, .banner, .timer, .opt {
+  background: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.04)), rgba(9,26,42,.62);
+  border: 1.5px solid rgba(255,255,255,.3);
+  box-shadow: 0 14px 40px rgba(0,8,20,.3), inset 0 1.5px 0 rgba(255,255,255,.32);
+  backdrop-filter: blur(40px) saturate(1.3); -webkit-backdrop-filter: blur(40px) saturate(1.3);
+}
+.opt.shown.yes { background: linear-gradient(155deg, rgba(38,230,164,.3), rgba(38,230,164,.1)); border-color: var(--good); }
+.opt.shown.no { background: linear-gradient(155deg, rgba(255,107,142,.26), rgba(255,107,142,.08)); border-color: var(--bad); }

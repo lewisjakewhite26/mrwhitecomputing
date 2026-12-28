@@ -44,7 +44,7 @@
       robot.style.width = robot.style.height = turn.style.width = turn.style.height = CELL + 'px';
       // right-hand column
       var explore = !!L.explore, lock = !!L.lock, h = '';
-      if (!explore) h += '<div class="panel rb-prog"><div class="rb-lbl"><span>Your program</span><span class="rb-lv"></span></div><div class="rb-slots"></div></div>';
+      if (!explore) h += '<div class="panel rb-prog"><div class="rb-lbl"><span>' + (cfg.word === 'commands' ? 'Your commands' : 'Your program') + '</span><span class="rb-lv"></span></div><div class="rb-slots"></div></div>';
       if (!lock) h += '<div class="panel rb-pad' + (explore ? ' big' : '') + '">' + cmds.map(function (k) { return '<button class="rb-cmd" type="button" data-k="' + k + '" style="--c:' + COL[k] + ';--b:var(--' + ({ F: 'fwd', B: 'bck', L: 'lft', R: 'rgt' })[k] + 'b)">' + ph(ICON[k]) + '<span class="t">' + NAME[k] + '</span></button>'; }).join('') + '</div>';
       h += '<div class="rb-acts">' + (explore ? '' : '<button class="rb-go" type="button">' + ph('play') + 'Go</button>') + '<button class="rb-clear" type="button">' + ph('arrow-counter-clockwise') + (explore ? 'Start again' : 'Clear') + '</button><button class="rb-next" type="button" hidden>Next challenge' + ph('arrow-right') + '</button></div>';
       h += '<div class="panel rb-say' + (explore ? ' big' : '') + '"><span class="si"></span><span class="st"></span></div>';
@@ -67,7 +67,7 @@
       if (L.explore) return msg('', 'hand-pointing', L.prompt || 'Press a button. Watch what the robot does.');
       if (L.guess && !guess) return msg('', 'hand-pointing', 'Tap the square where the robot will stop.');
       if (L.lock) return msg('', 'play', L.prompt || 'Press Go and watch.');
-      msg('', 'hand-pointing', L.prompt || (L.goal ? 'Build a program to reach the star.' : 'Build a program, then press Go.'));
+      msg('', 'hand-pointing', L.prompt || (L.goal ? 'Add commands to reach the star.' : 'Add commands, then press Go.'));
     }
     function draw() {
       if (!slotsEl) return;
@@ -105,7 +105,7 @@
     grid.addEventListener('click', function (e) {
       var cl = e.target.closest('.rb-cell'); if (!cl || running || !L.guess) return;
       [].forEach.call(grid.querySelectorAll('.rb-cell.guess'), function (x) { x.classList.remove('guess'); });
-      cl.classList.add('guess'); guess = { c: +cl.dataset.c, r: +cl.dataset.r }; msg('', 'hand-pointing', L.lock ? 'Now press Go and see if you are right.' : 'Now build your program and press Go.');
+      cl.classList.add('guess'); guess = { c: +cl.dataset.c, r: +cl.dataset.r }; msg('', 'hand-pointing', L.lock ? 'Now press Go and see if you are right.' : 'Now add commands and press Go.');
     });
     async function run() {
       running = true; goBtn.disabled = true; reset(); await wait(250);
@@ -120,7 +120,7 @@
       if (win) grid.querySelector('.goal').classList.add('hit');
       var said = guess ? (guess.c === pos.c && guess.r === pos.r ? ' You predicted it.' : ' You predicted a different square.') : '';
       if (hitEdge) msg('no', 'warning', 'The robot reached the edge and stopped.' + said);
-      else if (!L.goal) msg('win', 'robot', 'The robot finished its program.' + said);
+      else if (!L.goal) msg('win', 'robot', 'The robot finished.' + said);
       else if (missing) msg('no', 'star', 'The robot reached the star. Now use ' + L.need.split('').map(function (k) { return NAME[k]; }).join(' and ') + ' too.');
       else if (win) msg('win', 'star', (li < levels.length - 1 ? 'The robot reached the star.' : 'The robot reached the star. All done.') + said);
       else msg('no', 'question', 'The robot stopped here, not on the star.' + said);
