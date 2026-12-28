@@ -125,19 +125,28 @@
     ov.innerHTML = '<h2>Design your game</h2><div class="row"><span>Theme</span>' + o([['space', 'Space'], ['sea', 'Sea'], ['football', 'Football']], 'theme') + '</div><div class="row"><span>Win at</span>' + o([[5, '5'], [10, '10'], [15, '15']], 'win') + '</div><div class="row"><span>Lives</span>' + o([[1, '1'], [3, '3'], [5, '5']], 'lives') + '</div><div class="row"><span>Star speed</span>' + o([[5, 'Slow'], [8, 'Medium'], [12, 'Fast']], 'speed') + '</div><button class="done" type="button">Done</button>';
     [].forEach.call(ov.querySelectorAll('.row button'), function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-k'); design[k] = k === 'theme' ? b.getAttribute('data-v') : +b.getAttribute('data-v'); [].forEach.call(b.parentNode.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); }); }); });
     $('.done', ov).addEventListener('click', function () { K.save(K.pk + K.unit + ':design', design); K.save(K.pk + K.unit + ':designdone', 1); location.reload(); });
-    $('.ce-right', K.root).appendChild(ov);
+    (window.innerHeight > window.innerWidth ? K.root : $('.ce-right', K.root)).appendChild(ov);
+  }
+  function askOverlay() {
+    var ov = mk('div', 'ce-ov panel'), h = '<h2>Questions</h2>';
+    LES.ask.forEach(function (q, i) { h += '<div class="ask"><b>' + q.q + '</b><div data-q="' + i + '">' + q.opts.map(function (t, j) { return '<button type="button" data-j="' + j + '">' + t + '</button>'; }).join('') + '</div></div>'; });
+    ov.innerHTML = h + '<button class="done" type="button">Close</button>';
+    [].forEach.call(ov.querySelectorAll('.ask div'), function (d) { var i = +d.getAttribute('data-q');
+      var paint = function () { if (asked[i] === undefined) return; [].forEach.call(d.children, function (x, jj) { x.className = jj === asked[i] ? (asked[i] === LES.ask[i].ok ? 'ok' : 'no') : ''; }); };
+      [].forEach.call(d.children, function (b, j) { b.addEventListener('click', function () { asked[i] = j; K.save(K.pk + K.unit + ':ask' + K.lessonNo, asked); paint(); refreshChecks(); }); }); paint(); });
+    $('.done', ov).addEventListener('click', function () { ov.remove(); });
+    (window.innerHeight > window.innerWidth ? K.root : $('.ce-right', K.root)).appendChild(ov);
   }
   function brief() {
-    var h = '<h2>' + (LES.task || LES.title) + '</h2><p>' + LES.brief + '</p>';
-    if (LES.design) h += '<p class="dsum">Your design: ' + design.theme + ', win at ' + design.win + ', ' + design.lives + ' lives, ' + ({ 5: 'slow', 8: 'medium', 12: 'fast' }[design.speed] || 'medium') + ' stars. <button type="button" class="chg">Change</button></p>';
-    if (LES.checks) { h += '<ul class="ce-checks">'; LES.checks.forEach(function (c) { h += '<li><span class="bx">&#10003;</span>' + c.label + '</li>'; }); h += '</ul>'; }
-    if (LES.ask) { h += '<div class="ask">'; LES.ask.forEach(function (q, i) { h += '<b>' + q.q + '</b><div data-q="' + i + '">' + q.opts.map(function (t, j) { return '<button type="button" data-j="' + j + '">' + t + '</button>'; }).join('') + '</div>'; }); h += '</div>'; }
+    var h = '<h2>' + (LES.task || LES.title) + '</h2><p class="bp">' + LES.brief + '</p>';
+    if (LES.design) h += '<p class="dsum">Your design: ' + design.theme + ', win at ' + design.win + ', ' + design.lives + ' lives, star speed ' + ({ 5: 'slow', 8: 'medium', 12: 'fast' }[design.speed] || 'medium') + '. <button type="button" class="chg">Change</button></p>';
+    if (LES.checks) { h += '<ul class="ce-checks' + (LES.checks.length > 3 ? ' many' : '') + '">'; LES.checks.forEach(function (c) { h += '<li><span class="bx">&#10003;</span>' + c.label + '</li>'; }); h += '</ul>'; }
+    if (LES.ask) h += '<button type="button" class="qbtn">Answer the questions</button>';
     K.elBrief.innerHTML = h;
     var chg = $('.chg', K.elBrief); if (chg) chg.addEventListener('click', overlay);
     if (LES.design && !K.load(K.pk + K.unit + ':designdone')) overlay();
-    [].forEach.call(K.elBrief.querySelectorAll('.ask div'), function (d) { var i = +d.getAttribute('data-q'); [].forEach.call(d.children, function (b, j) {
-      var paintAsk = function () { if (asked[i] === undefined) return; [].forEach.call(d.children, function (x, jj) { x.className = jj === asked[i] ? (asked[i] === LES.ask[i].ok ? 'ok' : 'no') : ''; }); };
-      b.addEventListener('click', function () { asked[i] = j; K.save(K.pk + K.unit + ':ask' + K.lessonNo, asked); paintAsk(); refreshChecks(); }); paintAsk(); }); });
+    var qb = $('.qbtn', K.elBrief); if (qb) qb.addEventListener('click', askOverlay);
+    var bp = $('.bp', K.elBrief); if (bp) bp.addEventListener('click', function () { K.elBrief.classList.toggle('open'); });
     [].forEach.call(K.elBrief.querySelectorAll('.ce-checks li'), function (li, i) { if (LES.checks && LES.checks[i].manual) { li.style.cursor = 'pointer'; li.addEventListener('click', function () { manual[i] = !manual[i]; K.save(K.pk + K.unit + ':man' + K.lessonNo, manual); refreshChecks(); }); } });
   }
 

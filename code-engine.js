@@ -5,7 +5,10 @@
   var params = new URLSearchParams(location.search);
   var unit = params.get('u') || document.body.getAttribute('data-unit');
   var lessonNo = params.get('l') || document.body.getAttribute('data-l') || '1';
-  var CFG = window.CE_CONFIGS[unit], LES = CFG.lessons[lessonNo] || CFG.lessons[Object.keys(CFG.lessons)[0]];
+  if (!window.CE_CONFIGS[unit]) unit = 'robot';
+  var CFG = window.CE_CONFIGS[unit];
+  if (!CFG.lessons[lessonNo]) lessonNo = Object.keys(CFG.lessons)[0];
+  var LES = CFG.lessons[lessonNo];
   var MODE = CFG.mode, SKIN = CFG.skin;
   document.body.classList.add(SKIN);
   var pname = ''; try { pname = (localStorage.getItem('ce:name') || '').trim().toLowerCase().replace(/[^a-z0-9]/g, ''); } catch (e) {}
@@ -74,7 +77,7 @@
   }
   function inject(toolbox) {
     ws = Blockly.inject('ce-ws', { renderer: 'zelos', theme: theme(), media: 'vendor/blockly/media/', sounds: false, toolbox: toolbox, trashcan: true,
-      move: { scrollbars: true, drag: true, wheel: false }, zoom: { controls: false, wheel: false, startScale: MODE === 'maze' ? 1.35 : 0.85 },
+      move: { scrollbars: true, drag: true, wheel: false }, zoom: { controls: false, wheel: false, startScale: MODE === 'maze' ? ((innerHeight <= 800 && innerWidth > innerHeight) ? 1.1 : 1.35) : 0.85 },
       grid: { spacing: 28, length: 2, colour: SKIN === 'dusk' ? 'rgba(255,255,255,.08)' : 'rgba(60,100,180,.12)', snap: true } });
     window.addEventListener('resize', function () { Blockly.svgResize(ws); fit(); });
     return ws;

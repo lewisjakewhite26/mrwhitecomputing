@@ -75,6 +75,63 @@
   .group .tag{font-size:.85rem;font-weight:600;color:var(--soft)}
   .group.ready .tag{color:var(--out)}
 
+  /* ================= HOME: HALF-TERM ACCORDION ================= */
+  #view-picker{max-width:1180px}
+  .hh-list{margin:clamp(28px,5vw,48px) 0 0;display:flex;flex-direction:column;gap:14px}
+  .hh-term{background:var(--paper);border:1px solid var(--paper-edge);border-radius:22px;box-shadow:var(--shadow-sm);transition:box-shadow .2s var(--ease)}
+  .hh-term[open]{box-shadow:var(--shadow-md)}
+  .hh-term>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:150px minmax(0,1fr) auto 28px;gap:20px;align-items:center;padding:22px 26px;border-radius:22px}
+  .hh-term>summary::-webkit-details-marker{display:none}
+  .hh-name{font-weight:700;font-size:1.5rem;letter-spacing:-0.02em}
+  .hh-units{margin:0;padding:0;list-style:none;color:var(--muted);font-size:.98rem;line-height:1.55}
+  .hh-units b{font-weight:600;color:var(--ink)}
+  .hh-units .nb{color:var(--soft)}
+  .hh-count{text-align:right;font-size:.88rem;font-weight:600;color:var(--out);line-height:1.5}
+  .hh-count span{display:block;color:var(--red)}
+  .hh-count.none{color:var(--soft)}
+  .hh-chev{width:28px;height:28px;color:var(--soft);transition:transform .25s var(--ease)}
+  .hh-term[open] .hh-chev{transform:rotate(180deg)}
+  .hh-body{padding:0 26px 26px;display:flex;flex-direction:column;gap:26px}
+  .hh-unit{border-top:1px solid var(--hair);padding-top:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px 32px}
+  .hh-uh{grid-column:1/-1}
+  .hh-uh .yl{margin:0 0 4px;font-weight:600;color:var(--proc);font-size:.95rem}
+  .hh-uh h3{margin:0;font-size:1.5rem;letter-spacing:-0.02em}
+  .hh-uh p{margin:6px 0 0;color:var(--muted);line-height:1.5;max-width:74ch}
+  .hh-les{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .hh-les>li>a{display:grid;grid-template-columns:36px minmax(0,1fr) 18px;gap:12px;align-items:start;padding:11px 12px;border-radius:14px;border:1px solid var(--paper-edge);background:var(--paper);color:var(--ink);text-decoration:none;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+  .hh-les>li>a:hover{border-color:color-mix(in srgb,var(--proc) 40%,var(--paper-edge));box-shadow:var(--shadow-sm)}
+  .hh-les .no{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:.9rem;background:color-mix(in srgb,var(--proc) 11%,var(--paper));color:var(--proc)}
+  .hh-les .ex .no{background:color-mix(in srgb,var(--soft) 14%,var(--paper));color:var(--soft)}
+  .hh-les b{display:block;font-weight:600;line-height:1.3}
+  .hh-les small{display:block;margin-top:2px;color:var(--muted);font-size:.86rem;line-height:1.4}
+  .hh-les svg{width:16px;height:16px;margin-top:10px;color:var(--soft)}
+  .hh-more{margin-top:10px;font-size:.92rem}
+  .hh-more a{color:var(--in);font-weight:600}
+  .hh-sheets{display:block;margin:4px 0 0 60px;font-size:.84rem}
+  .hh-sheets a{color:var(--in)}
+  .hh-ep h4{margin:0 0 8px;font-size:1.02rem}
+  .hh-scroll{overflow-x:auto;border:1px solid var(--paper-edge);border-radius:14px;background:var(--paper)}
+  .hh-t{width:100%;border-collapse:collapse;font-size:.9rem}
+  .hh-t th,.hh-t td{padding:9px 10px;border-bottom:1px solid var(--hair);text-align:center;vertical-align:middle}
+  .hh-t th{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:700;white-space:nowrap}
+  .hh-t th:first-child,.hh-t td:first-child{text-align:left;white-space:nowrap;font-weight:700;color:var(--proc);width:1%}
+  .hh-t td.t{text-align:left;line-height:1.35;min-width:200px}
+  .hh-t tr:last-child td{border-bottom:0}
+  .hh-t .dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--proc)}
+  .hh-t .gap{display:block;margin-top:2px;color:var(--red);font-weight:700;font-size:.82rem}
+  .hh-nb{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .hh-nb li{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;line-height:1.4;color:var(--muted);font-size:.92rem}
+  .hh-nb i{font-style:normal;font-weight:700;color:var(--soft)}
+  .hh-soon{margin:0 0 12px;color:var(--soft);font-weight:600}
+  @media (max-width:860px){
+    .hh-term>summary{grid-template-columns:minmax(0,1fr) 28px;gap:8px 12px}
+    .hh-units{grid-column:1/-1;grid-row:2}
+    .hh-count{grid-column:1;text-align:left;grid-row:3}
+    .hh-chev{grid-column:2;grid-row:1}
+    .hh-unit{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:1100px){ .hh-unit{grid-template-columns:minmax(0,1fr)} .hh-t td.t{min-width:0} }
+
   .hub-back{
     display:inline-flex;align-items:center;gap:6px;background:none;border:0;cursor:pointer;
     color:var(--soft);font-size:.95rem;font-weight:500;padding:0;margin:0 0 22px;
@@ -604,15 +661,15 @@
 <section id="view-picker" class="view">
   <div class="pick-head">
     <p class="kick">Hartburn Computing</p>
-    <h1>Choose a year group</h1>
-    <p class="intro">Pick a year group to open its units and lessons.</p>
+    <h1>Computing units</h1>
+    <p class="intro">Open a half term to see its unit for each year group, with the lessons and the end points they cover.</p>
   </div>
-  <div class="groups" id="groups"></div>
+  <div class="hh-list" id="hh-list"></div>
 </section>
 
 <!-- ================= HUB ================= -->
 <section id="view-hub" class="view">
-  <button class="hub-back" id="hub-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg> Year groups</button>
+  <button class="hub-back" id="hub-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg> Computing units</button>
   <div class="hub-head">
     <p class="kick" id="hub-kick">Computing</p>
     <h1 id="hub-title">Systems and Searching</h1>
@@ -2115,6 +2172,7 @@ window.HB_GAUGE = (function(){
 })();
 </script>
 
+<script src="hub-data.js"></script>
 <script>
 (function(){
   var RM = false;
@@ -2197,11 +2255,12 @@ window.HB_GAUGE = (function(){
     if(h === lastRoute) return;                              // nothing actually changed
     lastRoute = h;
     var parts = h.split('/').filter(Boolean);
-    var v = 'picker', slide = 0, group = 'y56', unit = null;
+    var v = 'picker', slide = 0, group = 'y56', unit = null, openTermId = null;
     var VALID = {y12:'123456', y34:'123456', y56:'23456'};
     var kidUnit = VALID[parts[0]] ? parts[0] : null;
     var kidKey = (kidUnit && parts[2] && VALID[kidUnit].indexOf(parts[2]) > -1) ? kidUnit + '/' + parts[2] : null;
-    if(parts[0] === 'g' && GROUP_KEYS.indexOf(parts[1]) > -1){ v = 'hub'; group = parts[1]; }
+    if(parts[0] === 't' && parts[1]){ v = 'picker'; openTermId = parts[1]; }
+    else if(parts[0] === 'g' && GROUP_KEYS.indexOf(parts[1]) > -1){ v = 'hub'; group = parts[1]; }
     else if(kidKey && parts[1] === 'lesson'){ v = 'deck2'; unit = kidKey; slide = parts[3] ? Math.max(0, parseInt(parts[3],10) || 0) : 0; }
     else if(kidKey && parts[1] === 'task'){ v = 'task2'; unit = kidKey; }
     else if(kidKey && parts[1] === 'sheet'){ v = 'sheet'; unit = kidKey; }
@@ -2213,7 +2272,8 @@ window.HB_GAUGE = (function(){
     for(var k in views){ views[k].classList.toggle('on', k === v); }
     document.body.style.overflow = (v === 'deck' || v === 'deck2') ? 'hidden' : 'auto';
     try{
-      if(v === 'hub'){ buildHub(group); window.scrollTo(0,0); }
+      if(v === 'picker' && openTermId){ openTerm(openTermId); }
+      else if(v === 'hub'){ buildHub(group); window.scrollTo(0,0); }
       else if(v === 'deck'){ initDeck(); go(slide, 0, true); }
       else if(v === 'deck2'){ window.HB_DECK.open(unit, slide); }
       else if(v === 'task'){ initQuiz(); }
@@ -2379,87 +2439,53 @@ window.HB_GAUGE = (function(){
       endpoints:ENDPOINTS.y56
     }
   };
-  var groupsEl = document.getElementById('groups');
-  GROUP_KEYS.forEach(function(key){
-    var g = GROUPS[key];
-    var ready = !!(g.lessons && g.lessons.length);
-    var el = document.createElement('div');
-    el.className = 'group ' + (ready ? 'ready' : 'soon');
-    el.innerHTML =
-      '<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.4-5-2-8-2v13c3 0 6 .6 8 2 2-1.4 5-2 8-2V4c-3 0-6 .6-8 2z"/><path d="M12 6v13"/></svg></div>' +
-      '<div class="mid"><h2>' + g.label + '</h2><p>' + (ready ? g.unit : 'Units coming soon') + '</p></div>' +
-      '<div class="tag">' + (ready ? '1 unit ready' : 'In development') + '</div>';
-    el.addEventListener('click', function(){ location.hash = '#/g/' + key; });
-    groupsEl.appendChild(el);
-  });
-  // Autumn 2 units live on their own pages with their own look
-  var vp = document.createElement('a');
-  vp.className = 'group ready';
-  vp.href = 'video-production.html';
-  vp.style.cssText = 'background:#15171c;border-color:#2c303a;color:#f4f5f7;text-decoration:none';
-  vp.innerHTML =
-    '<div class="icon" style="background:#1c1f26;color:#ffd23f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M3 9l16-5 1 3.5L4 12"/><path d="M8 7.4l2.5 3.1M13 5.9l2.5 3.1"/></svg></div>' +
-    '<div class="mid"><h2>Year 5 and 6</h2><p style="color:#b9bfcb">Autumn 2: Video production</p></div>' +
-    '<div class="tag" style="color:#ffd23f">Lesson 1 ready</div>';
-  groupsEl.appendChild(vp);
-  var vv = document.createElement('a');
-  vv.className = 'group ready';
-  vv.href = 'variables-in-games.html';
-  vv.style.cssText = 'background:linear-gradient(135deg,#2a1a4d,#0b1f3a);border-color:#4a3a7a;color:#f4f5f7;text-decoration:none';
-  vv.innerHTML = vp.innerHTML.replace('Autumn 2: Video production', 'Spring 1: Variables in games').replace('Lesson 1 ready', 'Lessons 1 to 3 ready');
-  groupsEl.insertBefore(vv, vp.nextSibling);
-  var r12 = document.createElement('a');
-  r12.className = 'group ready';
-  r12.href = 'moving-a-robot.html';
-  r12.style.cssText = 'background:linear-gradient(135deg,#f4f7fd,#dce6fb);border-color:#b9c9ef;color:#12203a;text-decoration:none';
-  r12.innerHTML =
-    '<div class="icon" style="background:#fff;color:#2f8bff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/></svg></div>' +
-    '<div class="mid"><h2>Year 1 and 2</h2><p style="color:#3f4f6e">Spring 1: Moving a robot</p></div>' +
-    '<div class="tag" style="color:#2f6fd0">Lessons 1 to 3 ready</div>';
-  groupsEl.insertBefore(r12, vv);
-  var s34 = document.createElement('a');
-  s34.className = 'group ready';
-  s34.href = 'sequencing-sounds.html';
-  s34.style.cssText = 'background:linear-gradient(135deg,#0c1c2c,#14384f);border-color:#2f5f7a;color:#f4f5f7;text-decoration:none';
-  s34.innerHTML =
-    '<div class="icon" style="background:#17354b;color:#ffb98a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></div>' +
-    '<div class="mid"><h2>Year 3 and 4</h2><p style="color:#b9cad8">Spring 1: Sequencing scenes</p></div>' +
-    '<div class="tag" style="color:#ffb98a">Lessons 1 to 3 ready</div>';
-  groupsEl.insertBefore(s34, vv);
-  var an = document.createElement('a');
-  an.className = 'group ready';
-  an.href = 'animation.html';
-  an.style.cssText = 'background:#F6F1E7;border-color:#E2D8C6;color:#1B2540;text-decoration:none';
-  an.innerHTML =
-    '<div class="icon" style="background:#1B2540;color:#F2B53A"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,88h80v80H40Zm96-16V56h32V72Zm-16,0H88V56h32Zm0,112v16H88V184Zm16,0h32v16H136Zm0-16V88h80v80Zm80-96H184V56h32ZM72,56V72H40V56ZM40,184H72v16H40Zm176,16H184V184h32v16Z"/></svg></div>' +
-    '<div class="mid"><h2>Year 3 and 4</h2><p style="color:#4C5568">Autumn 2: Stop frame animation</p></div>' +
-    '<div class="tag" style="color:#2F5FD0">Lesson 1 ready</div>';
-  groupsEl.insertBefore(an, vp);
-  var pn = document.createElement('a');
-  pn.className = 'group ready';
-  pn.href = 'painting.html';
-  pn.style.cssText = 'background:#FDEFC8;border-color:#F5B82E;color:#1B2540;text-decoration:none';
-  pn.innerHTML =
-    '<div class="icon" style="background:#F5B82E;color:#1B2540"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M232,32a8,8,0,0,0-8-8c-44.08,0-89.31,49.71-114.43,82.63A60,60,0,0,0,32,164c0,30.88-19.54,44.73-20.47,45.37A8,8,0,0,0,16,224H92a60,60,0,0,0,57.37-77.57C182.3,121.31,232,76.08,232,32ZM92,208H34.63C41.38,198.41,48,183.92,48,164a44,44,0,1,1,44,44Zm32.42-94.45q5.14-6.66,10.09-12.55A76.23,76.23,0,0,1,155,121.49q-5.9,4.94-12.55,10.09A60.54,60.54,0,0,0,124.42,113.55Zm42.7-2.68a92.57,92.57,0,0,0-22-22c31.78-34.53,55.75-45,69.9-47.91C212.17,55.12,201.65,79.09,167.12,110.87Z"/></svg></div>' +
-    '<div class="mid"><h2>Year 1 and 2</h2><p style="color:#4C5568">Autumn 2: Digital painting</p></div>' +
-    '<div class="tag" style="color:#8A5A12">Lesson 1 ready</div>';
-  groupsEl.insertBefore(pn, an);
-  // whole-class Christmas quiz: board on the IWB, pupils join on iPads
-  var xm = document.createElement('a');
-  xm.className = 'group ready';
-  xm.href = 'christmas-quiz.html';
-  xm.style.cssText = 'background:repeating-linear-gradient(45deg,#C8102E 0 9px,#fff 9px 18px) top/100% 8px no-repeat,#8E1220;border-color:#8E1220;color:#fff;text-decoration:none';
-  xm.innerHTML =
-    '<div class="icon" style="background:#fff;color:#17603A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L7 10h2.5L5 17h14l-4.5-7H17z"/><path d="M12 17v4"/></svg></div>' +
-    '<div class="mid"><h2>Christmas Activity</h2><p style="color:#F3CDD1">KS2: class quiz</p></div>' +
-    '<div class="tag" style="color:#FFC93C">Ready to play</div>';
-  groupsEl.appendChild(xm);
-  var xg = document.createElement('a');
-  xg.className = 'group ready';
-  xg.href = 'christmas-games.html';
-  xg.style.cssText = 'background:repeating-linear-gradient(45deg,#C8102E 0 9px,#fff 9px 18px) top/100% 8px no-repeat,#17603A;border-color:#17603A;color:#fff;text-decoration:none';
-  xg.innerHTML = xm.innerHTML.replace('Christmas Activity', 'Christmas Games').replace('KS2: class quiz', 'Scan to play').replace('Ready to play', 'QR codes');
-  groupsEl.appendChild(xg);
+  /* ---------- home: half-term accordion, from hub-data.js ---------- */
+  var HH_CHEV = '<svg class="hh-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  var HH_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  function hhGaps(u){
+    if(!u.built) return 0;
+    return u.eps.filter(function(e){ return !u.lessons.some(function(l){ return (l.ep || []).indexOf(e[0]) > -1; }); }).length;
+  }
+  function hhUnit(u){
+    var h = '<div class="hh-unit"><div class="hh-uh"><p class="yl">' + u.yl + '</p><h3>' + u.title + '</h3><p>' + u.strand + (u.enquiry ? '. Enquiry question: ' + u.enquiry : '') + '</p></div>';
+    if(!u.built){
+      h += '<div><p class="hh-soon">Not built yet</p></div><div class="hh-ep"><h4>End points to cover</h4><ul class="hh-nb">' +
+        u.eps.map(function(e){ return '<li><i>' + e[1] + '</i><span>' + e[2] + '</span></li>'; }).join('') + '</ul></div></div>';
+      return h;
+    }
+    h += '<div><ol class="hh-les">' + u.lessons.map(function(l){
+      var tag = l.extra ? 'Extra' : l.n;
+      return '<li class="' + (l.extra ? 'ex' : '') + '"><a href="' + l.href + '"><span class="no">' + (l.extra ? '+' : l.n) + '</span><span><b>' + (l.extra ? 'Extra: ' : '') + l.t + '</b>' + (l.d ? '<small>' + l.d + '</small>' : '') + '</span>' + HH_ARROW + '</a>' +
+        (l.sheets ? '<span class="hh-sheets"><a href="' + l.sheets[0] + '">' + l.sheets[1] + '</a></span>' : '') + '</li>';
+    }).join('') + '</ol>' + (u.more ? '<p class="hh-more"><a href="' + u.more.href + '">' + u.more.label + '</a></p>' : '') + '</div>';
+    var cols = u.lessons.filter(function(l){ return !l.extra || (l.ep || []).length; });
+    h += '<div class="hh-ep"><h4>End points</h4><div class="hh-scroll"><table class="hh-t"><tr><th>Year</th><th style="text-align:left">End point</th>' +
+      cols.map(function(l){ return '<th title="' + l.t.replace(/"/g, '&quot;') + '">' + (l.extra ? 'Extra' : 'L' + l.n) + '</th>'; }).join('') + '</tr>' +
+      u.eps.map(function(e){
+        var hit = cols.filter(function(l){ return (l.ep || []).indexOf(e[0]) > -1; });
+        return '<tr><td>' + e[1] + '</td><td class="t">' + e[2] + (hit.length ? '' : '<span class="gap">Not covered yet</span>') + '</td>' +
+          cols.map(function(l){ return '<td>' + (hit.indexOf(l) > -1 ? '<span class="dot" aria-label="' + (l.extra ? 'Extra: ' : 'Lesson ') + l.t.replace(/"/g, '&quot;') + '"></span>' : '') + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</table></div></div></div>';
+    return h;
+  }
+  function buildHome(){
+    var list = document.getElementById('hh-list');
+    list.innerHTML = (window.HUB_DATA || []).map(function(t){
+      var built = t.units.filter(function(u){ return u.built; }), gaps = 0;
+      built.forEach(function(u){ gaps += hhGaps(u); });
+      return '<details class="hh-term" id="term-' + t.id + '"' + (t.id === 's1' ? ' open' : '') + '><summary><span class="hh-name">' + t.name + '</span>' +
+        '<ul class="hh-units">' + t.units.map(function(u){ return '<li><b>' + u.yl + ':</b> ' + (u.built ? u.title : '<span class="nb">' + u.title + '</span>') + '</li>'; }).join('') + '</ul>' +
+        '<span class="hh-count' + (built.length ? '' : ' none') + '">' + (built.length ? built.length + (built.length === 1 ? ' unit ready' : ' units ready') : 'Not built yet') + (gaps ? '<span>' + gaps + (gaps === 1 ? ' end point' : ' end points') + ' not covered</span>' : '') + '</span>' + HH_CHEV + '</summary>' +
+        '<div class="hh-body">' + t.units.map(hhUnit).join('') + '</div></details>';
+    }).join('');
+  }
+  buildHome();
+  function openTerm(id){
+    var d = document.getElementById('term-' + id);
+    if(!d) return;
+    [].forEach.call(document.querySelectorAll('.hh-term'), function(x){ x.open = (x === d); });
+    d.scrollIntoView({block:'start'});
+  }
 
   /* ---------- hub ---------- */
   var spine = document.getElementById('spine');
@@ -2552,7 +2578,7 @@ window.HB_GAUGE = (function(){
     gl.innerHTML = '';
     glossary.forEach(function(x){ gl.insertAdjacentHTML('beforeend','<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'); });
   }
-  document.getElementById('hub-back').addEventListener('click', function(){ location.hash = '#/'; });
+  document.getElementById('hub-back').addEventListener('click', function(){ location.hash = '#/t/a1'; });
   document.getElementById('rm-toggle').addEventListener('click', function(){
     RM = !RM;
     try{ localStorage.setItem('hb_rm', RM ? '1':'0'); }catch(e){}

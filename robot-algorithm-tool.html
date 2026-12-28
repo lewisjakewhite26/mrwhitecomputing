@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Write an algorithm | Mr White</title>
+<style>
+:root { --ink: #12203a; --ink2: #3f4f6e; --ink3: #6f7e9c; --line: #d3def2; --bg: #f4f7fd; --card: #fff; --good: #12a06e; --bad: #e0573f; --amber: #b87400;
+  --fwd: #1fb98a; --bck: #f27d36; --lft: #2f8bff; --rgt: #8460ee; --hat: #12203a; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.i { width: 1em; height: 1em; fill: currentColor; flex: none; }
+header { display: flex; align-items: center; gap: 16px; padding: 14px 22px; background: #fff; border-bottom: 1.5px solid var(--line); position: sticky; top: 0; z-index: 5; }
+header h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; flex: 1; }
+header .room { font-size: 16px; font-weight: 700; color: var(--ink3); }
+header .room.bad { color: var(--bad); }
+main { max-width: 1100px; margin: 0 auto; padding: 18px 22px 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 22px; align-items: start; }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+h2 { margin: 0 0 6px; font-size: 22px; }
+.sub { margin: 0 0 14px; font-size: 19px; line-height: 1.4; color: var(--ink2); }
+.panel { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; padding: 20px; }
+.btn { min-height: 54px; padding: 0 22px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: 19px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.btn.go { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn[disabled] { opacity: .4; }
+.sq { width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 12px; font-size: 24px; border: 1.5px solid var(--line); background: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.sq[disabled] { opacity: .3; }
+/* bank of cards */
+.bank { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.card { min-height: 112px; padding: 12px 10px; border-radius: 18px; border: 1.5px solid var(--line); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 700; font-size: 18px; line-height: 1.2; }
+.card .i { font-size: 38px; color: var(--lft); }
+.card:active { transform: scale(.97); }
+/* the algorithm list */
+.alg { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.alg:empty::before { content: "Tap a card to add the first step."; display: block; padding: 28px 10px; text-align: center; color: var(--ink3); font-size: 19px; }
+.step { border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 14px; background: #fff; }
+.step.ok { border-color: var(--good); }
+.step .top { display: flex; align-items: center; gap: 12px; }
+.step .n { width: 40px; height: 40px; border-radius: 12px; background: #e6eefc; color: var(--lft); font-weight: 800; font-size: 20px; display: grid; place-items: center; flex: none; }
+.step .t { flex: 1; font-weight: 700; font-size: 20px; line-height: 1.25; }
+.step .ctl { display: flex; gap: 6px; }
+.ask { margin: 10px 0 0 52px; }
+.ask p { margin: 0 0 8px; font-size: 18px; color: var(--ink2); font-weight: 600; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts button { min-height: 48px; padding: 8px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 18px; font-weight: 600; text-align: left; }
+.opts button.on { background: #e6f7f0; border-color: var(--good); }
+.opts button.vague { background: #fff3ea; border-color: var(--bck); }
+.nudge { margin: 8px 0 0 52px; font-size: 18px; color: var(--amber); font-weight: 600; display: flex; gap: 10px; align-items: flex-start; }
+.nudge .i { font-size: 26px; margin-top: 1px; }
+/* robot check */
+.robot { margin-top: 16px; display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: 18px; background: #eef3fd; border: 1.5px solid var(--line); font-size: 20px; line-height: 1.35; font-weight: 600; }
+.robot .face { width: 52px; height: 52px; border-radius: 14px; background: var(--lft); color: #fff; display: grid; place-items: center; font-size: 32px; flex: none; }
+.robot.good { background: #e6f7f0; border-color: var(--good); }
+.robot.good .face { background: var(--good); }
+.bar { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+/* coding blocks */
+.palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.blk { position: relative; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 16px; border-radius: 14px; color: #fff; font-weight: 800; font-size: 21px; border: 0; text-align: left; background: var(--c); }
+.blk .i { font-size: 30px; }
+.blk.hat { background: var(--hat); border-radius: 22px 22px 14px 14px; padding-top: 12px; cursor: default; }
+.stack { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 18px; }
+.pairh { margin-top: 22px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.row .blk { flex: 1; }
+.row .ctl { display: flex; gap: 6px; }
+.row.sel .blk { outline: 3px solid var(--ink); outline-offset: 2px; }
+.jobs { display: grid; gap: 10px; margin-bottom: 14px; }
+.jobs button { min-height: 56px; padding: 8px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; text-align: left; }
+.jobs button.on { background: #e6eefc; border-color: var(--lft); }
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 0; border: 2px solid var(--line); border-radius: 14px; overflow: hidden; width: min(100%, 300px); aspect-ratio: 1; background: #fff; margin-bottom: 12px; }
+.grid div { border: .5px solid var(--line); display: grid; place-items: center; font-size: 36px; position: relative; min-height: 0; overflow: hidden; }
+.grid .bot { color: var(--lft); }
+.grid .star { color: #e0a800; }
+.msg { margin: 10px 0 0; font-size: 20px; font-weight: 700; min-height: 28px; }
+.msg.good { color: var(--good); }
+.msg.bad { color: var(--bad); }
+.pair { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 8px 0 14px; }
+.pair button { min-height: 48px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 800; }
+.pair button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.done { text-align: center; padding: 30px 16px; }
+.done .i { font-size: 70px; color: var(--good); }
+.done h2 { font-size: 30px; margin: 12px 0 8px; }
+.hide { display: none !important; }
+.badroom { margin: 22px; padding: 22px; border-radius: 18px; background: #fff3ea; border: 1.5px solid var(--bck); font-size: 21px; font-weight: 600; line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1 id="title">Write an algorithm</h1><span class="room" id="roomTag"></span></header>
+<div class="badroom hide" id="noRoom">This page needs the code from the board. Scan the code on the board again.</div>
+<main id="main">
+  <section class="panel" id="left"></section>
+  <section class="panel" id="right"></section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var IC = {"coffee": "M80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,120,64Zm32,0a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,152,64Zm96,56v8a40,40,0,0,1-37.51,39.91,96.59,96.59,0,0,1-27,40.09H208a8,8,0,0,1,0,16H32a8,8,0,0,1,0-16H56.54A96.3,96.3,0,0,1,24,136V88a8,8,0,0,1,8-8H208A40,40,0,0,1,248,120ZM200,96H40v40a80.27,80.27,0,0,0,45.12,72h69.76A80.27,80.27,0,0,0,200,136Zm32,24a24,24,0,0,0-16-22.62V136a95.78,95.78,0,0,1-1.2,15A24,24,0,0,0,232,128Z", "drop": "M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z", "fire": "M183.89,153.34a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68ZM216,144a88,88,0,0,1-176,0c0-27.92,11-56.47,32.66-84.85a8,8,0,0,1,11.93-.89l24.12,23.41,22-60.41a8,8,0,0,1,12.63-3.41C165.21,36,216,84.55,216,144Zm-16,0c0-46.09-35.79-85.92-58.21-106.33L119.52,98.74a8,8,0,0,1-13.09,3L80.06,76.16C64.09,99.21,56,122,56,144a72,72,0,0,0,144,0Z", "plug": "M237.66,66.34a8,8,0,0,0-11.32,0L192,100.69,155.31,64l34.35-34.34a8,8,0,1,0-11.32-11.32L144,52.69,117.66,26.34a8,8,0,0,0-11.32,11.32L112.69,44l-53,53a40,40,0,0,0,0,56.57l15.71,15.71L26.34,218.34a8,8,0,0,0,11.32,11.32l49.09-49.09,15.71,15.71a40,40,0,0,0,56.57,0l53-53,6.34,6.35a8,8,0,0,0,11.32-11.32L203.31,112l34.35-34.34A8,8,0,0,0,237.66,66.34ZM147.72,185a24,24,0,0,1-33.95,0L71,142.23a24,24,0,0,1,0-33.95l53-53L200.69,132Z", "bean": "M211.75,44.25C195,27.47,170.37,20.79,142.46,25.44c-26.91,4.49-53.87,19.09-75.9,41.12s-36.63,49-41.12,75.9c-4.65,27.91,2,52.51,18.81,69.29C57.54,225.05,75.75,232,96.62,232a103.66,103.66,0,0,0,16.92-1.44c26.91-4.49,53.87-19.09,75.9-41.12s36.63-49,41.12-75.9C235.21,85.63,228.53,61,211.75,44.25ZM77.87,77.87C102.56,53.19,133,39.93,159.15,39.93a62.26,62.26,0,0,1,29,6.67A108.48,108.48,0,0,0,157.1,63.54c-19.2,15.16-31.63,36.32-36.94,62.89-9.72,48.58-44.7,65.18-67.48,70.84C28.71,168.76,39.4,116.35,77.87,77.87ZM178.13,178.13c-34.69,34.68-80.71,46.78-110.32,31.27A108.72,108.72,0,0,0,98.9,192.46c19.2-15.16,31.63-36.32,36.94-62.89,9.72-48.58,44.7-65.18,67.48-70.84C227.29,87.24,216.6,139.65,178.13,178.13Z", "pot": "M88,48V16a8,8,0,0,1,16,0V48a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,128,56Zm32,0a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,160,56Zm92.8,46.4L224,124v60a32,32,0,0,1-32,32H64a32,32,0,0,1-32-32V124L3.2,102.4a8,8,0,0,1,9.6-12.8L32,104V80a8,8,0,0,1,8-8H216a8,8,0,0,1,8,8v24l19.2-14.4a8,8,0,0,1,9.6,12.8ZM208,88H48v96a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16Z", "seat": "M224,232a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16H216A8,8,0,0,1,224,232Zm0-72v32a16,16,0,0,1-16,16H114.11a15.93,15.93,0,0,1-14.32-8.85l-58.11-116a16.1,16.1,0,0,1,0-14.32l22.12-44A16,16,0,0,1,85,17.56l33.69,14.22.47.22a16,16,0,0,1,7.15,21.46,1.51,1.51,0,0,1-.11.22L112,80l31.78,64L208,144A16,16,0,0,1,224,160Zm-16,0H143.77a15.91,15.91,0,0,1-14.31-8.85l-31.79-64a16.07,16.07,0,0,1,0-14.29l.12-.22L112,46.32,78.57,32.21A4.84,4.84,0,0,1,78.1,32L56,76,114.1,192H208Z", "hourglass": "M200,75.64V40a16,16,0,0,0-16-16H72A16,16,0,0,0,56,40V76a16.07,16.07,0,0,0,6.4,12.8L114.67,128,62.4,167.2A16.07,16.07,0,0,0,56,180v36a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V180.36a16.09,16.09,0,0,0-6.35-12.77L141.27,128l52.38-39.6A16.05,16.05,0,0,0,200,75.64ZM184,216H72V180l56-42,56,42.35Zm0-140.36L128,118,72,76V40H184Z", "clap": "M160.22,24V8a8,8,0,0,1,16,0V24a8,8,0,0,1-16,0ZM196.1,41a7.91,7.91,0,0,0,4.17,1.17,8,8,0,0,0,6.84-3.83l8-13.11a8,8,0,0,0-13.68-8.33l-8,13.1A8,8,0,0,0,196.1,41Zm47.51,12.59a8,8,0,0,0-10.08-5.16l-15.06,4.85a8,8,0,0,0,2.46,15.62,8.15,8.15,0,0,0,2.46-.39l15.05-4.85A8,8,0,0,0,243.61,53.55ZM217,97.58a80.22,80.22,0,0,1-10.22,94c-.34,1.73-.72,3.46-1.19,5.18A80.17,80.17,0,0,1,58.77,216L23.5,155a26,26,0,0,1,19.24-38.79l-3-5.2a26,26,0,0,1,19.2-38.78L58.24,71A26,26,0,0,1,95.47,36.53,26.06,26.06,0,0,1,140.3,37l12.26,21.2A26.07,26.07,0,0,1,195.81,61ZM109.07,55l0,0h0l25,43.17a26,26,0,0,1,17.33-10L126.42,45a10,10,0,1,0-17.35,10ZM72.12,63l6.46,11.17a26.05,26.05,0,0,1,17.32-10L89.45,53A10,10,0,1,0,72.12,63Zm111.54,81-20.22-35a10,10,0,0,0-17.74,9.25L158.3,140a8,8,0,0,1-13.87,8l-36.5-63A10,10,0,1,0,90.58,95l26.05,45a8,8,0,0,1-13.87,8L71,93h0l0,0a10,10,0,0,0-17.33,10l35.22,61A8,8,0,0,1,75,172L54.72,137a10,10,0,0,0-17.34,10l35.27,61a64.12,64.12,0,0,0,117.42-15.44A63.52,63.52,0,0,0,183.66,144Zm19.41-38.42L181.93,69A10,10,0,0,0,164.55,79l33,57.05A80.2,80.2,0,0,1,207,161.51,64.23,64.23,0,0,0,203.07,105.58Z", "walk": "M152,80a32,32,0,1,0-32-32A32,32,0,0,0,152,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,32Zm64,112a8,8,0,0,1-8,8c-35.31,0-52.95-17.81-67.12-32.12-2.74-2.77-5.36-5.4-8-7.84l-13.43,30.88,37.2,26.57A8,8,0,0,1,160,176v56a8,8,0,0,1-16,0V180.12l-31.07-22.2L79.34,235.19A8,8,0,0,1,72,240a7.84,7.84,0,0,1-3.19-.67,8,8,0,0,1-4.15-10.52l54.08-124.37c-9.31-1.65-20.92,1.2-34.7,8.58a163.88,163.88,0,0,0-30.57,21.77,8,8,0,0,1-10.95-11.66c2.5-2.35,61.69-57.23,98.72-25.08,3.83,3.32,7.48,7,11,10.57C166.19,122.7,179.36,136,208,136A8,8,0,0,1,216,144Z", "stand": "M128,80A32,32,0,1,0,96,48,32,32,0,0,0,128,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,128,32ZM230.86,132.12a8,8,0,0,1-11,2.74c-.35-.21-35.11-20.59-83.88-22.67V149l62,69.73a8,8,0,1,1-12,10.62L128,164,70,229.31a8,8,0,1,1-12-10.62L120,149V112.18c-49,2.08-83.52,22.46-83.88,22.68a8,8,0,1,1-8.23-13.72C29.6,120.11,70.45,96,128,96s98.4,24.11,100.12,25.14A8,8,0,0,1,230.86,132.12Z", "robot": "M200,48H136V16a8,8,0,0,0-16,0V48H56A32,32,0,0,0,24,80V192a32,32,0,0,0,32,32H200a32,32,0,0,0,32-32V80A32,32,0,0,0,200,48Zm16,144a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V80A16,16,0,0,1,56,64H200a16,16,0,0,1,16,16Zm-52-56H92a28,28,0,0,0,0,56h72a28,28,0,0,0,0-56Zm-24,16v24H116V152ZM80,164a12,12,0,0,1,12-12h8v24H92A12,12,0,0,1,80,164Zm84,12h-8V152h8a12,12,0,0,1,0,24ZM72,108a12,12,0,1,1,12,12A12,12,0,0,1,72,108Zm88,0a12,12,0,1,1,12,12A12,12,0,0,1,160,108Z", "star": "M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z", "x": "M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z", "plus": "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z", "check": "M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z", "warning": "M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z", "trash": "M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z", "up": "M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z", "down": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z", "spiral": "M248,144a8,8,0,0,1-16,0,96.11,96.11,0,0,0-96-96,88.1,88.1,0,0,0-88,88,80.09,80.09,0,0,0,80,80,72.08,72.08,0,0,0,72-72,64.07,64.07,0,0,0-64-64,56.06,56.06,0,0,0-56,56,48.05,48.05,0,0,0,48,48,40,40,0,0,0,40-40,32,32,0,0,0-32-32,24,24,0,0,0-24,24,16,16,0,0,0,16,16,8,8,0,0,0,8-8,8,8,0,0,1,0-16,16,16,0,0,1,16,16,24,24,0,0,1-24,24,32,32,0,0,1-32-32,40,40,0,0,1,40-40,48.05,48.05,0,0,1,48,48,56.06,56.06,0,0,1-56,56,64.07,64.07,0,0,1-64-64,72.08,72.08,0,0,1,72-72,80.09,80.09,0,0,1,80,80,88.1,88.1,0,0,1-88,88,96.11,96.11,0,0,1-96-96A104.11,104.11,0,0,1,136,32,112.12,112.12,0,0,1,248,144Z", "snow": "M223.77,150.09a8,8,0,0,1-5.86,9.68l-24.64,6,6.46,24.11a8,8,0,0,1-5.66,9.8A8.25,8.25,0,0,1,192,200a8,8,0,0,1-7.72-5.93l-7.72-28.8L136,141.86v46.83l21.66,21.65a8,8,0,0,1-11.32,11.32L128,203.31l-18.34,18.35a8,8,0,0,1-11.32-11.32L120,188.69V141.86L79.45,165.27l-7.72,28.8A8,8,0,0,1,64,200a8.25,8.25,0,0,1-2.08-.27,8,8,0,0,1-5.66-9.8l6.46-24.11-24.64-6a8,8,0,0,1,3.82-15.54l29.45,7.23L112,128,71.36,104.54l-29.45,7.23A7.85,7.85,0,0,1,40,112a8,8,0,0,1-1.91-15.77l24.64-6L56.27,66.07a8,8,0,0,1,15.46-4.14l7.72,28.8L120,114.14V67.31L98.34,45.66a8,8,0,0,1,11.32-11.32L128,52.69l18.34-18.35a8,8,0,0,1,11.32,11.32L136,67.31v46.83l40.55-23.41,7.72-28.8a8,8,0,0,1,15.46,4.14l-6.46,24.11,24.64,6A8,8,0,0,1,216,112a7.85,7.85,0,0,1-1.91-.23l-29.45-7.23L144,128l40.64,23.46,29.45-7.23A8,8,0,0,1,223.77,150.09Z", "jar": "M184,48.81V32a16,16,0,0,0-16-16H88A16,16,0,0,0,72,32V48.81A40.05,40.05,0,0,0,40,88V200a40,40,0,0,0,40,40h96a40,40,0,0,0,40-40V88A40.05,40.05,0,0,0,184,48.81ZM168,48H152V32h16Zm-48,0V32h16V48ZM104,32V48H88V32Zm96,168a24,24,0,0,1-24,24H80a24,24,0,0,1-24-24V88A24,24,0,0,1,80,64h96a24,24,0,0,1,24,24Z", "smiley": "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM80,108a12,12,0,1,1,12,12A12,12,0,0,1,80,108Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,176,108Zm-1.07,48c-10.29,17.79-27.4,28-46.93,28s-36.63-10.2-46.92-28a8,8,0,1,1,13.84-8c7.47,12.91,19.21,20,33.08,20s25.61-7.1,33.07-20a8,8,0,0,1,13.86,8Z", "door": "M232,216H208V40a16,16,0,0,0-16-16H64A16,16,0,0,0,48,40V216H24a8,8,0,0,0,0,16H232a8,8,0,0,0,0-16ZM64,40H192V216H64Zm104,92a12,12,0,1,1-12-12A12,12,0,0,1,168,132Z", "flag": "M42.76,50A8,8,0,0,0,40,56V224a8,8,0,0,0,16,0V179.77c26.79-21.16,49.87-9.75,76.45,3.41,16.4,8.11,34.06,16.85,53,16.85,13.93,0,28.54-4.75,43.82-18a8,8,0,0,0,2.76-6V56A8,8,0,0,0,218.76,50c-28,24.23-51.72,12.49-79.21-1.12C111.07,34.76,78.78,18.79,42.76,50ZM216,172.25c-26.79,21.16-49.87,9.74-76.45-3.41-25-12.35-52.81-26.13-83.55-8.4V59.79c26.79-21.16,49.87-9.75,76.45,3.4,25,12.35,52.82,26.13,83.55,8.4Z", "eye": "M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z", "question": "M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z", "play": "M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z", "house": "M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z", "knife": "M231.87,32.13a27.84,27.84,0,0,0-39.32,0L18.34,206.4a8,8,0,0,0,3.86,13.45A160.67,160.67,0,0,0,58.4,224c32.95,0,65.92-10.2,96.95-30.23,31.76-20.5,50.19-43.82,51-44.81a8,8,0,0,0-.64-10.59L185.32,118l46.55-46.56A27.85,27.85,0,0,0,231.87,32.13ZM189.1,144.44a220.41,220.41,0,0,1-42.86,36.16c-34.43,22.1-69.94,30.92-105.77,26.3L146,101.33Zm31.46-84.3L174,106.7,157.32,90l46.55-46.56a11.8,11.8,0,0,1,16.69,16.69Z", "hand": "M188,48a27.75,27.75,0,0,0-12,2.71V44a28,28,0,0,0-54.65-8.6A28,28,0,0,0,80,60v64l-3.82-6.13a28,28,0,0,0-48.6,27.82c16,33.77,28.93,57.72,43.72,72.69C86.24,233.54,103.2,240,128,240a88.1,88.1,0,0,0,88-88V76A28,28,0,0,0,188,48Zm12,104a72.08,72.08,0,0,1-72,72c-20.38,0-33.51-4.88-45.33-16.85C69.44,193.74,57.26,171,41.9,138.58a6.36,6.36,0,0,0-.3-.58,12,12,0,0,1,20.79-12,1.76,1.76,0,0,0,.14.23l18.67,30A8,8,0,0,0,96,152V60a12,12,0,0,1,24,0v60a8,8,0,0,0,16,0V44a12,12,0,0,1,24,0v76a8,8,0,0,0,16,0V76a12,12,0,0,1,24,0Z", "wine": "M205.33,103.67,183.56,29.74A8,8,0,0,0,175.89,24H80.11a8,8,0,0,0-7.67,5.74L50.67,103.67a63.46,63.46,0,0,0,17.42,64.67A87.39,87.39,0,0,0,120,191.63V232H88a8,8,0,1,0,0,16h80a8,8,0,1,0,0-16H136V191.63a87.41,87.41,0,0,0,51.91-23.29A63.46,63.46,0,0,0,205.33,103.67ZM86.09,40h83.82L190,108.19c.09.3.17.6.25.9-21.42,7.68-45.54-1.6-58.63-8.23C106.43,88.11,86.43,86.49,71.68,88.93ZM177,156.65a71.69,71.69,0,0,1-98,0,47.55,47.55,0,0,1-13-48.46l.45-1.52c12-4.06,31.07-5.14,57.93,8.47,11.15,5.65,29.16,12.85,48.43,12.85a68.64,68.64,0,0,0,19.05-2.6A47.2,47.2,0,0,1,177,156.65Z", "flask": "M221.69,199.77,160,96.92V40h8a8,8,0,0,0,0-16H88a8,8,0,0,0,0,16h8V96.92L34.31,199.77A16,16,0,0,0,48,224H208a16,16,0,0,0,13.72-24.23ZM110.86,103.25A7.93,7.93,0,0,0,112,99.14V40h32V99.14a7.93,7.93,0,0,0,1.14,4.11L183.36,167c-12,2.37-29.07,1.37-51.75-10.11-15.91-8.05-31.05-12.32-45.22-12.81ZM48,208l28.54-47.58c14.25-1.74,30.31,1.85,47.82,10.72,19,9.61,35,12.88,48,12.88a69.89,69.89,0,0,0,19.55-2.7L208,208Z", "jump": "M152,88a32,32,0,1,0-32-32A32,32,0,0,0,152,88Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,40Zm67.31,100.68c-.61.28-7.49,3.28-19.67,3.28-13.85,0-34.55-3.88-60.69-20a169.31,169.31,0,0,1-15.41,32.34,104.29,104.29,0,0,1,31.31,15.81C173.92,186.65,184,207.35,184,232a8,8,0,0,1-16,0c0-41.7-34.69-56.71-54.14-61.85-.55.7-1.12,1.41-1.69,2.1-19.64,23.8-44.25,36.18-71.63,36.18A92.29,92.29,0,0,1,31.2,208,8,8,0,0,1,32.8,192c25.92,2.58,48.47-7.49,67-30,12.49-15.14,21-33.61,25.25-47C86.13,92.35,61.27,111.63,61,111.84A8,8,0,1,1,51,99.36c1.5-1.2,37.22-29,89.51,6.57,45.47,30.91,71.93,20.31,72.18,20.19a8,8,0,1,1,6.63,14.56Z", "sparkle": "M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z", "arm": "M160,40a32,32,0,1,0-32,32A32,32,0,0,0,160,40ZM128,56a16,16,0,1,1,16-16A16,16,0,0,1,128,56ZM231.5,87.71A19.62,19.62,0,0,0,212,72H44a20,20,0,0,0-8.38,38.16l.13,0,50.75,22.35-21,79.72A20,20,0,0,0,102,228.8l26-44.87,26,44.87a20,20,0,0,0,36.4-16.52l-21-79.72,50.75-22.35.13,0A19.64,19.64,0,0,0,231.5,87.71Zm-17.8,7.9-56.93,25.06a8,8,0,0,0-4.51,9.36L175.13,217a7,7,0,0,0,.49,1.35,4,4,0,0,1-5,5.45,4,4,0,0,1-2.25-2.07,6.31,6.31,0,0,0-.34-.63L134.92,164a8,8,0,0,0-13.84,0L88,221.05a6.31,6.31,0,0,0-.34.63,4,4,0,0,1-2.25,2.07,4,4,0,0,1-5-5.45,7,7,0,0,0,.49-1.35L103.74,130a8,8,0,0,0-4.51-9.36L42.3,95.61A4,4,0,0,1,44,88H212a4,4,0,0,1,1.73,7.61Z", "fwd": "M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z", "back": "M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z", "left": "M232,184a8,8,0,0,1-16,0A88,88,0,0,0,65.78,121.78L43.4,144H88a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V88a8,8,0,0,1,16,0v44.77l22.48-22.33A104,104,0,0,1,232,184Z", "right": "M240,88v64a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h44.6l-22.36-22.21A88,88,0,0,0,40,184a8,8,0,0,1-16,0,104,104,0,0,1,177.54-73.54L224,132.77V88a8,8,0,0,1,16,0Z", "wave": "M220.17,100,202.86,70a28,28,0,0,0-38.24-10.25,27.69,27.69,0,0,0-9,8.34L138.2,38a28,28,0,0,0-48.48,0A28,28,0,0,0,48.15,74l1.59,2.76A27.67,27.67,0,0,0,38,80.41a28,28,0,0,0-10.24,38.25l40,69.32a87.47,87.47,0,0,0,53.43,41,88.56,88.56,0,0,0,22.92,3,88,88,0,0,0,76.06-132Zm-6.66,62.64A72,72,0,0,1,81.62,180l-40-69.32a12,12,0,0,1,20.78-12L81.63,132a8,8,0,1,0,13.85-8L62,66A12,12,0,1,1,82.78,54L114,108a8,8,0,1,0,13.85-8L103.57,58h0a12,12,0,1,1,20.78-12l33.42,57.9a48,48,0,0,0-5.54,60.6,8,8,0,0,0,13.24-9A32,32,0,0,1,172.78,112a8,8,0,0,0,2.13-10.4L168.23,90A12,12,0,1,1,189,78l17.31,30A71.56,71.56,0,0,1,213.51,162.62ZM184.25,31.71A8,8,0,0,1,194,26a59.62,59.62,0,0,1,36.53,28l.33.57a8,8,0,1,1-13.85,8l-.33-.57a43.67,43.67,0,0,0-26.8-20.5A8,8,0,0,1,184.25,31.71ZM80.89,237a8,8,0,0,1-11.23,1.33A119.56,119.56,0,0,1,40.06,204a8,8,0,0,1,13.86-8,103.67,103.67,0,0,0,25.64,29.72A8,8,0,0,1,80.89,237Z", "send": "M231.87,114l-168-95.89A16,16,0,0,0,40.92,37.34L71.55,128,40.92,218.67A16,16,0,0,0,56,240a16.15,16.15,0,0,0,7.93-2.1l167.92-96.05a16,16,0,0,0,.05-27.89ZM56,224a.56.56,0,0,0,0-.12L85.74,136H144a8,8,0,0,0,0-16H85.74L56.06,32.16A.46.46,0,0,0,56,32l168,95.83Z", "undo": "M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z", "refresh": "M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"};
+  var SB_URL = 'https://jpbehlvbrbalrrvmxsnn.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwYmVobHZicmJhbHJydm14c25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODUxNjAsImV4cCI6MjA5NzA2MTE2MH0.g5feQT5m9sQcKMK_R98nHxIpwMc5w27PdvCkx8PzvMg';
+  function ic(n) { return '<svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="' + (IC[n] || '') + '"/></svg>'; }
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var q = new URLSearchParams(location.search);
+  var STAGE = ({ coffee: 1, blocks: 1, robot: 1 })[q.get('s')] ? q.get('s') : 'coffee';
+  var ROOM = (q.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('ra:' + k) || 'null'); localStorage.setItem('ra:' + k, JSON.stringify(v)); } catch (e) { return null; } }
+
+  /* ---------- the three stages ---------- */
+  var COFFEE = [
+    { id: 'mug', t: 'Get a mug', ic: 'coffee', ask: 'Which mug?', o: [['The white mug on the shelf', 1], ['A mug', 0]] },
+    { id: 'fill', t: 'Fill the kettle', ic: 'drop', ask: 'How much water?', o: [['Up to the 1 litre line', 1], ['Some water', 0]] },
+    { id: 'on', t: 'Switch the kettle on', ic: 'plug', ask: 'When does the robot stop waiting?', o: [['When the kettle clicks off', 1], ['After a while', 0]] },
+    { id: 'coffee', t: 'Put coffee in the mug', ic: 'bean', ask: 'How much coffee?', o: [['One spoon of instant coffee', 1], ['Lots of coffee', 0]] },
+    { id: 'pour', t: 'Pour in the hot water', ic: 'pot', ask: 'How much water?', o: [['Stop 2 cm from the top', 1], ['Enough water', 0]] },
+    { id: 'stir', t: 'Stir it', ic: 'spiral', ask: 'How many times?', o: [['Stir 5 times', 1], ['Stir until it is done', 0]] },
+    { id: 'milk', t: 'Add milk', ic: 'jar', ask: 'How much milk?', o: [['One tablespoon of milk', 1], ['A bit of milk', 0]] },
+    { id: 'wait', t: 'Wait', ic: 'hourglass', ask: 'How long?', o: [['Wait 1 minute', 1], ['Wait until it is ready', 0]] },
+    { id: 'drink', t: 'Drink the coffee', ic: 'smiley', ask: 'Is it too hot?', o: [['Wait 1 minute first', 1], ['Drink it now', 0]] },
+    { id: 'fridge', t: 'Put the kettle in the fridge', ic: 'snow', silly: true }
+  ];
+  var NEED = [['mug', 'get a mug'], ['fill', 'fill the kettle'], ['on', 'switch the kettle on'], ['coffee', 'put coffee in the mug'], ['pour', 'pour in the hot water']];
+  var ORDER = [['mug', 'coffee', 'The robot puts coffee in before it has a mug.'], ['mug', 'pour', 'The robot pours the water before it has a mug.'], ['fill', 'on', 'The robot switches the kettle on before it has water in it.'], ['on', 'pour', 'The robot pours the water before the kettle is on.'], ['coffee', 'pour', 'The robot pours the water before the coffee is in.']];
+  var EVERYDAY = [
+    { id: 'fwd', t: 'Step forward', ic: 'walk', c: '#2f8bff' }, { id: 'left', t: 'Turn left', ic: 'left', c: '#1f6fd6' }, { id: 'right', t: 'Turn right', ic: 'right', c: '#8460ee' },
+    { id: 'clap', t: 'Clap', ic: 'clap', c: '#e0573f' }, { id: 'wave', t: 'Wave', ic: 'wave', c: '#d4478a' }, { id: 'jump', t: 'Jump', ic: 'jump', c: '#f27d36' },
+    { id: 'sit', t: 'Sit down', ic: 'seat', c: '#1fb98a' }, { id: 'stand', t: 'Stand up', ic: 'stand', c: '#12a06e' }
+  ];
+  var EJOBS = ['Make your partner clap twice, then sit down.', 'Make your partner step forward 3 times, then wave.', 'Make your partner turn right, then jump.'];
+  var ROBOT = [
+    { id: 'F', t: 'Forwards', ic: 'fwd', c: '#1fb98a' }, { id: 'B', t: 'Backwards', ic: 'back', c: '#f27d36' },
+    { id: 'L', t: 'Turn left', ic: 'left', c: '#2f8bff' }, { id: 'R', t: 'Turn right', ic: 'right', c: '#8460ee' }
+  ];
+  var RJOBS = [{ start: [0, 4, 0], goal: [0, 1] }, { start: [0, 4, 0], goal: [3, 4] }, { start: [2, 4, 0], goal: [0, 2] }];
+  var RMAX = 10, EMAX = 12, CMAX = 14;
+
+  /* ---------- state ---------- */
+  var S = store(STAGE) || {};
+  S.list = S.list || []; S.job = S.job || 0; S.pair = store('pair') || 0; S.sent = false;
+  function save() { store(STAGE, { list: S.list, job: S.job }); }
+  var robotMsg = null, runMsg = null, sel = -1;
+
+  var TITLES = { coffee: 'Make a cup of coffee', blocks: 'An algorithm for your partner', robot: 'An algorithm for a robot' };
+  $('#title').textContent = TITLES[STAGE];
+  if (!ROOM) { $('#noRoom').classList.remove('hide'); $('#roomTag').textContent = 'No code'; $('#roomTag').className = 'room bad'; } else { $('#roomTag').textContent = 'Board code ' + ROOM; }
+
+  /* ---------- drawing the page ---------- */
+  function lookup(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+  function pairPicker() {
+    var h = '<h2 class="pairh">Your pair number</h2><div class="pair">';
+    for (var i = 1; i <= 16; i++) h += '<button type="button" data-pair="' + i + '" class="' + (S.pair === i ? 'on' : '') + '">' + i + '</button>';
+    return h + '</div>';
+  }
+  function sendBar(can) {
+    return '<div class="bar"><button class="btn go" type="button" id="send"' + (can && ROOM && S.pair ? '' : ' disabled') + '>' + ic('send') + 'Send to the board</button><button class="btn" type="button" id="clear">Start again</button></div>' +
+      (!S.pair ? '<p class="msg">Pick your pair number first.</p>' : '');
+  }
+  function drawCoffee() {
+    $('#left').innerHTML = '<h2>Step cards</h2><p class="sub">Tap a card to add it. Put the steps in the right order.</p><div class="bank">' + COFFEE.map(function (c) { return '<button class="card" type="button" data-add="' + c.id + '">' + ic(c.ic) + '<span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>';
+    var h = '<h2>Your algorithm</h2><p class="sub">Make each step exact enough for a robot.</p><ol class="alg">';
+    S.list.forEach(function (s, i) {
+      var c = lookup(COFFEE, s.id), pick = s.pick, o = c.ask ? c.o[pick] : null, exact = !c.ask || (o && o[1]);
+      h += '<li class="step' + (exact && !c.silly ? ' ok' : '') + '"><div class="top"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(c.t) + '</span><span class="ctl">' +
+        '<button class="sq" type="button" data-up="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>' + ic('up') + '</button><button class="sq" type="button" data-down="' + i + '" aria-label="Move down"' + (i < S.list.length - 1 ? '' : ' disabled') + '>' + ic('down') + '</button>' +
+        '<button class="sq" type="button" data-del="' + i + '" aria-label="Take this step out">' + ic('x') + '</button></span></div>';
+      if (c.ask) {
+        h += '<div class="ask"><p>' + esc(c.ask) + '</p><div class="opts">' + c.o.map(function (op, k) { return '<button type="button" data-pick="' + i + ',' + k + '" class="' + (pick === k ? (op[1] ? 'on' : 'vague') : '') + '">' + esc(op[0]) + '</button>'; }).join('') + '</div></div>';
+        if (o && !o[1]) h += '<div class="nudge">' + ic('warning') + '<span>A robot cannot tell what that means. Pick something exact.</span></div>';
+      }
+      h += '</li>';
+    });
+    h += '</ol>';
+    h += '<div class="bar"><button class="btn" type="button" id="check"' + (S.list.length ? '' : ' disabled') + '>' + ic('robot') + 'Ask the robot</button></div>';
+    if (robotMsg) h += '<div class="robot' + (robotMsg.good ? ' good' : '') + '"><span class="face">' + ic('robot') + '</span><span>' + esc(robotMsg.t) + '</span></div>';
+    h += pairPicker() + sendBar(S.list.length >= 3);
+    $('#right').innerHTML = h;
+  }
+  function blockHtml(b, extra) { return '<span class="blk" style="--c:' + b.c + '">' + ic(b.ic) + '<span>' + esc(b.t) + '</span></span>'; }
+  function stackHtml(defs) {
+    var h = '<div class="stack"><span class="blk hat">' + ic('flag') + '<span>Start</span></span>';
+    S.list.forEach(function (id, i) {
+      var b = lookup(defs, id);
+      h += '<div class="row' + (sel === i ? ' sel' : '') + '"><button class="blk" type="button" data-sel="' + i + '" style="--c:' + b.c + '">' + ic(b.ic) + '<span>' + esc(b.t) + '</span></button>' +
+        (sel === i ? '<span class="ctl"><button class="sq" type="button" data-up="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>' + ic('up') + '</button><button class="sq" type="button" data-down="' + i + '" aria-label="Move down"' + (i < S.list.length - 1 ? '' : ' disabled') + '>' + ic('down') + '</button><button class="sq" type="button" data-del="' + i + '" aria-label="Take this block out">' + ic('x') + '</button></span>' : '') + '</div>';
+    });
+    return h + '</div>';
+  }
+  function drawBlocks() {
+    var l = '<h2>Pick a job</h2><div class="jobs">' + EJOBS.map(function (j, i) { return '<button type="button" data-job="' + i + '" class="' + (S.job === i ? 'on' : '') + '">' + esc(j) + '</button>'; }).join('') + '</div>' +
+      '<h2>Blocks</h2><p class="sub">Tap a block to add it. Your partner will do exactly what the blocks say.</p><div class="palette">' + EVERYDAY.map(function (b) { return '<button class="blk" type="button" data-add="' + b.id + '" style="--c:' + b.c + '">' + ic(b.ic) + '<span>' + esc(b.t) + '</span></button>'; }).join('') + '</div>';
+    $('#left').innerHTML = l;
+    $('#right').innerHTML = '<h2>Your algorithm</h2><p class="sub">' + esc(EJOBS[S.job]) + '</p>' + stackHtml(EVERYDAY) + (S.list.length >= EMAX ? '<p class="msg">That is the most blocks you can use.</p>' : '') + pairPicker() + sendBar(S.list.length >= 1);
+  }
+  function gridHtml() {
+    var j = RJOBS[S.job], bx = (runMsg && runMsg.pos) ? runMsg.pos : j.start, h = '<div class="grid" aria-label="The robot and the star">';
+    for (var y = 0; y < 5; y++) for (var x = 0; x < 5; x++) {
+      var inner = '';
+      if (x === j.goal[0] && y === j.goal[1]) inner = '<span class="star">' + ic('star') + '</span>';
+      if (x === bx[0] && y === bx[1]) inner = '<span class="bot" style="display:inline-block;transform:rotate(' + (bx[2] * 90) + 'deg)">' + ic('fwd') + '</span>';
+      h += '<div>' + inner + '</div>';
+    }
+    return h + '</div>';
+  }
+  function drawRobot() {
+    var l = '<h2>Pick a job</h2><div class="jobs">' + RJOBS.map(function (j, i) { return '<button type="button" data-job="' + i + '" class="' + (S.job === i ? 'on' : '') + '">Job ' + (i + 1) + '</button>'; }).join('') + '</div>' + gridHtml() +
+      '<p class="sub">The arrow is the robot. It faces the way the arrow points. Get it to the star.</p><h2>Blocks</h2><div class="palette">' + ROBOT.map(function (b) { return '<button class="blk" type="button" data-add="' + b.id + '" style="--c:' + b.c + '">' + ic(b.ic) + '<span>' + esc(b.t) + '</span></button>'; }).join('') + '</div>';
+    $('#left').innerHTML = l;
+    $('#right').innerHTML = '<h2>Your algorithm</h2><p class="sub">Use ' + RMAX + ' blocks or fewer.</p>' + stackHtml(ROBOT) + '<div class="bar"><button class="btn" type="button" id="try"' + (S.list.length ? '' : ' disabled') + '>' + ic('play') + 'Try it</button></div>' +
+      (runMsg && runMsg.t ? '<p class="msg ' + (runMsg.good ? 'good' : 'bad') + '">' + esc(runMsg.t) + '</p>' : '') + pairPicker() + sendBar(S.list.length >= 1);
+  }
+  function draw() { if (S.sent) return drawSent(); ({ coffee: drawCoffee, blocks: drawBlocks, robot: drawRobot })[STAGE](); }
+  function drawSent() {
+    $('#left').classList.add('hide');
+    $('#right').innerHTML = '<div class="done">' + ic('check') + '<h2>Sent to the board</h2><p class="sub">Look at the board to see your algorithm.</p><button class="btn" type="button" id="again">Write another</button></div>';
+    $('#main').style.gridTemplateColumns = 'minmax(0,1fr)';
+  }
+
+  /* ---------- the robot check for coffee ---------- */
+  function check() {
+    var ids = S.list.map(function (s) { return s.id; }), p;
+    if (ids.indexOf('fridge') > -1) return { t: 'The robot would put the kettle in the fridge. Is that what you want?', good: false };
+    for (var i = 0; i < NEED.length; i++) if (ids.indexOf(NEED[i][0]) < 0) return { t: 'Add a step to ' + NEED[i][1] + '.', good: false };
+    for (i = 0; i < ORDER.length; i++) { var a = ids.indexOf(ORDER[i][0]), b = ids.indexOf(ORDER[i][1]); if (a > b) return { t: ORDER[i][2] + ' Change the order.', good: false }; }
+    for (i = 0; i < S.list.length; i++) { var c = lookup(COFFEE, S.list[i].id); if (c.ask && !(c.o[S.list[i].pick] && c.o[S.list[i].pick][1])) return { t: 'I don\'t know what to do in step ' + (i + 1) + '. Make it exact.', good: false }; }
+    return { t: 'I can follow this algorithm. Every step is exact and in order.', good: true };
+  }
+
+  /* ---------- the robot on the grid ---------- */
+  var runTimer = null;
+  function tryRun() {
+    var j = RJOBS[S.job], p = j.start.slice(), i = 0, cmds = S.list.slice();
+    if (runTimer) clearInterval(runTimer);
+    runMsg = { pos: p.slice(), t: '' }; draw();
+    var DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+    runTimer = setInterval(function () {
+      if (i >= cmds.length) {
+        clearInterval(runTimer); runTimer = null;
+        var ok = p[0] === j.goal[0] && p[1] === j.goal[1];
+        runMsg = { pos: p, good: ok, t: ok ? 'The robot reached the star.' : 'The robot did not reach the star. Change your algorithm.' }; draw(); return;
+      }
+      var c = cmds[i++];
+      if (c === 'L') p[2] = (p[2] + 3) % 4; else if (c === 'R') p[2] = (p[2] + 1) % 4;
+      else { var d = c === 'F' ? p[2] : (p[2] + 2) % 4, nx = p[0] + DX[d], ny = p[1] + DY[d]; if (nx >= 0 && nx < 5 && ny >= 0 && ny < 5) { p[0] = nx; p[1] = ny; } }
+      runMsg = { pos: p.slice(), t: '' }; draw();
+    }, 500);
+  }
+
+  /* ---------- the picture that goes to the board ---------- */
+  function wrap(cx, text, maxW) {
+    var words = String(text).split(' '), lines = [], line = '';
+    words.forEach(function (w) { var t = line ? line + ' ' + w : w; if (cx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; });
+    if (line) lines.push(line); return lines;
+  }
+  function rr(cx, x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+  function icon(cx, name, x, y, size, col) { var p = new Path2D(IC[name]); cx.save(); cx.translate(x, y); cx.scale(size / 256, size / 256); cx.fillStyle = col; cx.fill(p); cx.restore(); }
+  function picture() {
+    var W = 900, cv = document.createElement('canvas'), cx = cv.getContext('2d'), rows = [], i;
+    var heading = 'Pair ' + S.pair, subtitle = STAGE === 'coffee' ? 'Make a cup of coffee' : STAGE === 'blocks' ? EJOBS[S.job] : 'Robot job ' + (S.job + 1);
+    cx.font = '600 30px -apple-system, "Segoe UI", sans-serif';
+    if (STAGE === 'coffee') {
+      S.list.forEach(function (s, n) {
+        var c = lookup(COFFEE, s.id), o = c.ask ? c.o[s.pick] : null, txt = c.t + (o ? ': ' + o[0] : (c.ask ? ': ?' : ''));
+        rows.push({ n: n + 1, lines: wrap(cx, txt, W - 190), bad: c.ask && !(o && o[1]) });
+      });
+    }
+    var sub = wrap(cx, subtitle, W - 60);
+    var top = 40 + 46 + sub.length * 38 + 24, height;
+    if (STAGE === 'coffee') { height = top + rows.reduce(function (a, r) { return a + r.lines.length * 36 + 30; }, 0) + 24; }
+    else { var per = 6, cols = Math.ceil((S.list.length + 1) / per); height = top + Math.min(per, S.list.length + 1) * 70 + 30; }
+    cv.width = W; cv.height = Math.max(height, 300);
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, cv.height);
+    cx.fillStyle = '#12203a'; cx.font = '800 44px -apple-system, "Segoe UI", sans-serif'; cx.fillText(heading, 30, 62);
+    cx.fillStyle = '#3f4f6e'; cx.font = '600 30px -apple-system, "Segoe UI", sans-serif';
+    sub.forEach(function (l, k) { cx.fillText(l, 30, 108 + k * 38); });
+    var y = top;
+    if (STAGE === 'coffee') {
+      rows.forEach(function (r) {
+        var h = r.lines.length * 36 + 18;
+        cx.fillStyle = r.bad ? '#fff3ea' : '#eef3fd'; rr(cx, 30, y, W - 60, h, 16); cx.fill();
+        cx.fillStyle = r.bad ? '#e0573f' : '#2f8bff'; rr(cx, 42, y + 9, 44, 44, 12); cx.fill();
+        cx.fillStyle = '#fff'; cx.font = '800 26px -apple-system, "Segoe UI", sans-serif'; cx.textAlign = 'center'; cx.fillText(r.n, 64, y + 40); cx.textAlign = 'left';
+        cx.fillStyle = '#12203a'; cx.font = '600 28px -apple-system, "Segoe UI", sans-serif';
+        r.lines.forEach(function (l, k) { cx.fillText(l, 106, y + 38 + k * 36); });
+        y += h + 12;
+      });
+    } else {
+      var defs = STAGE === 'blocks' ? EVERYDAY : ROBOT, list = [{ id: '_start', t: 'Start', ic: 'flag', c: '#12203a' }].concat(S.list.map(function (id) { return lookup(defs, id); }));
+      list.forEach(function (b, k) {
+        var col = Math.floor(k / 6), row = k % 6, bx = 30 + col * 430, by = top + row * 70;
+        cx.fillStyle = b.c; rr(cx, bx, by, 400, 62, 14); cx.fill();
+        icon(cx, b.ic, bx + 16, by + 12, 38, '#fff');
+        cx.fillStyle = '#fff'; cx.font = '800 30px -apple-system, "Segoe UI", sans-serif'; cx.fillText((k ? k + '. ' : '') + b.t, bx + 68, by + 42);
+      });
+    }
+    return cv.toDataURL('image/jpeg', 0.78);
+  }
+  function rpc(name, args) {
+    var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, 8000) : 0;
+    return fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', cache: 'no-store', signal: ctl ? ctl.signal : undefined, headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify(args) })
+      .then(function (r) { clearTimeout(t); if (!r.ok) throw new Error(r.status); return r.json(); }, function (e) { clearTimeout(t); throw e; });
+  }
+  function send() {
+    var b = $('#send'); if (!b || b.disabled) return; b.disabled = true; b.lastChild.textContent = 'Sending';
+    rpc('live_submit_answer', { p_code: ROOM, p_kind: 'drawing', p_content: picture() }).then(function (id) {
+      if (!id) throw new Error('no room');
+      S.sent = true; draw();
+    }).catch(function () { b.disabled = false; b.lastChild.textContent = 'Send to the board'; var m = document.createElement('p'); m.className = 'msg bad'; m.textContent = 'It did not send. Check the Wi-Fi and press the button again.'; b.parentNode.appendChild(m); });
+  }
+
+  /* ---------- taps ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    var d = t.dataset, max = STAGE === 'coffee' ? CMAX : STAGE === 'blocks' ? EMAX : RMAX;
+    if (d.add) {
+      if (S.list.length >= max) return;
+      S.list.push(STAGE === 'coffee' ? { id: d.add, pick: -1 } : d.add); robotMsg = null; runMsg = null; if (STAGE !== 'coffee') sel = S.list.length - 1;
+    } else if (d.sel !== undefined) { sel = sel === +d.sel ? -1 : +d.sel; }
+    else if (d.up !== undefined || d.down !== undefined) {
+      var i = +(d.up !== undefined ? d.up : d.down), j = d.up !== undefined ? i - 1 : i + 1; if (j < 0 || j >= S.list.length) return;
+      var x = S.list[i]; S.list[i] = S.list[j]; S.list[j] = x; sel = j; robotMsg = null; runMsg = null;
+    } else if (d.del !== undefined) { S.list.splice(+d.del, 1); sel = -1; robotMsg = null; runMsg = null; }
+    else if (d.pick) { var pr = d.pick.split(','); S.list[+pr[0]].pick = +pr[1]; robotMsg = null; }
+    else if (d.job !== undefined) { S.job = +d.job; S.list = []; sel = -1; runMsg = null; }
+    else if (d.pair) { S.pair = +d.pair; store('pair', S.pair); }
+    else if (t.id === 'check') { robotMsg = check(); }
+    else if (t.id === 'try') { save(); return tryRun(); }
+    else if (t.id === 'send') { return send(); }
+    else if (t.id === 'clear') { S.list = []; sel = -1; robotMsg = null; runMsg = null; }
+    else if (t.id === 'again') { S.sent = false; S.list = []; $('#left').classList.remove('hide'); $('#main').style.gridTemplateColumns = ''; }
+    else return;
+    save(); draw();
+  });
+  if (STAGE === 'coffee') S.list = S.list.filter(function (s) { return s && s.id && lookup(COFFEE, s.id); });
+  else S.list = S.list.filter(function (id) { return typeof id === 'string' && lookup(STAGE === 'blocks' ? EVERYDAY : ROBOT, id); });
+  draw();
+})();
+</script>
+</body>
+</html>

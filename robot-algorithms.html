@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>What is an algorithm? | Moving a robot | Mr White</title>
+<link rel="stylesheet" href="y12-lesson.css">
+<link rel="stylesheet" href="y12-robot.css">
+<style>
+.al-split { display: grid; grid-template-columns: 430px 1fr; gap: 40px; align-items: start; }
+.al-left h2 { margin-bottom: 18px; font-size: 54px; line-height: 1.02; }
+.al-left p.big { font-size: 34px; line-height: 1.22; color: var(--text); font-weight: 600; margin-bottom: 22px; }
+.al-qr { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: center; padding: 20px 24px; border-radius: 26px; background: #fff; border: 1.5px solid var(--line); }
+.al-qr .qrb { width: 200px; height: 200px; display: grid; place-items: center; }
+.al-qr .qrb img, .al-qr .qrb canvas { width: 200px !important; height: 200px !important; }
+.al-qr b { display: block; font-size: 22px; letter-spacing: .12em; color: var(--text3); font-weight: 600; text-transform: uppercase; }
+.al-qr .code { display: block; font: 700 50px var(--mono); color: var(--text); letter-spacing: .08em; margin: 6px 0 8px; }
+.al-qr small { display: block; font-size: 24px; line-height: 1.25; color: var(--text2); }
+.al-joined { margin-top: 14px; font-size: 26px; color: var(--text2); min-height: 32px; }
+.al-right { position: relative; height: 650px; }
+.gal { height: 100%; overflow-y: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-content: start; padding-right: 6px; }
+.gal.big { grid-template-columns: repeat(2, 1fr); }
+.gal .empty { grid-column: 1 / -1; display: grid; place-items: center; height: 520px; border-radius: 28px; border: 2px dashed var(--line); font-size: 32px; color: var(--text3); text-align: center; padding: 40px; }
+.tile { position: relative; border-radius: 18px; overflow: hidden; background: #fff; border: 1.5px solid var(--line); cursor: pointer; align-self: start; }
+.tile img { display: block; width: 100%; height: auto; }
+.tile .x { position: absolute; right: 8px; top: 8px; width: 48px; height: 48px; border-radius: 14px; border: 1.5px solid var(--line); background: rgba(255,255,255,.92); display: grid; place-items: center; font-size: 26px; color: var(--text); cursor: pointer; }
+.al-tools { margin-top: 14px; }
+.al-tools button { min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font-size: 22px; font-weight: 600; cursor: pointer; }
+.al-msg { margin-top: 10px; font-size: 22px; line-height: 1.25; color: var(--bad); min-height: 28px; }
+#big { position: absolute; inset: 0; z-index: 30; display: none; place-items: center; background: rgba(244,247,253,.96); padding: 30px; cursor: pointer; }
+#big.on { display: grid; }
+#big img { max-width: 100%; max-height: 100%; border-radius: 20px; border: 1.5px solid var(--line); background: #fff; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.vs .card h3 { font-size: 36px; margin-bottom: 12px; }
+.vs ol { margin: 0; padding-left: 40px; font-size: 32px; line-height: 1.35; }
+.vs ol li { margin: 6px 0; }
+.vs .bad { border-left: 8px solid var(--bad); }
+.vs .good { border-left: 8px solid var(--good); }
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
+
+<div class="top">
+  <a class="home" href="index.html#/t/s1"><span data-ph="arrow-left"></span>Unit</a>
+  <span class="unit">Moving a robot<b>Lesson 1</b></span>
+  <span class="fc">Slide <b id="fc">01</b> / <span id="ft">10</span></span>
+  <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
+</div>
+
+<div class="area">
+<section class="part " data-name="Title">
+  <div class="panel title-panel">
+    <p class="kick">Year 1 and 2 computing</p>
+    <h1>What is an algorithm?</h1>
+    <p class="kick lab">We are learning to</p>
+    <p class="sub">write an algorithm that a partner can follow.</p>
+  </div>
+</section>
+
+<section class="part " data-name="What is an algorithm">
+  <h2 style="margin-bottom:26px">An algorithm is a set of steps</h2>
+  <div class="grid g3">
+    <div class="card pp" data-s="1"><span data-ph="list-numbers"></span><h3>Steps</h3><p>Small jobs, one at a time.</p></div>
+    <div class="card pp" data-s="2"><span data-ph="arrow-right"></span><h3>In order</h3><p>Each step comes at the right time.</p></div>
+    <div class="card pp" data-s="3"><span data-ph="target"></span><h3>To do a job</h3><p>The steps get one job done.</p></div>
+  </div>
+  <div class="banner pp" data-s="4"><span data-ph="lightbulb"></span>An algorithm is a set of steps, in order, to do a job.</div>
+</section>
+
+<section class="part " data-name="Algorithms are everywhere">
+  <h2 style="margin-bottom:26px">Algorithms are all around us</h2>
+  <div class="grid g3">
+    <div class="card pp" data-s="1"><h3>Getting ready for school</h3><p>Wake up. Get dressed. Eat breakfast. Pack your bag.</p></div>
+    <div class="card pp" data-s="2"><h3>Making toast</h3><p>Put bread in. Press the lever. Wait for the pop. Add butter.</p></div>
+    <div class="card pp" data-s="3"><h3>Washing your hands</h3><p>Wet. Soap. Rub. Rinse. Dry.</p></div>
+  </div>
+  <div class="banner pp" data-s="4"><span data-ph="question"></span>What happens if the steps are in the wrong order?</div>
+</section>
+
+<section class="part " data-name="Robots need exact steps">
+  <h2 style="margin-bottom:22px">A robot needs exact steps</h2>
+  <div class="vs">
+    <div class="card bad pp" data-s="1"><h3>Not exact</h3><ol><li>Get a mug.</li><li>Put in some coffee.</li><li>Add water.</li></ol></div>
+    <div class="card good pp" data-s="2"><h3>Exact</h3><ol><li>Get the white mug from the shelf.</li><li>Put in one spoon of instant coffee.</li><li>Pour in hot water. Stop 2 cm from the top.</li></ol></div>
+  </div>
+  <div class="banner pp" data-s="3"><span data-ph="robot"></span>A robot only does what the steps say. It cannot guess.</div>
+</section>
+
+<section class="part live" data-name="Coffee algorithm" data-room="coffee">
+  <div class="al-split">
+    <div class="al-left">
+      <h2>Make a cup of coffee</h2>
+      <p class="big">Write steps a robot could follow with no guessing.</p>
+      <div class="al-qr"><div class="qrb" id="qr-coffee"></div><div><b>Code</b><span class="code" id="code-coffee"></span><small>Scan with your iPad.</small></div></div>
+      <div class="al-tools"><button type="button" data-clear="coffee">Clear all</button></div><div class="al-msg" data-msg="coffee"></div>
+    </div>
+    <div class="al-right"><div class="gal" data-gal="coffee"></div></div>
+  </div>
+</section>
+
+<section class="part live" data-name="Could a robot follow it" data-room="coffee">
+  <h2 style="margin-bottom:18px">Could a robot follow this?</h2>
+  <div class="al-split" style="grid-template-columns:380px 1fr">
+    <div class="al-left">
+      <div class="card" style="margin-bottom:16px"><h3>Look for</h3><p>Is any step missing?</p><p>Are the steps in order?</p><p>Is every step exact?</p></div>
+      <div class="banner" style="margin-top:0;font-size:30px"><span data-ph="eye"></span>Tap a picture to make it bigger.</div>
+      <div class="al-msg" data-msg="coffee"></div>
+    </div>
+    <div class="al-right"><div class="gal big" data-gal="coffee"></div></div>
+  </div>
+</section>
+
+<section class="part " data-name="Key words">
+<h2>Key words</h2>
+  <div class="grid g2">
+    <div class="card def pp" data-s="1"><h3 class="m" style="font-size:46px">algorithm</h3><p>A set of steps, in order, to do a job.</p></div>
+    <div class="card def pp" data-s="2"><h3 class="m" style="font-size:46px">step</h3><p>One small job in an algorithm.</p></div>
+    <div class="card def pp" data-s="3"><h3 class="m" style="font-size:46px">order</h3><p>The steps happen one after another.</p></div>
+    <div class="card def pp" data-s="4"><h3 class="m" style="font-size:46px">exact</h3><p>Clear enough that nobody has to guess.</p></div>
+  </div>
+</section>
+
+<section class="part live" data-name="Algorithm for a partner" data-room="blocks">
+  <div class="al-split">
+    <div class="al-left">
+      <h2>An algorithm for your partner</h2>
+      <p class="big">Choose a job. Build it with blocks. Your partner acts it out.</p>
+      <div class="al-qr"><div class="qrb" id="qr-blocks"></div><div><b>Code</b><span class="code" id="code-blocks"></span><small>Scan with your iPad.</small></div></div>
+      <div class="al-tools"><button type="button" data-clear="blocks">Clear all</button></div><div class="al-msg" data-msg="blocks"></div>
+    </div>
+    <div class="al-right"><div class="gal" data-gal="blocks"></div></div>
+  </div>
+</section>
+
+<section class="part live" data-name="Algorithm for a robot" data-room="robot">
+  <div class="al-split">
+    <div class="al-left">
+      <h2>Now write it for a robot</h2>
+      <p class="big">Use the four robot blocks. Press Try it to check.</p>
+      <div class="al-qr"><div class="qrb" id="qr-robot"></div><div><b>Code</b><span class="code" id="code-robot"></span><small>Scan with your iPad.</small></div></div>
+      <div class="al-tools"><button type="button" data-clear="robot">Clear all</button></div><div class="al-msg" data-msg="robot"></div>
+    </div>
+    <div class="al-right"><div class="gal" data-gal="robot"></div></div>
+  </div>
+</section>
+
+<section class="part " data-name="Check">
+<p class="exit-q">What is an algorithm?</p>
+<div class="opts"><button class="opt no" type="button">A robot<span class="tap">Tap to check</span><span class="res">Not quite. A robot follows an algorithm.</span></button><button class="opt yes" type="button">A set of steps in order to do a job<span class="tap">Tap to check</span><span class="res">Yes. An algorithm is a set of steps, in order, to do a job.</span></button><button class="opt no" type="button">A kind of computer<span class="tap">Tap to check</span><span class="res">Not quite. A computer follows algorithms.</span></button></div>
+</section>
+</div>
+
+<div id="big" role="button" aria-label="Close the big picture"></div>
+
+<div class="foot">
+  <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
+  <div class="thread" id="cells"></div>
+  <div class="dots" id="dots"></div>
+  <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
+</div>
+</div>
+<script src="lib/qrcode.min.js"></script>
+<script src="y12-lesson.js"></script>
+<script src="y12-robot.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SB_URL = 'https://jpbehlvbrbalrrvmxsnn.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwYmVobHZicmJhbHJydm14c25uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0ODUxNjAsImV4cCI6MjA5NzA2MTE2MH0.g5feQT5m9sQcKMK_R98nHxIpwMc5w27PdvCkx8PzvMg';
+  var ROOMS = {
+    coffee: { code: 'K7FE1', token: 'hb-y12-algo-coffee-3d9a51e7', q: 'algo|Make a cup of coffee' },
+    blocks: { code: 'K7B2L', token: 'hb-y12-algo-blocks-5c20b8f4', q: 'algo|Algorithm for a partner' },
+    robot:  { code: 'K7R0B', token: 'hb-y12-algo-robot-91e4a7d2', q: 'algo|Algorithm for a robot' }
+  };
+  var BASE = location.origin + location.pathname.replace(/[^\/]*$/, '');
+  function $(s) { return document.querySelector(s); }
+  function rpc(name, args) {
+    var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, 6000) : 0;
+    return fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', cache: 'no-store', signal: ctl ? ctl.signal : undefined, headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify(args) })
+      .then(function (r) { clearTimeout(t); if (!r.ok) throw new Error(r.status); return r.json(); }, function (e) { clearTimeout(t); throw e; });
+  }
+  function why(err) { var m = String(err && (err.name === 'AbortError' ? 'no reply' : err.message) || 'error'); return /^\d+$/.test(m) ? 'error ' + m : (m === 'Failed to fetch' || m === 'Load failed' ? 'blocked or offline' : m); }
+  function msg(k, t) { [].forEach.call(document.querySelectorAll('[data-msg="' + k + '"]'), function (e) { e.textContent = t || ''; }); }
+
+  var state = {};
+  Object.keys(ROOMS).forEach(function (k) {
+    state[k] = { shown: {}, lastTs: 0, busy: false, ready: false };
+    var code = ROOMS[k].code;
+    var qe = document.getElementById('qr-' + k), ce = document.getElementById('code-' + k);
+    if (ce) ce.textContent = code;
+    if (qe) { try { new QRCode(qe, { text: BASE + 'robot-algorithm-tool.html?s=' + k + '&room=' + code, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { qe.textContent = code; } }
+  });
+  function gals(k) { return [].slice.call(document.querySelectorAll('[data-gal="' + k + '"]')); }
+  function empties(k) { gals(k).forEach(function (g) { if (!g.querySelector('.tile') && !g.querySelector('.empty')) g.innerHTML = '<div class="empty">Pictures appear here when pairs press Send to the board.</div>'; }); }
+  function reset(k) { var s = state[k]; s.shown = {}; s.lastTs = 0; gals(k).forEach(function (g) { g.innerHTML = ''; }); empties(k); }
+  function addPics(k, rows) {
+    var s = state[k], R = ROOMS[k];
+    rows.filter(function (r) { return r.id && r.kind === 'drawing'; }).sort(function (a, b) { return a.ts - b.ts; }).forEach(function (r) {
+      if (r.ts > s.lastTs) s.lastTs = r.ts;
+      if (s.shown[r.id]) return; s.shown[r.id] = 1;
+      gals(k).forEach(function (g) {
+        var e = g.querySelector('.empty'); if (e) e.remove();
+        var d = document.createElement('div'); d.className = 'tile';
+        d.innerHTML = '<img alt="" src="' + r.content + '"><button class="x" type="button" aria-label="Hide this picture">' + PHX('x') + '</button>';
+        d.addEventListener('click', function () { var b = $('#big'); b.innerHTML = '<img alt="" src="' + r.content + '">'; b.classList.add('on'); });
+        d.querySelector('.x').addEventListener('click', function (ev) {
+          ev.stopPropagation(); gals(k).forEach(function (gg) { [].forEach.call(gg.querySelectorAll('.tile'), function (t) { if (t.dataset.id === r.id) t.remove(); }); }); empties(k);
+          rpc('live_hide_answer', { p_code: R.code, p_token: R.token, p_id: r.id }).catch(function () {});
+        });
+        d.dataset.id = r.id;
+        g.insertBefore(d, g.firstChild);
+      });
+    });
+  }
+  function ensure(k) {
+    var R = ROOMS[k];
+    return rpc('live_get_room?select=question,round,joined&limit=1', { p_code: R.code }).then(function (rows) {
+      var m = rows && rows[0];
+      if (!m || m.question === '__ended__') return rpc('live_set_question', { p_code: R.code, p_token: R.token, p_question: R.q }).then(function (ok) { if (!ok) throw new Error('Another board owns this code'); });
+    }).then(function () { state[k].ready = true; });
+  }
+  function poll(k) {
+    var s = state[k], R = ROOMS[k]; if (s.busy) return; s.busy = true;
+    (s.ready ? Promise.resolve() : ensure(k)).then(function () {
+      return rpc('live_get_room?select=id,kind,content,ts&id=not.is.null&ts=gte.' + s.lastTs + '&order=ts.asc', { p_code: R.code });
+    }).then(function (rows) { addPics(k, rows || []); msg(k, ''); }).catch(function (err) {
+      msg(k, 'Cannot reach the live board (' + why(err) + ').');
+    }).then(function () { s.busy = false; });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-clear]'); if (!b) return; var k = b.getAttribute('data-clear'), R = ROOMS[k];
+    rpc('live_clear_all', { p_code: R.code, p_token: R.token }).then(function () { reset(k); }).catch(function () { msg(k, 'Cannot reach the live board.'); });
+  });
+  $('#big').addEventListener('click', function () { this.classList.remove('on'); });
+  Object.keys(ROOMS).forEach(empties);
+
+  /* poll only the room on the slide that is showing */
+  var timer = null, cur = null;
+  function watch() {
+    var p = document.querySelector('.part.on.live'), k = p ? p.getAttribute('data-room') : null;
+    if (k === cur) return; cur = k; clearInterval(timer); timer = null;
+    if (k) { poll(k); timer = setInterval(function () { poll(k); }, 2000); }
+  }
+  new MutationObserver(watch).observe(document.querySelector('.area'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+  watch();
+})();
+</script>
+</body>
+</html>

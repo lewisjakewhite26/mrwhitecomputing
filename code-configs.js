@@ -4,7 +4,7 @@ window.CE_CONFIGS = {
     mode: 'maze', skin: 'light', hub: 'moving-a-robot.html',
     icons: { back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>' },
     lessons: {
-      3: { tool: true, title: 'Robot puzzles 1', levels: [
+      4: { tool: true, title: 'Robot puzzles 1', levels: [
         { t: 'Forwards', s: 'Move the robot to the star. Use Forwards.', hint: 'Tap Forwards, then press Go.', start: [2, 3, 0], goal: [2, 1], tools: 'F', max: 2 },
         { t: 'A longer way', s: 'The star is further away. How many Forwards will you need?', hint: 'Count the squares first.', start: [2, 4, 0], goal: [2, 1], tools: 'F', max: 3 },
         { t: 'Backwards', s: 'The star is behind the robot. Use Backwards.', start: [2, 1, 0], goal: [2, 3], tools: 'FB', max: 2 },
@@ -12,21 +12,21 @@ window.CE_CONFIGS = {
         { t: 'Turn right', predict: true, s: 'The star is to the right. Turn first.', start: [0, 3, 0], goal: [2, 3], tools: 'FBLR', max: 3 },
         { t: 'Turn left', predict: true, s: 'The star is to the left. Turn first.', start: [4, 3, 0], goal: [1, 3], tools: 'FBLR', max: 4 }
       ] },
-      4: { tool: true, title: 'Plan a route', levels: [
+      5: { tool: true, title: 'Plan a route', levels: [
         { t: 'Plan first', predict: true, s: 'Plan the route before you press anything. How many commands?', hint: 'Say your plan out loud, then build it.', start: [0, 4, 0], goal: [3, 2], tools: 'FBLR', max: 6 },
         { t: 'Round the wall', s: 'The wall is in the way. Plan a route round it.', start: [0, 4, 0], goal: [4, 4], walls: [[1, 4], [2, 4], [3, 4]], tools: 'FBLR', max: 9 },
         { t: 'Zigzag', predict: true, s: 'Four directions in one program. Plan it carefully.', start: [0, 0, 1], goal: [4, 4], walls: [[1, 1], [1, 2], [3, 2], [3, 3]], tools: 'FBLR', max: 12 },
         { t: 'Fewer blocks', s: 'Use repeat to reach the star with fewer blocks.', hint: 'A repeat block does the commands inside it again.', start: [0, 0, 1], goal: [4, 4], tools: 'FLRP', max: 6 },
         { t: 'Few blocks', s: 'Plan a route to the star with as few blocks as you can.', start: [0, 4, 0], goal: [4, 0], walls: [[2, 1], [2, 2], [2, 3]], tools: 'FBLRP', max: 8 }
       ] },
-      5: { tool: true, title: 'Bugs and routes', levels: [
+      6: { tool: true, title: 'Bugs and routes', levels: [
         { t: 'Find the bug', s: 'This program has a bug. Fix it so the robot reaches the star.', hint: 'Press Go and watch where the robot goes wrong.', start: [2, 4, 0], goal: [4, 2], tools: 'FBLR', max: 5, prefill: 'FFLFF' },
         { t: 'Another bug', s: 'Something is missing. Fix the program.', start: [0, 4, 0], goal: [3, 2], tools: 'FBLR', max: 6, prefill: 'FFRFF' },
         { t: 'Two routes', s: 'Find two different ways to reach the star.', hint: 'Both routes must reach the star. They must be different.', start: [0, 4, 0], goal: [2, 2], tools: 'FBLR', max: 6, routes: 2 },
         { t: 'Two more routes', s: 'Find two different routes round the wall.', start: [0, 4, 0], goal: [3, 3], walls: [[1, 3]], tools: 'FBLR', max: 8, routes: 2 },
         { t: 'Shortest', s: 'Find two routes. Which one is shorter?', start: [0, 4, 0], goal: [4, 0], tools: 'FLRP', max: 8, routes: 2 }
       ] },
-      6: { tool: true, title: 'Design a level', designer: true, levels: [{ t: 'Design', s: 'Make a puzzle for a friend.', start: [2, 4, 0], goal: [2, 0], tools: 'FBLR', max: 12 }] }
+      7: { tool: true, title: 'Design a level', designer: true, levels: [{ t: 'Design', s: 'Make a puzzle for a friend.', start: [2, 4, 0], goal: [2, 0], tools: 'FBLR', max: 12 }] }
     }
   }
 ,
@@ -39,12 +39,12 @@ window.CE_CONFIGS = {
         sprites: [{ id: 'rocket', name: 'Rocket', art: 'rocket', x: -150, y: 0, dir: 90, size: 70 }],
         checks: [{ label: 'The program has a start block', any: ['s_flag'] }, { label: 'The rocket moves', any: ['s_move'] }, { label: 'The rocket says something', any: ['s_say'] }, { label: 'You pressed the green flag', ran: true }] },
       4: { tool: true, title: 'Fix the order', task: 'Task: the rocket arrives, then the alien says hello', brief: 'Both programs have their blocks in the wrong order. Fix them.',
-        hint: 'Press the green flag first and watch what goes wrong.',
+        hint: 'Before you press the green flag, say what will go wrong. Then press it and check.',
         backdrops: ['moon'], blocks: ['s_flag', 's_move', 's_say', 's_wait', 's_turn'],
         sprites: [
           { id: 'rocket', name: 'Rocket', art: 'rocket', x: -170, y: -40, dir: 90, size: 70, prefill: [[{ type: 's_flag' }, { type: 's_say', T: 'We made it.', S: 2 }, { type: 's_move', N: 200 }]] },
           { id: 'alien', name: 'Alien', art: 'alien', x: 150, y: -40, dir: 0, size: 70, prefill: [[{ type: 's_flag' }, { type: 's_say', T: 'Welcome.', S: 2 }, { type: 's_wait', S: 2 }]] }],
-        checks: [{ label: 'The rocket moves, then speaks', order: ['s_move', 's_say'] }, { label: 'The alien waits, then speaks', order: ['s_wait', 's_say'] }, { label: 'You pressed the green flag', ran: true }] },
+        checks: [{ label: 'I said what would go wrong before I pressed the flag', manual: true }, { label: 'The rocket moves, then speaks', order: ['s_move', 's_say'] }, { label: 'The alien waits, then speaks', order: ['s_wait', 's_say'] }, { label: 'You pressed the green flag', ran: true }] },
       5: { tool: true, title: 'Change the look', task: 'Task: an alien dance on a changing backdrop', brief: 'Make the alien dance by changing its costume. Change the backdrop too.',
         backdrops: ['moon', 'night'], blocks: ['s_flag', 's_costume', 's_backdrop', 's_wait', 's_repeat', 's_say'],
         sprites: [{ id: 'alien', name: 'Alien', art: 'alien', x: 0, y: -40, dir: 0, size: 100 }],
