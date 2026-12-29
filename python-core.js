@@ -27,6 +27,7 @@
         if (/^[A-Za-z_]/.test(text.slice(i + m[0].length))) { var w = /^\w+/.exec(text.slice(i))[0]; out.push({ t: 'bad', v: w, s: i, e: i + w.length, why: 'A name cannot start with a number.' }); i += w.length; continue; }
         out.push({ t: 'num', v: m[0], s: i, e: i + m[0].length }); i += m[0].length; continue;
       }
+      if ((m = /^_{2,}(?!\w)/.exec(text.slice(i)))) { out.push({ t: 'bad', gap: true, v: m[0], s: i, e: i + m[0].length, why: 'Fill in the gap on this line first.' }); i += m[0].length; continue; }
       if ((m = /^[A-Za-z_]\w*/.exec(text.slice(i)))) { out.push({ t: KW.indexOf(m[0]) > -1 ? 'kw' : 'name', v: m[0], s: i, e: i + m[0].length }); i += m[0].length; continue; }
       if ((m = /^(==|!=|<=|>=|\+=|-=|\*=|\/\/|\*\*|[-+*\/%<>=().,:])/.exec(text.slice(i)))) { out.push({ t: 'op', v: m[0], s: i, e: i + m[0].length }); i += m[0].length; continue; }
       out.push({ t: 'bad', v: c, s: i, e: i + 1, why: 'Python does not use ' + c + ' here.' }); i++;
@@ -47,21 +48,22 @@
     });
     var p = 0, HEAD = { 'if': 1, 'while': 1, 'for': 1, 'else': 1, 'elif': 1 };
 
-    function block(ind) {
-      var out = [];
-      while (p < rows.length && rows[p].ind >= ind) {
-        if (rows[p].ind > ind) throw new PyErr(rows[p].line, 'This line is too far in. Move it out.');
+    function block(ind, up) {                                      // up: the depth of the line that owns this block, -1 for the program itself
+      var out = [], first = rows[p];
+      while (p < rows.length && rows[p].ind > up) {
+        if (rows[p].ind < ind) throw new PyErr(first.line, 'This line is too far in, so move it out.');   // the first line set the wrong depth, so blame that one
+        if (rows[p].ind > ind) throw new PyErr(rows[p].line, 'This line is too far in, so move it out.');
         out.push(stmt(ind));
       }
       return out;
     }
     function body(ind, line) {
-      if (p >= rows.length || rows[p].ind <= ind) throw new PyErr(p < rows.length ? rows[p].line : line, p < rows.length ? 'This line belongs to the line above. Move it in.' : 'This line needs another line under it, moved in.');
-      return block(rows[p].ind);
+      if (p >= rows.length || rows[p].ind <= ind) throw new PyErr(p < rows.length ? rows[p].line : line, p < rows.length ? 'This line belongs to the line above, so move it in.' : 'This line needs another line under it, moved in.');
+      return block(rows[p].ind, ind);
     }
     function stmt(ind) {
       var r = rows[p++], c = cur(r), f = c.peek(), n = r.line;
-      if (f.t === 'name' && HEAD[f.v.toLowerCase()] && c.at(1) && c.at(1).v !== '=') throw new PyErr(n, 'Python is fussy about capitals. Write ' + f.v.toLowerCase() + ', not ' + f.v + '.');
+      if (f.t === 'name' && HEAD[f.v.toLowerCase()] && c.at(1) && c.at(1).v !== '=') throw new PyErr(n, 'Python is fussy about capitals, so write ' + f.v.toLowerCase() + ', not ' + f.v + '.');
       if (f.t === 'name' && LATER.indexOf(f.v) > -1) throw new PyErr(n, 'Real Python has ' + f.v + ', but this tool does not use it.');
       if (f.t === 'kw') {
         if (f.v === 'else' || f.v === 'elif') throw new PyErr(n, f.v + ' has to come straight after an if.');
@@ -83,7 +85,7 @@
         return { k: 'set', to: a, v: val, line: n };
       }
       end(c, n);
-      if (a.k !== 'call') throw new PyErr(n, a.k === 'attr' ? 'This command needs brackets () at the end.' : 'This line does not do anything yet. Did you miss an = or some brackets?');
+      if (a.k !== 'call') throw new PyErr(n, a.k === 'attr' ? 'This command needs brackets () at the end.' : 'This line does not do anything yet, so check for a missing = or some brackets.');
       return { k: 'do', v: a, line: n };
     }
     function ifStmt(c, r, ind) {
@@ -99,10 +101,10 @@
     function cur(r) { var i = 0; return { peek: function () { return r.tk[i]; }, at: function (k) { return r.tk[i + k]; }, next: function () { return r.tk[i++]; } }; }
     function cond(c, n) {
       if (!c.peek() || c.peek().v === ':') throw new PyErr(n, 'This line needs a question, such as score < 5.');
-      var x = expr(c, n, 0); if (c.peek() && c.peek().v === '=') throw new PyErr(n, 'Use == to compare two things. One = puts a value in a variable.'); return x;
+      var x = expr(c, n, 0); if (c.peek() && c.peek().v === '=') throw new PyErr(n, 'Use == to compare two things, because one = puts a value in a variable.'); return x;
     }
     function colon(c, n) { var t = c.next(); if (!t) throw new PyErr(n, 'This line needs a colon : at the end.'); if (t.v !== ':') throw new PyErr(n, 'Python did not expect ' + t.v + ' here.'); end(c, n); }
-    function end(c, n) { var t = c.peek(); if (t) throw new PyErr(n, t.t === 'str' || t.t === 'name' || t.t === 'num' ? 'Something is missing before ' + (t.t === 'str' ? '"' + t.v + '"' : t.v) + '. It might be an =, a + or a bracket.' : 'Python did not expect ' + t.v + ' here.'); }
+    function end(c, n) { var t = c.peek(); if (t) throw new PyErr(n, t.t === 'str' || t.t === 'name' || t.t === 'num' ? 'Something is missing before ' + (t.t === 'str' ? '"' + t.v + '"' : t.v) + ', such as an =, a + or a bracket.' : 'Python did not expect ' + t.v + ' here.'); }
 
     var BP = { or: 1, and: 2, '==': 4, '!=': 4, '<': 4, '>': 4, '<=': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '//': 6, '%': 6, '**': 8 };
     function expr(c, n, bp) {
@@ -122,7 +124,7 @@
         if (o.t === 'op' && o.v === '(') {
           c.next(); var args = [];
           if (c.peek() && c.peek().v !== ')') for (;;) { args.push(expr(c, n, 0)); if (c.peek() && c.peek().v === ',') { c.next(); continue; } break; }
-          var cl = c.next(); if (!cl || cl.v !== ')') throw new PyErr(n, cl && (cl.t === 'name' || cl.t === 'str' || cl.t === 'num') ? 'Something is missing inside the brackets. It might be a +.' : 'Check the brackets on this line.');
+          var cl = c.next(); if (!cl || cl.v !== ')') throw new PyErr(n, cl && (cl.t === 'name' || cl.t === 'str' || cl.t === 'num') ? 'Something is missing inside the brackets, such as a +.' : 'Check the brackets on this line.');
           l = { k: 'call', f: l, a: args, line: n }; continue;
         }
         var b = (o.t === 'op' || o.t === 'kw') && BP[o.v]; if (!b || b <= bp) return l;
@@ -130,8 +132,8 @@
         l = { k: 'bin', o: o.v, a: l, b: expr(c, n, o.v === '**' ? b - 1 : b), line: n };
       }
     }
-    if (rows.length && rows[0].ind > 0) throw new PyErr(rows[0].line, 'This line is too far in. Move it out.');
-    return block(0);
+    if (rows.length && rows[0].ind > 0) throw new PyErr(rows[0].line, 'This line is too far in, so move it out.');
+    return block(0, -1);
   }
 
   /* ---------- values ---------- */
@@ -176,9 +178,12 @@
   function top(w, s) { s.y = 165; s.x = Math.round((w.rnd() * 2 - 1) * 200); s.miss = false; s.was = false; }
   var ATTR = { size: 'num', x: 'num', y: 'num', colour: 'colour' };
 
+  function MM(o) { return o.M || METHODS; }
+  function AA(o) { return o.A || ATTR; }
+
   /* ---------- runner: one yield for each line that runs ---------- */
   function Run(ast, world) {
-    var env = {}, W = world, OBJ = Object.assign({}, W.sprites, { stage: { stage: true } });
+    var env = {}, W = world, OBJ = Object.assign({}, W.custom ? {} : { stage: { stage: true } }, W.sprites);
     var FN = { print: 1, str: 1, int: 1, range: 1, randint: 1, wait: 1, round: 1, len: 1 };
     this.env = env;
     function names() { return Object.keys(env).concat(Object.keys(OBJ), Object.keys(FN)); }
@@ -187,7 +192,7 @@
       if (Object.prototype.hasOwnProperty.call(env, e.v)) return env[e.v];
       if (OBJ[e.v]) return OBJ[e.v];
       if (FN[e.v]) fail(e.line, e.v + ' needs brackets after it, like ' + e.v + '(...).');
-      var g = near(e.v, names()); fail(e.line, 'Python cannot find ' + e.v + '.' + (g ? ' Did you mean ' + g + '?' : ' Give it a value first, such as ' + e.v + ' = 0.'));
+      var g = near(e.v, names()); fail(e.line, 'Python cannot find ' + e.v + (g ? ', but it does know ' + g + '.' : ', so give it a value first, such as ' + e.v + ' = 0.'));
     }
     function ev(e) {
       switch (e.k) {
@@ -195,31 +200,31 @@
         case 'name': return look(e);
         case 'neg': var z = ev(e.a); if (!isN(z)) fail(e.line, 'A minus sign only works with a number.'); return z instanceof PF ? new PF(-z.v) : -z;
         case 'not': return !truthy(ev(e.a));
-        case 'attr': var o = ev(e.o); if (o && o.sprite && ATTR[e.v]) return o[e.v]; if (o && o.sprite && METHODS[e.v]) fail(e.line, e.v + ' needs brackets after it, like ' + o.name + '.' + e.v + '(...).'); return noAttr(o, e);
+        case 'attr': var o = ev(e.o); if (o && o.sprite && AA(o)[e.v]) return o[e.v]; if (o && o.sprite && MM(o)[e.v]) fail(e.line, e.v + ' needs brackets after it, like ' + o.name + '.' + e.v + '(...).'); return noAttr(o, e);
         case 'call': return call(e);
         case 'bin': return bin(e);
       }
     }
     function noAttr(o, e) {
-      if (!o || !(o.sprite || o.stage)) fail(e.line, 'Only a sprite can use a dot. Try rocket.' + e.v + '.');
-      var l = o.stage ? ['sky'] : Object.keys(ATTR).concat(Object.keys(METHODS)), g = /^colou?r$/i.test(e.v) ? 'colour' : near(e.v, l);
-      fail(e.line, (o.stage ? 'The stage' : 'The ' + o.name) + ' does not know ' + e.v + '.' + (g ? ' Did you mean ' + g + '?' : ''));
+      if (!o || !(o.sprite || o.stage)) fail(e.line, 'Only a sprite can use a dot, so check the word before it.');
+      var l = o.stage ? ['sky'] : Object.keys(AA(o)).concat(Object.keys(MM(o))), g = /^colou?r$/i.test(e.v) ? 'colour' : near(e.v, l);
+      fail(e.line, (o.stage ? 'The stage' : 'The ' + o.name) + ' does not know ' + e.v + (g ? ', but it does know ' + g + '.' : '.'));
     }
     function call(e) {
       var a;
       if (e.f.k === 'attr') {
-        var o = ev(e.f.o), M = o && o.sprite && METHODS[e.f.v]; if (!M) { if (o && o.sprite && ATTR[e.f.v]) fail(e.line, 'Use = with ' + e.f.v + ', like ' + o.name + '.' + e.f.v + ' = 80.'); noAttr(o, e.f); }
+        var o = ev(e.f.o), M = o && o.sprite && MM(o)[e.f.v]; if (!M) { if (o && o.sprite && AA(o)[e.f.v]) fail(e.line, 'Use = with ' + e.f.v + ', like ' + o.name + '.' + e.f.v + ' = 80.'); noAttr(o, e.f); }
         a = e.a.map(ev);
-        if (a.length !== M[0]) fail(e.line, e.f.v + (M[0] ? ' needs ' + (M[0] === 1 ? 'one thing' : 'two numbers') + ' inside the brackets.' : ' does not need anything inside the brackets.'));
+        if (a.length !== M[0]) fail(e.line, e.f.v + (M[0] ? ' needs ' + (M[0] === 1 ? 'one thing' : M[0] === 3 ? 'three numbers' : 'two numbers') + ' inside the brackets.' : ' does not need anything inside the brackets.'));
         if (M[1] === 'num') a.forEach(function (v) { if (!isN(v)) fail(e.line, e.f.v + ' needs a number inside the brackets.'); });
         if (M[1] === 'sprite' && !(a[0] && a[0].sprite)) fail(e.line, 'touching needs a sprite inside the brackets, such as rocket.');
-        return M[2](W, o, a);
+        var rv = M[2](W, o, a); if (rv && rv.err) fail(e.line, rv.err); return rv;
       }
       if (e.f.k !== 'name') fail(e.line, 'Python cannot run this as a command.');
       var f = e.f.v; if (!FN[f] || Object.prototype.hasOwnProperty.call(env, f)) {
         if (Object.prototype.hasOwnProperty.call(env, f) || OBJ[f]) fail(e.line, f + ' is not a command, so it does not need brackets.');
         if (LATER.indexOf(f) > -1) fail(e.line, 'Real Python has ' + f + ', but this tool does not use it.');
-        var g = near(f, Object.keys(FN)); fail(e.line, 'Python does not know the command ' + f + '.' + (g ? ' Did you mean ' + g + '?' : ''));
+        var g = near(f, Object.keys(FN)); fail(e.line, 'Python does not know the command ' + f + (g ? ', but it does know ' + g + '.' : '.'));
       }
       a = e.a.map(ev);
       function need(n) { if (a.length !== n) fail(e.line, f + ' needs ' + (n === 1 ? 'one thing' : 'two numbers') + ' inside the brackets.'); }
@@ -230,7 +235,7 @@
       if (f === 'len') { need(1); if (typeof a[0] !== 'string') fail(e.line, 'len counts the letters in some text.'); return a[0].length; }
       if (f === 'round') { need(1); nums(); return Math.round(N(a[0])); }
       if (f === 'wait') { need(1); nums(); W.tw = { k: 'wait', d: Math.max(0, Math.min(10, N(a[0]))) * 1000 }; return null; }
-      if (f === 'randint') { need(2); nums(); var lo = N(a[0]), hi = N(a[1]); if (lo > hi) fail(e.line, 'Put the smaller number first in randint.'); return lo + Math.floor(W.rnd() * (hi - lo + 1)); }
+      if (f === 'randint') { need(2); nums(); var lo = N(a[0]), hi = N(a[1]); if (lo > hi) fail(e.line, 'Put the smaller number first in randint.'); return lo + Math.floor((W.rnd || Math.random).call(W) * (hi - lo + 1)); }
       if (f === 'range') { if (a.length < 1 || a.length > 2) fail(e.line, 'range needs a number inside the brackets.'); nums(); a.forEach(function (v) { if (v instanceof PF) fail(e.line, 'range needs a whole number.'); }); return { range: a.length === 1 ? [0, a[0]] : [a[0], a[1]] }; }
     }
     function bin(e) {
@@ -242,7 +247,7 @@
       if ('<><=>='.indexOf(e.o) > -1) { if (!n && !(ts && us)) fail(e.line, 'You can only compare a number with a number.'); x = n ? N(a) : a; y = n ? N(b) : b; return e.o === '<' ? x < y : e.o === '>' ? x > y : e.o === '<=' ? x <= y : x >= y; }
       if (e.o === '+' && ts && us) return a + b;
       if (e.o === '*' && ((ts && typeof b === 'number') || (us && typeof a === 'number'))) return (ts ? a : b).repeat(Math.max(0, Math.min(200, ts ? b : a)));
-      if (!n) { if (e.o === '+' && (ts && isN(b) || us && isN(a))) fail(e.line, 'You cannot join words and a number. Put the number inside str( ).'); fail(e.line, 'This sum only works with numbers.'); }
+      if (!n) { if (e.o === '+' && (ts && isN(b) || us && isN(a))) fail(e.line, 'You cannot join words and a number, so put the number inside str( ).'); fail(e.line, 'This sum only works with numbers.'); }
       x = N(a); y = N(b); var r;
       if ((e.o === '/' || e.o === '//' || e.o === '%') && y === 0) fail(e.line, 'You cannot divide by 0.');
       switch (e.o) { case '+': r = x + y; break; case '-': r = x - y; break; case '*': r = x * y; break; case '/': return new PF(x / y); case '//': r = Math.floor(x / y); break; case '%': r = x - y * Math.floor(x / y); break; case '**': r = Math.pow(x, y); if (y < 0) fl = true; break; }
@@ -255,16 +260,18 @@
         if (s.k === 'set') {
           var v = ev(s.v);
           if (s.to.k === 'name') {
-            if (OBJ[s.to.v]) fail(s.line, s.to.v + ' is already the name of ' + (s.to.v === 'stage' ? 'the stage' : 'a sprite') + '. Choose a different name.');
-            if (FN[s.to.v]) fail(s.line, s.to.v + ' is already a command. Choose a different name.');
+            if (OBJ[s.to.v]) fail(s.line, s.to.v + ' is already the name of ' + (s.to.v === 'stage' ? 'the stage' : 'a sprite') + ', so choose a different name.');
+            if (FN[s.to.v]) fail(s.line, s.to.v + ' is already a command, so choose a different name.');
             if (v === null || v === undefined || v.range) fail(s.line, 'That does not give a value to store.');
+            if (W.guard) { var gm = W.guard(s.to.v, env[s.to.v], v); if (gm) fail(s.line, gm); }
             env[s.to.v] = v; yield step(s, deep ? 'deep' : 'line', s.to.v);
           } else {
             var o = ev(s.to.o), at = s.to.v;
             if (o && o.stage && at === 'sky') { if (!SKIES[v]) fail(s.line, 'The sky can be ' + Object.keys(SKIES).join(', ') + '.'); W.sky = v; }
             else {
-              if (!(o && o.sprite && ATTR[at])) { if (o && o.sprite && METHODS[at]) fail(s.line, at + ' is a command. Write ' + o.name + '.' + at + '(...).'); noAttr(o, s.to); }
-              if (at === 'colour') { if (!COLOURS[v]) fail(s.line, 'The colours are ' + Object.keys(COLOURS).join(', ') + '. Put the colour in speech marks.'); o.colour = v; }
+              var ty = o && o.sprite && AA(o)[at]; if (!ty) { if (o && o.sprite && MM(o)[at]) fail(s.line, at + ' is a command, so write ' + o.name + '.' + at + '(...).'); noAttr(o, s.to); }
+              if (ty === 'text') o[at] = str(v);
+              else if (ty === 'colour') { if (!COLOURS[v]) fail(s.line, 'The colours are ' + Object.keys(COLOURS).join(', ') + ', and the colour goes in speech marks.'); o.colour = v; }
               else { if (!isN(v)) fail(s.line, at + ' needs a number.'); o[at] = at === 'size' ? Math.max(5, Math.min(400, N(v))) : N(v); }
             }
             yield step(s, deep ? 'deep' : 'line');
@@ -288,7 +295,7 @@
       case 'num': return str(e.v); case 'str': return e.v; case 'bool': return e.v ? 'true' : 'false'; case 'name': return e.v; case 'neg': return '-' + words(e.a); case 'not': return 'not ' + words(e.a);
       case 'attr': return words(e.o) + ' ' + e.v;
       case 'bin': var O = { '==': '=', '!=': 'is not', '*': '×', '/': '÷', '//': '÷', '%': 'mod', '**': 'to the power of' }; if (e.o === '+' && (e.a.k === 'str' || e.b.k === 'str')) return 'join ' + words(e.a) + ' and ' + words(e.b); return words(e.a) + ' ' + (O[e.o] || e.o) + ' ' + words(e.b);
-      case 'call': if (e.f.k === 'attr') { var w = words(e.f.o), a = e.a.map(words).join(' '); return { move: w + ': move ' + a + ' steps', turn: w + ': turn right ' + a + ' degrees', say: w + ': say ' + a, go_to: w + ': go to ' + e.a.map(words).join(', '), pen_down: w + ': pen down', pen_up: w + ': pen up', show: w + ': show', hide: w + ': hide', fall: w + ': fall by ' + a, go_to_top: w + ': go to the top', touching: w + ' touching ' + a, missed: w + ' at the bottom' }[e.f.v] || w; }
+      case 'call': if (e.f.k === 'attr') { var w = words(e.f.o), a = e.a.map(words).join(' '); return { move: w + ': move ' + a + ' steps', turn: w + ': turn right ' + a + ' degrees', say: w + ': say ' + a, go_to: w + ': go to ' + e.a.map(words).join(', '), pen_down: w + ': pen down', pen_up: w + ': pen up', show: w + ': show', hide: w + ': hide', fall: w + ': fall by ' + a, go_to_top: w + ': go to the top', touching: w + ' touching ' + a, missed: w === 'star' ? w + ' at the bottom' : w + ' missed' }[e.f.v] || w + ': ' + e.f.v.replace(/_/g, ' ') + (a ? ' ' + a : ''); }
         var b = e.a.map(words); return { print: 'show ' + b.join(' '), str: b[0], int: b[0], range: b[b.length - 1], randint: 'pick random ' + b.join(' to '), wait: 'wait ' + b[0] + ' seconds', round: 'round ' + b[0], len: 'length of ' + b[0] }[e.f.v] || e.f.v;
     }
   }
