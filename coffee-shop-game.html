@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0d2b3e"><meta name="robots" content="noindex">
+<title>Coffee shop | Mr White</title><link rel="stylesheet" href="cafe.css"></head>
+<body>
+<div id="app">
+  <section id="game"><div id="stagewrap"><canvas id="c3"></canvas><div id="mons"></div><p id="cap" hidden></p><div id="stick" hidden><i></i></div><div id="fps" hidden></div><p id="no3d">This iPad can’t run 3D games.</p></div>
+    <div id="hud"><div id="goalc"><p id="gt"></p><div id="gb"><i></i></div></div><div id="hr"><div id="cash"><b></b></div><button id="menub" type="button" aria-label="Menu"></button></div><button id="codeb" type="button" aria-label="Your code" hidden></button></div>
+    <div id="ask" hidden><div id="askf"></div><p></p><button type="button" class="main">Code it</button></div>
+  </section>
+  <section id="split" hidden>
+    <div id="view"><button id="test" class="main" type="button">Test</button></div>
+    <div id="codeside" class="side" hidden>
+      <header id="top"><button id="back" type="button" aria-label="Back"></button><div><p id="qt"></p><p id="goal"></p></div><div class="acts"><button id="help" type="button">Help</button><button id="done" class="main" type="button" hidden></button></div></header>
+      <div class="codep" id="codep">
+        <div class="panel" id="yours">
+          <div class="chead"><button id="tb" class="tab on" type="button">Blocks</button><button id="tp" class="tab" type="button">Python</button><button id="undo" type="button">Undo</button></div>
+          <div id="ws"></div>
+          <div id="py"><div class="edit"><pre id="ln"></pre><textarea id="ed" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="Your Python"></textarea><div id="bad" hidden></div><div id="here" hidden></div></div><div id="syms"></div></div>
+          <p id="say" hidden></p>
+        </div>
+        <div id="lib"><h2 id="libt"></h2><div id="pal"></div><div class="ex"><h3>Your variables</h3><code id="vars"></code><h3>What a line looks like</h3><div id="words"></div></div></div>
+        <div id="pick" hidden></div>
+      </div>
+    </div>
+    <div id="office" class="side" hidden></div>
+    <div id="dress" class="side" hidden></div>
+  </section>
+  <div id="sheet" hidden><div id="sheetin"></div></div>
+</div>
+<div hidden><canvas id="cv"></canvas></div>
+<script src="lib/three-shop.min.js"></script><script src="python-coffee.js"></script><script src="shop-people.js"></script><script src="cafe-floor.js"></script><script src="cafe-code.js"></script><script src="shop-words.js"></script><script src="shop-buddy.js"></script><script src="cafe-steps.js"></script><script src="cafe-ui.js"></script>
+</body></html>

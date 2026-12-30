@@ -210,7 +210,7 @@
   }
 
   function thumb(cv, q, z) { z = z || 1; var k = z * Math.min(3, window.devicePixelRatio || 1), c = cv.getContext('2d'); cv.width = 60 * k; cv.height = 76 * k; c.scale(k, k); c.translate(30, 39); cup(c, 24, q || NEW); }
-  window.PY_COFFEE = { CUPS: CUPS, thumb: thumb, make: make, RULE: RULE, NAME: NAME, full: full, decorate: decorate, world: null, save: function (v) { SAVE = v; } };
+  window.PY_COFFEE = { CUPS: CUPS, PICS: PICS, thumb: thumb, make: make, RULE: RULE, NAME: NAME, full: full, decorate: decorate, world: null, save: function (v) { SAVE = v; } };
   window.PY_GAMES = { key: 'pc:demo:', live: true, games: [DEMO], help: HELP,
     fluid: function (w, h) { var s = h > w * 1.05 ? Math.max(.8, Math.min(w / 390, h / 760)) : Math.max(w / 860, Math.min(w / 500, Math.max(1, h / 560))); VW = w / s; VH = h / s; return s; },
     range: function (v, name, cmd, tx, at) {

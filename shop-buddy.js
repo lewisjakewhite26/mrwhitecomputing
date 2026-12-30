@@ -1,0 +1,38 @@
+/* The helper: a coffee cup that turns up next to whatever is causing the trouble and says what it has noticed.
+   It waits until they have stopped moving blocks, says what happened and never gives the answer unless they ask for it twice.
+   Send it away and it stays away until something changes. */
+(function () {
+  'use strict';
+  var C = window.CODE, D = document, box, txt, more, face, now = null, step = 0, gone = '', app = D.getElementById('app'); if (!C) return;
+  box = D.createElement('div'); box.id = 'buddy'; box.hidden = true;
+  box.innerHTML = '<svg viewBox="0 0 80 100" aria-hidden="true"><ellipse cx="40" cy="95" rx="24" ry="4" fill="rgba(13,43,62,.18)"/><g class="bod"><path d="M15 27h50l-6 62a5 5 0 0 1-5 4H26a5 5 0 0 1-5-4z" fill="#015481"/><path d="M18 62h44l-2.300 21H20.300z" fill="#8f5d37"/><rect x="10" y="17" width="60" height="11" rx="4" fill="#fff" stroke="#b3c4d0" stroke-width="1.500"/><path d="M19 17l3-9a4 4 0 0 1 4-3h28a4 4 0 0 1 4 3l3 9z" fill="#fff" stroke="#b3c4d0" stroke-width="1.500"/><g class="eyes"><ellipse cx="31" cy="43" rx="7.500" ry="8.500" fill="#fff"/><ellipse cx="50" cy="43" rx="7.500" ry="8.500" fill="#fff"/><g class="look"><circle cx="31" cy="44" r="3.800" fill="#0d2b3e"/><circle cx="50" cy="44" r="3.800" fill="#0d2b3e"/></g></g><path class="mouth2" d="M35 56q5.500 4 11 0" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></g></svg><div class="bub"><p></p><div class="row"><button type="button" class="more">Hint</button><button type="button" class="bye">Got it</button></div></div><i class="tip"></i>';
+  app.appendChild(box); txt = box.querySelector('p'); more = box.querySelector('.more'); face = box.querySelector('.look');
+  function rect(d) { var s = C.spot(d); if (!s) return null; if (s.box) { var q = s.box.getBoundingClientRect(), lh = parseFloat(getComputedStyle(s.box).lineHeight) || 30, y = q.top + 14 + s.line * lh - s.box.scrollTop; return { left: q.left, right: q.left + Math.min(q.width, 260), top: y, bottom: y + lh, el: null }; } var r = s.getBoundingClientRect(); if (d.shop) return { left: r.left + r.width / 2 - 30, right: r.left + r.width / 2 + 30, top: r.top + r.height * .3, bottom: r.top + r.height * .3, el: null }; var own = s.closest && s.closest('#ws [data-hat]'), slot = own && s.classList.contains('hat') && own.querySelector('.stack:empty'); return { left: r.left, right: r.right, top: r.top, bottom: slot ? slot.getBoundingClientRect().bottom : r.bottom, el: s }; }
+  function mark(e) { var o = D.querySelector('.point'); if (o === e) return; if (o) o.classList.remove('point'); if (e) e.classList.add('point'); }
+  /* under the block if there is room before the blocks at the bottom, which they are about to need, or above it if not. Never on top of it */
+  function place() {
+    if (now && !box.hidden && said !== C.isPython()) words();
+    var bar = D.getElementById('here'); box.classList.toggle('dock', C.isPython()); if (!now || box.hidden || !C.isPython()) bar.hidden = true;
+    /* in Python the cup stands in the shop, because they need to see the line and the space around it. The line itself lights up */
+    if (now && !box.hidden && C.isPython()) { var st = D.getElementById('stagewrap').getBoundingClientRect(), at = C.spot(now); mark(null); bar.hidden = !(at && at.box); if (!bar.hidden) { bar.style.height = C.tall() + 'px'; bar.style.top = 14 + at.line * C.tall() - at.box.scrollTop + 'px'; } box.style.visibility = ''; box.style.transform = 'translate(' + Math.round(st.left + 6) + 'px,' + Math.round(st.top + 12) + 'px)'; face.style.transform = 'translate(3px,0)'; return; }
+    if (!now || box.hidden) { mark(null); return; } var r = rect(now), W = innerWidth, H = innerHeight, w = box.offsetWidth, h = box.offsetHeight, ws = D.getElementById('ws').getBoundingClientRect(); mark(r && r.el && !C.busy() ? r.el : null); if (!r) { box.style.visibility = 'hidden'; return; }
+    var hide = r.el && r.el.closest('#ws') && (r.bottom < ws.top + 6 || r.top > ws.bottom - 6); box.style.visibility = hide || C.busy() ? 'hidden' : '';
+    var pal = D.getElementById('lib').getBoundingClientRect(), floor = r.el && ws.height && r.top < pal.top && pal.height ? pal.top + 14 : H - 6, up = !now.low && r.bottom + h + 18 > floor && r.top - h - 14 > (ws.height ? ws.top - 60 : 4), y = up ? r.top - h - 14 : Math.min(r.bottom + 14, H - h - 6), cx = Math.min(r.left + 34, (r.left + r.right) / 2), x = Math.max(8, Math.min(W - w - 8, cx - 74)); if (!up && y < r.bottom && r.right + w + 20 < W) { x = r.right + 14; }
+    /* beside the script rather than on top of the next block, if there's an empty space there */
+    var st = r.el && r.el.closest && r.el.closest('#ws [data-hat]'), sr = st && ws.height ? [].reduce.call(st.querySelectorAll('.blk,.c>.hd'), function (m, e) { return Math.max(m, e.getBoundingClientRect().right); }, r.right) + 12 : 0, sy = sr ? Math.max(ws.top + 6, Math.min(r.top + (r.bottom - r.top) / 2 - h / 2, floor - h - 14)) : 0, side = !!sr && sr + w + 10 < W && ![].some.call(D.querySelectorAll('#ws [data-hat]'), function (o) { var q = o.getBoundingClientRect(); return !o.contains(r.el) && q.right > sr && q.left < sr + w && q.bottom > sy && q.top < sy + h; });
+    if (side) { x = sr; y = sy; up = false; } box.classList.toggle('dock', side);
+    box.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; box.classList.toggle('up', up); box.querySelector('.tip').style.left = Math.max(22, Math.min(w - 30, cx - x)) + 'px'; face.style.transform = 'translate(' + Math.max(-3, Math.min(3, (cx - x - 40) / 30)) + 'px,' + (up ? 3 : -3) + 'px)';
+  }
+  var said = null; function words() { said = C.isPython(); var K = ['t', 'ask', 'tell'].filter(function (k) { return now[k]; }), L = K, k = K[Math.min(step, K.length - 1)], s = now[k], at = said && C.spot(now); window.WORDS.draw(txt, (at && at.box ? 'Line ' + (at.line + 1) + ': ' : '') + (said ? now.py && now.py[k] || window.WORDS(s, now, k) : s)); more.hidden = step >= L.length - 1; more.textContent = step ? 'Show me how' : 'Hint'; }
+  var B = window.BUDDY = {
+    now: function () { return now && !box.hidden ? now : null; }, said: 0,
+    show: function (d, force) {
+      if (!d) { if (now) { now = null; box.hidden = true; } return; } var key = d.t + '|' + (d.n ? d.n.id : d.hat || d.pal || ''); if (!force && key === gone) { now = null; box.hidden = true; return; } if (now && now.key === key) { now.n = d.n; now.hat = d.hat; now.low = d.low; place(); return; }
+      now = d; now.key = key; step = 0; box.hidden = false; words(); B.said++; var s = C.spot(d), ws = D.getElementById('ws'); if (s && !s.box && ws.contains(s)) { var a = s.getBoundingClientRect(), b = ws.getBoundingClientRect(); if (a.top < b.top + 10 || a.bottom > b.bottom - 10) ws.scrollTop += a.top - b.top - b.height * .3; } if (s && s.box) { var y = s.line * C.tall(); if (y < s.box.scrollTop || y > s.box.scrollTop + s.box.clientHeight - 60) s.box.scrollTop = Math.max(0, y - s.box.clientHeight / 3); }
+      place(); box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+    },
+    hint: function () { if (!now) return false; if (!more.hidden) { step++; words(); place(); } return true; }, forget: function () { gone = ''; }, step: function () { return step; }
+  };
+  more.onclick = function () { B.hint(); }; box.querySelector('.bye').onclick = function () { gone = now ? now.key : ''; now = null; box.hidden = true; };
+  D.getElementById('ws').addEventListener('scroll', place); D.getElementById('ed').addEventListener('scroll', place); window.addEventListener('resize', place); setInterval(place, 120);
+})();
