@@ -35,7 +35,7 @@ window.SHOP_CREW = function (X) {
   }
 
   /* ================= your barista ================= */
-  function shift(o, t) { return C.shift('staff', set(o), t || 14); }
+  function shift(o, t) { return C.shift('staff', set(Object.assign({ queue: 3 }, o)), t || 14); }
   /* 1 makes a coffee and takes it to the counter, 2 sells it as well, 3 keeps going */
   function staffOK(k) {
     var a = shift(), z = shift({ price: 4 }), n; if (k === 1) return a.carried > 0 && (!a.prob || a.paid > 0 || /pay|till|spend/.test(a.prob.k)); if (a.prob || z.prob || !a.gave || Math.abs(a.gave - a.paid) > (a.done ? 0 : 1)) return false; if (k === 2) return a.paid > 0;
@@ -44,7 +44,7 @@ window.SHOP_CREW = function (X) {
   function setCash(n) { return say('Every sale puts cash back to ' + n.a[1] + ', and you lose whatever you’d saved.', { n: n }, 'Do you want to set cash, or add to it?', 'Use “change cash by price” instead of this.'); }
   var WRONG = {
     place: function (n) { return n.a[0] === 'street' ? say('Your barista has to stay behind the counter.', { n: n, arg: 0 }, 'Where does a barista work?', 'Choose the machine or the counter.') : say('Only the people you hire can use this block.', { n: n }, 'Which script belongs to your barista?', 'Move it under “When your barista starts work”.'); },
-    away: function (n, e) { return say(e.at === 'counter' ? 'Your barista is trying to make a coffee at the counter, where there’s no machine.' : 'There’s no coffee to pick up until your barista goes to the machine.', { n: n }, 'Where does your barista get a coffee from?', one('staff', 'goto', 'machine') ? 'Put this under “walk to the machine”, and keep the wait in between them.' : 'Put “walk to the machine” above this.'); },
+    away: function (n, e) { return e.at === 'counter' && e.made ? say('This adds another coffee, and your barista’s at the counter to hand one over.', { n: n, arg: 1 }, 'Should tray go up or down when somebody gets their coffee?', 'Change it to −1.') : say(e.at === 'counter' ? 'Your barista is trying to make a coffee at the counter, where there’s no machine.' : 'There’s no coffee to pick up until your barista goes to the machine.', { n: n }, 'Where does your barista get a coffee from?', one('staff', 'goto', 'machine') ? 'Put this under “walk to the machine”, and keep the wait in between them.' : 'Put “walk to the machine” above this.'); },
     early: function (n, e) { var w = e.waitN, m = C.lim.make_time; return w ? say('The machine needs ' + X.secs(m) + ', but your barista only waited ' + X.secs(e.here) + '.', { n: w, arg: 0 }, 'Which variable stores how long a coffee takes?', 'Change it to make_time.') : say('Your barista is picking up a coffee that the machine hasn’t made yet.', { n: n }, 'What has to happen before a coffee is ready?', ops('staff', 'wait').length ? 'Move the wait so that it comes just before this.' : 'Put “wait make_time” above this.'); },
     two: function (n) { return say('The machine only makes 1 coffee at a time.', { n: n, arg: 1 }, 'How much should tray go up by?', 'Change it to 1.'); },
     off: function (n, e) { return say('There’s nobody to take this coffee, because your barista ' + (e.at === 'machine' ? 'is still at the machine.' : 'isn’t at the counter yet.'), { n: n, arg: 1 }, e.made ? 'Where does your barista need to be to sell it?' : 'Should tray go up or down when a coffee is made?', e.made ? 'Move it under “walk to the counter”.' : 'If this is where the coffee is made, change it to 1.'); },
@@ -52,7 +52,7 @@ window.SHOP_CREW = function (X) {
     many: function (n) { return say('Your barista is handing over more than one coffee, and each customer only wants 1.', { n: n, arg: 1 }, 'How much should tray go down by?', 'Change it to −1.'); },
     till: function (n, e) { return say('Nobody can pay your barista ' + (e.walks > 1 ? 'here, because they’ve left the counter.' : 'until they’re at the counter.'), { n: n }, 'Where do customers pay?', 'Move it under “walk to the counter”.'); },
     spend: function (n) { return n.op === 'set' ? setCash(n) : say('You’re losing money when somebody pays.', { n: n, arg: 1 }, 'Should cash go up or down in a sale?', 'Change it to price.'); },
-    pay: function (n) { return n.op === 'set' ? setCash(n) : say('Your barista always charges the same, even if you change the price.', { n: n, arg: 1 }, 'What did you use in your own serving script?', 'Change it to price.'); },
+    pay: function (n) { return n.op === 'set' ? setCash(n) : typeof n.a[1] !== 'number' ? say('Your barista is charging ' + n.a[1].replace('-', '') + ', and that isn’t the price of a coffee.', { n: n, arg: 1 }, 'What did you use in your own serving script?', 'Change it to price.') : say('Your barista always charges the same, even if you change the price.', { n: n, arg: 1 }, 'What did you use in your own serving script?', 'Change it to price.'); },
     arms: function (n) { return say('coffees counts the cups in your arms, not the ones your barista has got.', { n: n, arg: 0 }, 'Which variable counts what your barista is carrying?', 'Change coffees to tray.'); },
     bring: function (n) { return say('Your barista can’t bring anybody in from behind the counter.', { n: n }, 'Whose job is it to bring people in?', 'Take this block out of your barista’s script.'); },
     gap: function () { return X.basics(); }

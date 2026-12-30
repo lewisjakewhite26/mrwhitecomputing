@@ -71,6 +71,7 @@
   /* anything left over: phrases first, then single words */
   var BITS = [
     [new RegExp('change (' + VAR + ') by (\\w+) × (\\w+)', 'g'), function (m, v, x, y) { return q(S + v + ' = ' + S + v + ' + ' + S + x + ' * ' + S + y); }], [new RegExp('multiply (' + VAR + ') by (\\w+)', 'g'), function (m, v, x) { return q(S + v + ' = ' + S + v + ' * ' + val(x)); }],
+    [/\bwait (\d+) seconds?/g, function (m, x) { return q('wait(' + x + ')'); }],
     [/wait (make_time|toast_time)( seconds)?/g, function (m, v) { return q('wait(shop.' + v + ')'); }], [/walk to the fridge/gi, q('helper.walk_to(fridge)')],
     [new RegExp('change (' + VAR + ') by (−?\\w+)', 'gi'), function (m, v, x) { return q(change(v, x)); }], [new RegExp('\\bset (' + VAR + ') to (\\w+)', 'gi'), function (m, v, x) { return q(S + v + ' = ' + val(x)); }],
     [/walk to the (machine|counter|street)/gi, function (m, p) { return q((AT === 'helper' ? 'helper' : p === 'street' ? 'greeter' : 'barista') + '.walk_to(' + p + ')'); }], [/\bbring in a customer\b/g, q('shop.add_customer()')],
@@ -96,7 +97,7 @@
   window.WORDS = function (t, d, k) {
     if (!t) return t; t = t.replace(/[“”]/g, ''); var out = BAR[t] || null, i, m; d = d || {}; t = t.replace(/Tap the yellow block to run the script again\./, 'Press Run again to start the script from the top.').replace(/^Tap the yellow block to run your script again\./, 'Press Run again to try your script.');
     if (k === 'tell') for (i = 0; i < TELL.length && !out; i++) { m = TELL[i][0].exec(t); if (m) out = TELL[i][1](d, m); }
-    if (!out) { out = t === 'Which yellow block do you need?' ? 'Which def do you need?' : t === 'Which green block brings in a customer?' ? 'Which line lets somebody in?' : t; AT = home(d); BITS.slice(k === 'bar' ? 9 : 0).forEach(function (b) { out = out.replace(b[0], b[1]); });   // goals stay in plain English, with only the word for a block changed
+    if (!out) { out = t === 'Which yellow block do you need?' ? 'Which def do you need?' : t === 'Which green block brings in a customer?' ? 'Which line lets somebody in?' : t; AT = home(d); BITS.slice(k === 'bar' ? 10 : 0).forEach(function (b) { out = out.replace(b[0], b[1]); });   // goals stay in plain English, with only the word for a block changed
       if (/^`/.test(out) && k !== 'tell') out = out.replace(/^(`[^`]+`)/, '$1'); }
     if (window.WORDS_CHECK) window.WORDS_CHECK(t, out, k); return out;
   };
