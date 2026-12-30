@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Runner answers | Variables in games | Mr White</title><link rel="stylesheet" href="runner.css"></head>
+<body>
+<main id="board">
+  <header>
+    <a href="index.html#/t/s1/y56/p" aria-label="Back to the unit"><svg viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z"/></svg></a>
+    <h1>Runner</h1>
+    <button type="button" id="demo">Show the game</button>
+    <button type="button" id="see">Show answers</button>
+    <button type="button" id="clear">Clear</button>
+    <button type="button" class="main" id="save">Save answers</button>
+  </header>
+  <section class="join"><div id="qr"></div><p>Answer five questions to open the game.</p><p class="web" id="web"></p><p class="cnt"><b id="cnt">0</b> <span id="cntw">sent</span></p></section>
+  <section class="pane"><p id="state" hidden></p><h1 id="ptitle"></h1><div class="grid" id="grid"></div><div id="answers" hidden></div></section>
+</main>
+<script src="lib/qrcode.min.js"></script><script src="runner-quiz.js"></script>
+<script>
+(function () {
+  'use strict';
+  var Q = window.RUNNER_QUIZ, rpc = window.RUNNER_LIVE, ROOM = window.RUNNER_ROOM, TOKEN = 'hb-y56-runner-quiz-7be204c9', $ = function (i) { return document.getElementById(i); };
+  var LINK = location.origin + location.pathname.replace(/[^\/]*$/, '') + 'runner.html', got = {}, lastTs = 0, ready = false, busy = false, open = false, sure = 0, saved = true;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  new QRCode($('qr'), { text: LINK + '?room=' + ROOM, width: 640, height: 640, colorDark: '#0b2a45', correctLevel: QRCode.CorrectLevel.M }); $('qr').removeAttribute('title'); $('web').textContent = LINK.replace(/^https?:\/\//, '');
+
+  /* Only accepts something shaped like a finished quiz, because anyone with the code can send to the room */
+  function read(r) {
+    var d; try { d = JSON.parse(r.content); } catch (e) { return null; }
+    if (!d || d.run !== 1 || !(d.n >= 1 && d.n <= 32) || !Array.isArray(d.a) || d.a.length !== 4) return null;
+    for (var i = 0; i < 4; i++) if (!Array.isArray(d.a[i]) || !d.a[i].length || d.a[i].some(function (k) { return !(k >= 0 && k < 4 && k % 1 === 0); })) return null;
+    return { id: String(d.id).slice(0, 20), n: Math.floor(d.n), a: d.a.map(function (x) { return x.slice(0, 4); }), w: String(d.w || '').slice(0, 240), ts: r.ts };
+  }
+  function list() { return Object.keys(got).map(function (k) { return got[k]; }).sort(function (a, b) { return a.n - b.n || a.ts - b.ts; }); }
+  function draw() {
+    var L = list(), h = '', i, inn = {}; L.forEach(function (d) { inn[d.n] = 1; }); $('cnt').textContent = L.length;
+    for (i = 1; i <= 32; i++) h += '<i class="' + (inn[i] ? 'in' : '') + '">' + i + '</i>'; $('grid').innerHTML = h;
+    if (!L.length) { $('answers').innerHTML = '<p class="nil">No answers yet.</p>'; return; }
+    h = '<table><thead><tr><th>No.</th>' + Q.map(function (q, k) { if (q.write) return '<th>' + esc(q.q) + '</th>'; var y = L.filter(function (d) { return d.a[k][0] === q.ok; }).length; return '<th>' + esc(q.q) + '<small>' + y + ' of ' + L.length + ' right first time</small></th>'; }).join('') + '</tr></thead><tbody>';
+    L.forEach(function (d) { h += '<tr><td>' + d.n + '</td>' + d.a.map(function (p, k) { return p[0] === Q[k].ok ? '<td class="y">First time</td>' : '<td class="n">' + p.length + ' tries<span>First answer: ' + esc(Q[k].a[p[0]]) + '</span></td>'; }).join('') + '<td class="w">' + esc(d.w) + '</td></tr>'; });
+    $('answers').innerHTML = h + '</tbody></table>';
+  }
+  function say(t) { $('state').hidden = !t; $('state').textContent = t || ''; }
+  function ensure() {
+    return rpc('live_get_room?select=question&limit=1', { p_code: ROOM }).then(function (r) { if (r && r[0]) return true; return rpc('live_set_question', { p_code: ROOM, p_token: TOKEN, p_question: 'Runner quiz' }); }).then(function (ok) { if (!ok) throw new Error('code'); ready = true; });
+  }
+  function poll() {
+    if (busy) return; busy = true;
+    (ready ? Promise.resolve() : ensure()).then(function () { return rpc('live_get_room?select=id,kind,content,ts&id=not.is.null&ts=gte.' + lastTs + '&order=ts.asc', { p_code: ROOM }); }).then(function (rows) {
+      var fresh = false; (rows || []).forEach(function (r) { lastTs = Math.max(lastTs, r.ts); var d = r.kind === 'text' && read(r); if (d && !got[d.id]) { got[d.id] = d; fresh = true; } }); if (fresh) { saved = false; draw(); } say('');
+    }).catch(function () { say('This page can’t reach the live board, so it will keep trying.'); }).then(function () { busy = false; });
+  }
+  $('see').onclick = function () { open = !open; $('answers').hidden = !open; $('grid').hidden = open; this.textContent = open ? 'Hide answers' : 'Show answers'; };
+  $('demo').onclick = function () { window.open(LINK + '?show=1', '_blank'); };
+  $('save').onclick = function () {
+    var d = new Date(), t = 'Runner answers ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ' ' + String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'), was = document.title;
+    $('ptitle').textContent = t; document.title = t; saved = true; window.print(); setTimeout(function () { document.title = was; }, 1500);
+  };
+  $('clear').onclick = function () {
+    var b = this; if (!sure) { sure = setTimeout(function () { sure = 0; b.textContent = 'Clear'; }, 5000); b.textContent = saved ? 'Tap again to clear' : 'Clear without saving?'; return; }
+    clearTimeout(sure); sure = 0; b.textContent = 'Clear';
+    rpc('live_clear_all', { p_code: ROOM, p_token: TOKEN }).then(function (ok) { if (!ok) throw new Error(); got = {}; lastTs = 0; saved = true; draw(); }).catch(function () { say('The answers didn’t clear, so try again.'); });
+  };
+  draw(); poll(); setInterval(poll, 2500);
+})();
+</script>
+</body></html>

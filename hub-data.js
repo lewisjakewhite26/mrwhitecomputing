@@ -1161,6 +1161,18 @@ window.HUB_DATA = [
       "note": "No building today. Pairs act out a variable on a whiteboard. Common mistake: adding to the old value when the command says set."
      },
      {
+      "n": 0,
+      "extra": true,
+      "t": "Runner",
+      "d": "Answer five questions about variables, then change them in a running and jumping game.",
+      "href": "runner-board.html",
+      "ep": [
+       "e1",
+       "e2"
+      ],
+      "note": "Give everyone a number and keep your own list of who has which. Their answers come to this page, and Save answers opens the print box, where you choose Save as PDF. Clear it before the next class."
+     },
+     {
       "n": 2,
       "extra": false,
       "t": "Add a score",
