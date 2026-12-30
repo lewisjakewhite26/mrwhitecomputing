@@ -3,13 +3,15 @@
 (function () {
   'use strict';
   var C = window.CODE, S = 'shop.'; if (!C) return;
-  var DEF = { 'When the game starts': 'on_start', 'When you drag across the shop': 'on_drag', 'When you stand at the machine': 'at_machine', 'When you serve a customer': 'on_serve', 'When you step on the price square': 'on_price_square', 'When you step on the speed square': 'on_speed_square', 'When you buy more speed': 'buy_speed', 'When you pay to carry more': 'buy_carry', 'When you put your price up': 'buy_price', 'When you buy a faster machine': 'buy_machine', 'When you step on the machine square': 'on_machine_square', 'When the shop opens': 'on_open', 'When your barista starts work': 'on_barista_start', 'When your greeter starts work': 'on_greeter_start' };
-  var HAT = { start: 'on_start', drag: 'on_drag', machine: 'at_machine', serve: 'on_serve', price: 'on_price_square', speed: 'on_speed_square', buyspeed: 'buy_speed', buycarry: 'buy_carry', buyprice: 'buy_price', buymachine: 'buy_machine', time: 'on_machine_square', open: 'on_open', staff: 'on_barista_start', street: 'on_greeter_start' };
-  var VAR = 'cash|coffees|price|speed|make_time|tray|queue|max_carry', FIRST = { price: 1, speed: 3, make_time: 3 };
+  var AT, DEF = { 'When the game starts': 'on_start', 'When you drag across the shop': 'on_drag', 'When you stand at the machine': 'at_machine', 'When you serve a customer': 'on_serve', 'When you step on the price square': 'on_price_square', 'When you step on the speed square': 'on_speed_square', 'When you buy more speed': 'buy_speed', 'When you pay to carry more': 'buy_carry', 'When you put your price up': 'buy_price', 'When you buy a faster machine': 'buy_machine', 'When you step on the machine square': 'on_machine_square', 'When the shop opens': 'on_open', 'When your barista starts work': 'on_barista_start', 'When your greeter starts work': 'on_greeter_start', 'When you stand at the cake fridge': 'at_fridge', 'When somebody asks for a cake': 'on_cake', 'When you level up your coffee': 'level_up_coffee', 'When you level up your cakes': 'level_up_cakes', 'When you stand at the grill': 'at_grill', 'When somebody asks for a toastie': 'on_toastie', 'When somebody has a big order': 'on_big_order', 'When somebody pays you': 'on_payment', 'When a customer’s happy': 'on_happy', 'When a customer walks in': 'on_arrive', 'Every 10 seconds': 'every_10_seconds', 'When your cake helper starts work': 'on_helper_start' };
+  var HAT = { start: 'on_start', drag: 'on_drag', machine: 'at_machine', serve: 'on_serve', price: 'on_price_square', speed: 'on_speed_square', buyspeed: 'buy_speed', buycarry: 'buy_carry', buyprice: 'buy_price', buymachine: 'buy_machine', time: 'on_machine_square', open: 'on_open', staff: 'on_barista_start', street: 'on_greeter_start', fridge: 'at_fridge', cake: 'on_cake', levelup: 'level_up_coffee', cakeup: 'level_up_cakes', grill: 'at_grill', toast: 'on_toastie', order: 'on_big_order', till: 'on_payment', happy: 'on_happy', arrive: 'on_arrive', ten: 'every_10_seconds', helper: 'on_helper_start' };
+  var VAR = 'cash|coffees|price|speed|make_time|tray|queue|max_carry|cakes|toasties|cake_price|toast_price|toast_time|level_cost|cake_level_cost|sale|bonus', FIRST = { price: 1, speed: 3, make_time: 3 };
   function q(x) { return '`' + x + '`'; } function num(x) { x = String(x).replace('−', '-'); return /^-?\d+(\.\d+)?$/.test(x) ? +x : x; }
   function val(x) { x = num(x); return typeof x === 'number' ? String(x) : x[0] === '-' ? '-' + S + x.slice(1) : S + x; }
   function change(v, x) { x = num(x); var neg = typeof x === 'number' ? x < 0 : x[0] === '-', a = typeof x === 'number' ? Math.abs(x) : S + x.replace('-', ''); return S + v + ' = ' + S + v + (neg ? ' - ' : ' + ') + a; }
   function def(h) { return q('def ' + (DEF[h] || HAT[h]) + '():'); }
+  function home(d) { return d.hat || (d.n && (C.all(null, function (x) { return x === d.n; })[0] || {}).hat); }   // which script the thing being pointed at is in
+  var SOLD = { cake: 'cakes', toast: 'toasties' };
   /* the whole line, as it should look once the bit being pointed at has been put right */
   function fixed(d, arg, x, op) { var a = d.n.a.slice(); a[arg] = num(x); if (op) a[1] = op; return q(C.code(d.n, a)); }
   function to(d, arg, x, op) { return 'Change this line to ' + fixed(d, arg, x, op) + '.'; }
@@ -40,12 +42,19 @@
     [/^Keep one block that changes coffees by 1/, function () { return 'Keep one line that says ' + q(change('coffees', 1)) + ' and take the others out.'; }],
     [/^Put a wait block above this one\.$/, function () { return 'Type ' + q('wait(3)') + ' above this line.'; }],
     [/^You need change blocks for cash and (\w+)\.$/, function (d, m) { return 'You need one line that changes ' + q('shop.cash') + ' and another that changes ' + q(S + m[1]) + '.'; }],
-    [/^Drag an if block in here/, function () { return 'Type ' + q('if shop.coffees > 0:') + ' above these lines, then use Indent to move both of them in.'; }],
+    [/^Drag an if block in here/, function (d) { return 'Type ' + q('if shop.' + (SOLD[home(d)] || 'coffees') + ' > 0:') + ' above these lines, then use Indent to move both of them in.'; }],
     [/^Put both change blocks inside an if block that checks cash\.$/, function (d) { return 'Type ' + q('if shop.cash > ' + ((d.cost || 10) - 1) + ':') + ' above these lines, then use Indent to move both of them in.'; }],
     [/^Drag it inside the if block\.$/, function () { return 'Use Indent to move this line in, so that it’s inside the if.'; }],
     [/^Put bring in a customer inside an if block that checks queue\.$/, function () { return 'Type ' + q('if shop.queue < 4:') + ' above this line, then use Indent to move this line in.'; }],
     [/^Drag it inside the forever block\.$/, function () { return 'Put this line underneath ' + q('while True:') + ' and use Indent to move it in.'; }],
     [/^Put the if inside the forever block, not around it\.$/, function () { return 'Put ' + q('while True:') + ' first, then move the if in underneath it.'; }],
+    [/^Drag a forever block in, then put the if inside it\.$/, function () { return 'Type ' + q('while True:') + ' at the top of this script, then use Indent to move everything else in.'; }],
+    [/^Drag an if else block in\./, function () { return 'Type ' + q('else:') + ' underneath your if, lined up with it. The selling goes inside the else.'; }], [/^Drag those blocks into the space under else\.$/, function () { return 'Put those lines underneath ' + q('else:') + ' and use Indent to move them in.'; }],
+    [/^Put the whole job inside an if that says cakes is less than 1\.$/, function () { return 'Type ' + q('if shop.cakes < 1:') + ' above this, then use Indent to move the whole job in.'; }],
+    [/^Keep one change cash and one change (\w+), and take the others away\.$/, function (d, m) { return 'Keep one line that changes ' + q('shop.cash') + ' and one that changes ' + q(S + m[1]) + ', and take the others out.'; }],
+    [/^Under else, keep one change cakes by −1 and one change cash by cake_price\.$/, function () { return 'Inside the else, keep one ' + q(change('cakes', -1)) + ' and one ' + q(change('cash', 'cake_price')) + '.'; }],
+    [/^Take this block out of your (barista|helper)’s script/, function (d, m) { return 'Take this line out of your ' + m[1] + '’s script.'; }],
+    [/^Move the wait to the top\.$/, function (d) { return 'Move ' + q(C.code(d.n, d.n.a)) + ' to the top.'; }],
     [/^Drag a forever block in, then put/, function () { return 'Type ' + q('while True:') + ', then put ' + q('shop.add_customer()') + ' and ' + q('wait(3)') + ' inside it.'; }],
     [/^Put the wait, the if and bring in a customer inside/, function () { return 'Type ' + q('while True:') + ' above the wait and the if, then use Indent to move them in.'; }],
     [/^Drag a forever block in, then move the whole job inside it\.$/, function () { return 'Type ' + q('while True:') + ' at the top of this script, then use Indent to move the whole job in.'; }],
@@ -61,8 +70,10 @@
   ];
   /* anything left over: phrases first, then single words */
   var BITS = [
+    [new RegExp('change (' + VAR + ') by (\\w+) × (\\w+)', 'g'), function (m, v, x, y) { return q(S + v + ' = ' + S + v + ' + ' + S + x + ' * ' + S + y); }], [new RegExp('multiply (' + VAR + ') by (\\w+)', 'g'), function (m, v, x) { return q(S + v + ' = ' + S + v + ' * ' + val(x)); }],
+    [/wait (make_time|toast_time)( seconds)?/g, function (m, v) { return q('wait(shop.' + v + ')'); }], [/walk to the fridge/gi, q('helper.walk_to(fridge)')],
     [new RegExp('change (' + VAR + ') by (−?\\w+)', 'gi'), function (m, v, x) { return q(change(v, x)); }], [new RegExp('\\bset (' + VAR + ') to (\\w+)', 'gi'), function (m, v, x) { return q(S + v + ' = ' + val(x)); }],
-    [/wait make_time/g, q('wait(shop.make_time)')], [/walk to the (machine|counter|street)/gi, function (m, p) { return q((p === 'street' ? 'greeter' : 'barista') + '.walk_to(' + p + ')'); }], [/\bbring in a customer\b/g, q('shop.add_customer()')],
+    [/walk to the (machine|counter|street)/gi, function (m, p) { return q((AT === 'helper' ? 'helper' : p === 'street' ? 'greeter' : 'barista') + '.walk_to(' + p + ')'); }], [/\bbring in a customer\b/g, q('shop.add_customer()')],
     [new RegExp('\\b(' + HATS + ')\\b', 'g'), function (m) { return def(m); }], [/^This forever block/, 'The ' + q('while True:') + ' loop'], [/inside (?:the|a|this) forever(?: block)?/g, 'inside the ' + q('while True:') + ' loop'], [/\b(?:the|a|this) forever(?: block)?\b/g, 'the ' + q('while True:') + ' loop'], [/\bforever\b/g, q('while True:')],
     [/\bif block\b/g, 'if'], [/\bblocks\b/g, 'lines'], [/\bBlocks\b/g, 'Lines'], [/\bblock\b/g, 'line'], [/^Use (`[^`]+`) instead of this\.$/, 'Swap this line for $1.'], [/^Add (`[^`]+`) to this/, 'Type $1 in this'], [/^Add (`)/, 'Type $1'], [/\btake the others away\b/g, 'take the others out'], [/the yellow box/g, 'the gap']
   ];
@@ -85,7 +96,7 @@
   window.WORDS = function (t, d, k) {
     if (!t) return t; t = t.replace(/[“”]/g, ''); var out = BAR[t] || null, i, m; d = d || {}; t = t.replace(/Tap the yellow block to run the script again\./, 'Press Run again to start the script from the top.').replace(/^Tap the yellow block to run your script again\./, 'Press Run again to try your script.');
     if (k === 'tell') for (i = 0; i < TELL.length && !out; i++) { m = TELL[i][0].exec(t); if (m) out = TELL[i][1](d, m); }
-    if (!out) { out = t === 'Which yellow block do you need?' ? 'Which def do you need?' : t === 'Which green block brings in a customer?' ? 'Which line lets somebody in?' : t; BITS.slice(k === 'bar' ? 6 : 0).forEach(function (b) { out = out.replace(b[0], b[1]); });   // goals stay in plain English, with only the word for a block changed
+    if (!out) { out = t === 'Which yellow block do you need?' ? 'Which def do you need?' : t === 'Which green block brings in a customer?' ? 'Which line lets somebody in?' : t; AT = home(d); BITS.slice(k === 'bar' ? 9 : 0).forEach(function (b) { out = out.replace(b[0], b[1]); });   // goals stay in plain English, with only the word for a block changed
       if (/^`/.test(out) && k !== 'tell') out = out.replace(/^(`[^`]+`)/, '$1'); }
     if (window.WORDS_CHECK) window.WORDS_CHECK(t, out, k); return out;
   };

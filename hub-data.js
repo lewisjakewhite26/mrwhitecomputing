@@ -1196,6 +1196,19 @@ window.HUB_DATA = [
       "note": "Eight levels for anyone who has finished. The game already works and Start again always brings it back. Level 3 is good on the board with the whole class."
      },
      {
+      "n": 0,
+      "extra": true,
+      "t": "Coffee shop",
+      "d": "Run a 3D coffee shop where you have to code everything you buy.",
+      "href": "coffee-shop-game.html",
+      "ep": [
+       "e1",
+       "e2",
+       "e3"
+      ],
+      "note": "25 steps in blocks or Python, all at their own pace. They write the 8-character code at the top in their book, and it brings their shop back on any iPad."
+     },
+     {
       "n": 4,
       "extra": false,
       "t": "Build it in Scratch",
