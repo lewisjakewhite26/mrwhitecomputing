@@ -22,7 +22,7 @@ comment on table public.park_teacher_code is 'Scrambled teacher code for the par
 create function public.park_ok(p jsonb) returns boolean language sql immutable set search_path = '' as $$
   select jsonb_typeof(p) = 'object' and octet_length(p::text) <= 60000
     and not jsonb_path_exists(p, '$.** ? (@.type() == "string" && !(@ like_regex "^(lights|flags|open|guests|pay|go|wait|repeat|on|speed|stop|twirl|swap|off|turn|pour|cook|cheese|hand|climb|drop|left|right|loop|brakes|join|set|change|helter|cups|wheel|coaster|van|tree|flowers|lamp|flag|picnic|balloons|fountain|tent|dragon|hotair|fire|rainbow|drink|burger|double|meal|love|like|fine|meadow|snow|desert|space)$"))')
-    and not jsonb_path_exists(p, '$.** ? (@.type() == "object").keyvalue().key ? (!(@ like_regex "^(v|n|theme|have|cash|took|came|rep|nid|got|paths|things|gates|count|sky|id|k|c|r|code|codes|good|price|cap|secs|mood|fun|in|out|start|ok|drink|burger|cheese|double|meal)$"))');
+    and not jsonb_path_exists(p, '$.** ? (@.type() == "object").keyvalue().key ? (!(@ like_regex "^(v|n|theme|have|cash|took|came|rep|nid|got|paths|things|gates|count|sky|id|k|c|r|f|code|codes|good|price|cap|secs|mood|fun|in|out|start|ok|drink|burger|cheese|double|meal)$"))');
 $$;
 
 create function public.park_new(p_a integer, p_b integer, p_data jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
