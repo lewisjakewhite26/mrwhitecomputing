@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Coding tool</title>
-<link rel="stylesheet" href="code-engine.css"></head>
+<link rel="stylesheet" href="code-engine.css"><style>.fullb{flex:none;width:40px;height:40px;padding:0;display:grid;place-items:center;border:0;border-radius:10px;background:rgba(127,150,180,.22);color:inherit}.fullb svg{width:20px;height:20px;fill:currentColor}</style></head>
 <body data-unit="robot" data-l="4"><div id="ce"></div>
 <script src="vendor/blockly/blockly.min.js"></script>
 <script src="code-art.js"></script><script src="code-configs.js"></script><script src="code-engine.js"></script><script src="code-maze.js"></script><script src="code-stage.js"></script>
-<script>CE_START();</script></body></html>
+<script>CE_START();
+if (window.top !== window) document.querySelector(".ce-top .back").style.display = "none"; else document.querySelector(".ce-top").setAttribute("data-full", "");</script><script src="full-screen.js"></script></body></html>

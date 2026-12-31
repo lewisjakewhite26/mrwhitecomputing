@@ -310,3 +310,6 @@ h1, h2 { font-weight: 750; }
 a.unit-row, .unit-row { color: var(--text); }
 a.unit-row:hover { background: rgba(255,255,255,.95); }
 .title-panel .sub { color: var(--text2); }
+
+/* The ribbons are for the title slide only, so nothing moves behind the teaching */
+#stage:not(.title) #gl, .calm:not(.title) #gl { opacity: 0; }

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>First scene | Sequencing scenes | Mr White</title>
+<link rel="stylesheet" href="y34-lesson.css">
+<link rel="stylesheet" href="y34-demos.css">
+<style>.tbl td.wd{font:600 30px/1.2 var(--sans);padding:18px 22px}.tbl{table-layout:auto}</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
+<div class="top">
+  <a class="home" href="index.html#/t/s1/y34/p"><span data-ph="arrow-left"></span>Unit</a>
+  <span class="unit">Sequencing scenes<b>Lesson 3</b></span>
+  <span class="fc">Slide <b id="fc">01</b> / <span id="ft">8</span></span>
+  <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
+</div>
+<div class="area">
+<section class="part " data-name="Title">
+<div class="panel title-panel"><p class="kick">Year 3 and 4 computing</p><h1>First scene</h1><p class="kick lab">We are learning to</p><p class="sub">put blocks in order to make a rocket move and speak.</p></div>
+</section>
+
+<section class="part " data-name="Remember lesson 2">
+<h2>Remember lesson 2</h2>
+<div class="qs"><div class="q pp" data-s="1"><span data-ph="flag"></span><span>What starts a program?</span></div><div class="q pp" data-s="2"><span data-ph="ghost"></span><span>What happens to a sprite with no green flag block?</span></div><div class="q pp" data-s="3"><span data-ph="stack"></span><span>What is a script?</span></div><div class="banner pp" data-s="4"><span data-ph="lightbulb"></span><span>Today you will build your first scene.</span></div></div>
+</section>
+
+<section class="part " data-name="What will the rocket do?">
+<h2>What will the rocket do?</h2>
+<div class="sc" data-cfg="{&quot;levels&quot;: [{&quot;bd&quot;: [&quot;night&quot;], &quot;sprites&quot;: [{&quot;n&quot;: &quot;Rocket&quot;, &quot;art&quot;: &quot;rocket&quot;, &quot;x&quot;: -160, &quot;y&quot;: 0, &quot;dir&quot;: 90, &quot;size&quot;: 84, &quot;do&quot;: [[&quot;say&quot;, &quot;Ready for launch&quot;, 2], [&quot;move&quot;, 200], [&quot;say&quot;, &quot;Hello&quot;, 2]]}], &quot;prompt&quot;: &quot;Read the script. Tell your partner what will happen, then press Go.&quot;, &quot;after&quot;: &quot;It spoke, moved and spoke again, in the order of the blocks.&quot;}, {&quot;bd&quot;: [&quot;night&quot;], &quot;sprites&quot;: [{&quot;n&quot;: &quot;Rocket&quot;, &quot;art&quot;: &quot;rocket&quot;, &quot;x&quot;: -160, &quot;y&quot;: 60, &quot;dir&quot;: 90, &quot;size&quot;: 84, &quot;do&quot;: [[&quot;move&quot;, 150], [&quot;turn&quot;, 90], [&quot;move&quot;, 100]]}], &quot;prompt&quot;: &quot;Point to where the rocket will stop, then press Go.&quot;, &quot;after&quot;: &quot;It moved right, turned to face down, then moved down.&quot;}]}"></div>
+</section>
+
+<section class="part " data-name="What each block does">
+<h2>What each block does</h2>
+<div class="grid g2"><div class="card pp" data-s="1" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="arrow-right" style="font-size:60px;line-height:1"></span><div><h3>move 10 steps</h3><p>The sprite moves the way it is facing. A bigger number moves it further.</p></div></div><div class="card pp" data-s="2" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="chat-circle" style="font-size:60px;line-height:1"></span><div><h3>say for 2 seconds</h3><p>A speech bubble shows. The next block waits until it has gone.</p></div></div><div class="card pp" data-s="3" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="clock" style="font-size:60px;line-height:1"></span><div><h3>wait 1 second</h3><p>The sprite does nothing, and then the next block runs.</p></div></div><div class="card pp" data-s="4" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="arrows-clockwise" style="font-size:60px;line-height:1"></span><div><h3>turn right 15 degrees</h3><p>The sprite turns to face a new way.</p></div></div></div>
+</section>
+
+<section class="part " data-name="Key words">
+<h2>Key words</h2>
+<div class="grid g2"><div class="card def pp" data-s="1"><h3 class="m" style="font-size:46px">command</h3><p>One instruction, like move or say.</p></div><div class="card def pp" data-s="2"><h3 class="m" style="font-size:46px">sequence</h3><p>Commands in a set order.</p></div><div class="card def pp" data-s="3"><h3 class="m" style="font-size:46px">predict</h3><p>Say what will happen before you run the program.</p></div><div class="card def pp" data-s="4"><h3 class="m" style="font-size:46px">outcome</h3><p>What happened when the program ran.</p></div></div>
+</section>
+
+<section class="part mk" data-name="Make">
+<h2>Make: a rocket says hello</h2>
+<div class="split"><div class="stps"><div class="stp pp" data-s="1"><span class="n">1</span><span>Scan the code. Drag in the green flag block first.</span></div><div class="stp pp" data-s="2"><span class="n">2</span><span>Add a move block. Change the number until the rocket crosses the sky.</span></div><div class="stp pp" data-s="3"><span class="n">3</span><span>Add a say block and change the words.</span></div><div class="stp pp" data-s="4"><span class="n">4</span><span>Press Green flag. Did it do what you predicted?</span></div></div>
+<div><p class="need"><b>YOU NEED</b>One iPad each</p>
+<div class="make2"><a class="qrlink" id="qr" href="code-engine.html?u=scene&amp;l=3"></a><a class="bt" href="code-engine.html?u=scene&amp;l=3">Show on the board</a></div>
+<div class="timer" data-time="1200"><span class="t">20:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div></div></div><div class="banner pp" data-s="5"><span data-ph="rocket-launch"></span><span>Finished? Make the rocket turn round and come back.</span></div>
+</section>
+
+<section class="part " data-name="Check your scene">
+<h2>Check your scene</h2>
+<div class="qs"><div class="q pp" data-s="1"><span data-ph="flag"></span><span>Does your script start with the green flag block?</span></div><div class="q pp" data-s="2"><span data-ph="stack"></span><span>What does the rocket do first, and what does it do last?</span></div><div class="q pp" data-s="3"><span data-ph="question"></span><span>What would change if you swapped two blocks?</span></div></div>
+</section>
+
+<section class="part " data-name="Last question">
+<p class="exit-q">A script says move 100 steps, then say Hello for 2 seconds. What happens?</p>
+<div class="opts"><button class="opt yes" type="button">The rocket moves, then says Hello<span class="tap">Tap to check</span><span class="res">Yes. The blocks run from top to bottom.</span></button><button class="opt no" type="button">The rocket says Hello, then moves<span class="tap">Tap to check</span><span class="res">No. The move block is above the say block, so it runs first.</span></button><button class="opt no" type="button">Both happen at the same time<span class="tap">Tap to check</span><span class="res">No. In one script, a block waits for the block above it to finish.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span><span>Next time you will fix scripts that are in the wrong order.</span></div>
+</section>
+</div>
+<div class="foot">
+  <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
+  <div class="thread" id="cells"></div>
+  <div class="dots" id="dots"></div>
+  <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
+</div>
+</div>
+<script src="lib/qrcode.min.js"></script>
+<script>
+(function () { var a = document.getElementById("qr"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
+</script>
+<script src="y34-lesson.js"></script>
+<script src="code-art.js"></script>
+<script src="y34-demos.js"></script>
+<script src="lesson-full.js"></script>
+</body>
+</html>

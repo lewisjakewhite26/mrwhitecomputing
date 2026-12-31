@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bugs and routes | Moving a robot | Mr White</title>
+<link rel="stylesheet" href="y12-lesson.css">
+<link rel="stylesheet" href="y12-robot.css">
+<style>.tbl td.wd{font:600 30px/1.2 var(--sans);padding:18px 22px}.tbl{table-layout:auto}</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
+<div class="top">
+  <a class="home" href="index.html#/t/s1/y12/p"><span data-ph="arrow-left"></span>Unit</a>
+  <span class="unit">Moving a robot<b>Lesson 8</b></span>
+  <span class="fc">Slide <b id="fc">01</b> / <span id="ft">10</span></span>
+  <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
+</div>
+<div class="area">
+<section class="part " data-name="Title">
+<div class="panel title-panel"><p class="kick">Year 1 and 2 computing</p><h1>Bugs and routes</h1><p class="kick lab">We are learning to</p><p class="sub">fix a program, and find more than one way to the star.</p></div>
+</section>
+
+<section class="part " data-name="Remember lesson 7">
+<h2>Remember lesson 7</h2>
+<div class="qs"><div class="q pp" data-s="1"><span data-ph="path"></span><span>What is a route?</span></div><div class="q pp" data-s="2"><span data-ph="list-numbers"></span><span>How many commands are in Forwards, Turn left, Forwards?</span></div><div class="q pp" data-s="3"><span data-ph="warning"></span><span>What is a bug?</span></div><div class="banner pp" data-s="4"><span data-ph="lightbulb"></span><span>Today the programs are already built, but they have bugs.</span></div></div>
+</section>
+
+<section class="part " data-name="How to find a bug">
+<h2 style="margin-bottom:22px">How to find a bug</h2>
+<div class="split"><div><div class="row3 pp" data-s="1"><span class="n">1</span><div><h3>Watch</h3><p>Press Go and follow the robot with your finger.</p></div></div><div class="row3 pp" data-s="2"><span class="n">2</span><div><h3>Stop</h3><p>Which command was the first to go wrong?</p></div></div><div class="row3 pp" data-s="3"><span class="n">3</span><div><h3>Change</h3><p>Fix that one command, then press Go again.</p></div></div></div><div class="card pp" data-s="4"><h3>Change one thing</h3><p>If you change lots of commands at once, you won’t know which one was the bug.</p></div></div>
+</section>
+
+<section class="part task" data-name="Find the bug">
+<h2>Find the bug</h2>
+<div class="rb" data-cfg="{&quot;levels&quot;: [{&quot;start&quot;: [1, 3, 0], &quot;goal&quot;: [3, 1], &quot;prefill&quot;: &quot;FFRFB&quot;, &quot;max&quot;: 5, &quot;prompt&quot;: &quot;This program has a bug. Press Go and watch.&quot;}, {&quot;start&quot;: [4, 0, 2], &quot;goal&quot;: [2, 2], &quot;prefill&quot;: &quot;FFLFF&quot;, &quot;max&quot;: 5, &quot;prompt&quot;: &quot;The robot is facing down. Which command is wrong?&quot;}]}"></div>
+</section>
+
+<section class="part task" data-name="Two routes to the same star">
+<h2>Two routes to the same star</h2>
+<div class="rb" data-cfg="{&quot;levels&quot;: [{&quot;start&quot;: [0, 3, 0], &quot;goal&quot;: [2, 1], &quot;prefill&quot;: &quot;FFRFF&quot;, &quot;lock&quot;: true, &quot;max&quot;: 6, &quot;prompt&quot;: &quot;This is route A. Press Go and watch the squares.&quot;}, {&quot;start&quot;: [0, 3, 0], &quot;goal&quot;: [2, 1], &quot;prefill&quot;: &quot;RFFLFF&quot;, &quot;lock&quot;: true, &quot;max&quot;: 6, &quot;prompt&quot;: &quot;This is route B. Does it cross the same squares?&quot;}]}"></div>
+</section>
+
+<section class="part " data-name="Both routes work">
+<h2>Both routes work</h2>
+<div class="grid g2"><div class="card pp" data-s="1" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="path" style="font-size:60px;line-height:1"></span><div><h3>Route A</h3><p>Goes up first and then across. It uses 5 commands.</p></div></div><div class="card pp" data-s="2" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="path" style="font-size:60px;line-height:1"></span><div><h3>Route B</h3><p>Goes across first and then up. It uses 6 commands.</p></div></div></div><div class="banner pp" data-s="3"><span data-ph="chat-circle"></span><span>Which route would you choose, and why?</span></div>
+</section>
+
+<section class="part " data-name="Key words">
+<h2>Key words</h2>
+<div class="grid g2"><div class="card def pp" data-s="1"><h3 class="m" style="font-size:46px">bug</h3><p>A mistake in a program.</p></div><div class="card def pp" data-s="2"><h3 class="m" style="font-size:46px">debug</h3><p>Find a bug and fix it.</p></div><div class="card def pp" data-s="3"><h3 class="m" style="font-size:46px">route</h3><p>The way the robot goes to get to the star.</p></div><div class="card def pp" data-s="4"><h3 class="m" style="font-size:46px">solution</h3><p>A way to solve a puzzle. Some puzzles have more than one.</p></div></div>
+</section>
+
+<section class="part mk" data-name="Make">
+<h2>Your turn: bugs and routes</h2>
+<div class="split"><div class="stps"><div class="stp pp" data-s="1"><span class="n">1</span><span>Scan the code to open the puzzles.</span></div><div class="stp pp" data-s="2"><span class="n">2</span><span>Press Go first so you can see what goes wrong.</span></div><div class="stp pp" data-s="3"><span class="n">3</span><span>Tap the cross on a block to take it out, then put in the right one.</span></div><div class="stp pp" data-s="4"><span class="n">4</span><span>On the last three puzzles, find two different routes.</span></div></div>
+<div><p class="need"><b>YOU NEED</b>One iPad each</p>
+<div class="make2"><a class="qrlink" id="qr" href="code-engine.html?u=robot&amp;l=6"></a><a class="bt" href="code-engine.html?u=robot&amp;l=6">Show on the board</a></div>
+<div class="timer" data-time="1200"><span class="t">20:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div></div></div>
+</section>
+
+<section class="part " data-name="Check your learning">
+<h2>Check your learning</h2>
+<div class="qs"><div class="q pp" data-s="1"><span data-ph="warning"></span><span>What bug did you find?</span></div><div class="q pp" data-s="2"><span data-ph="path"></span><span>How were your two routes different?</span></div><div class="q pp" data-s="3"><span data-ph="list-numbers"></span><span>Which of your routes used fewer blocks?</span></div></div>
+</section>
+
+<section class="part " data-name="Last question">
+<p class="exit-q">Two different programs both reach the star. What does that show?</p>
+<div class="opts"><button class="opt yes" type="button">There can be more than one way to solve a puzzle<span class="tap">Tap to check</span><span class="res">Yes. Both programs are right, even though the routes are different.</span></button><button class="opt no" type="button">One of the programs has a bug<span class="tap">Tap to check</span><span class="res">No. They both reach the star, so they both work.</span></button><button class="opt no" type="button">The star has moved<span class="tap">Tap to check</span><span class="res">No. The star stayed on the same square.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span><span>Next time you make a puzzle for a friend.</span></div>
+</section>
+</div>
+<div class="foot">
+  <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
+  <div class="thread" id="cells"></div>
+  <div class="dots" id="dots"></div>
+  <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
+</div>
+</div>
+<script src="lib/qrcode.min.js"></script>
+<script>
+(function () { var a = document.getElementById("qr"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
+</script>
+<script src="y12-lesson.js"></script>
+<script src="y12-robot.js"></script>
+<script src="lesson-full.js"></script>
+</body>
+</html>

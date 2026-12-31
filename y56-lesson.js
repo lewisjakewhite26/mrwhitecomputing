@@ -267,7 +267,7 @@
     document.addEventListener('calmchange', function () { still = false; });
     function loop(now) {
       requestAnimationFrame(loop);
-      if (document.hidden) return;
+      if (document.hidden || !stage.classList.contains('title') && now - t0 > 1500) return;
       if (calm) { if (!still) { draw(off); still = true; } return; }
       if (now - lastDraw < 33) return; lastDraw = now;
       mx += (mxT - mx) * 0.04; draw(off + (now - t0) / 1000);

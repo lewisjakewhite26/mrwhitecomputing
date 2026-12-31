@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fix the order | Sequencing scenes | Mr White</title>
+<link rel="stylesheet" href="y34-lesson.css">
+<link rel="stylesheet" href="y34-demos.css">
+<style>.tbl td.wd{font:600 30px/1.2 var(--sans);padding:18px 22px}.tbl{table-layout:auto}</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
+<div class="top">
+  <a class="home" href="index.html#/t/s1/y34/p"><span data-ph="arrow-left"></span>Unit</a>
+  <span class="unit">Sequencing scenes<b>Lesson 4</b></span>
+  <span class="fc">Slide <b id="fc">01</b> / <span id="ft">9</span></span>
+  <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
+</div>
+<div class="area">
+<section class="part " data-name="Title">
+<div class="panel title-panel"><p class="kick">Year 3 and 4 computing</p><h1>Fix the order</h1><p class="kick lab">We are learning to</p><p class="sub">find out why the order matters, and fix a script that is wrong.</p></div>
+</section>
+
+<section class="part " data-name="Remember lesson 3">
+<h2>Remember lesson 3</h2>
+<div class="qs"><div class="q pp" data-s="1"><span data-ph="stack"></span><span>What is a sequence?</span></div><div class="q pp" data-s="2"><span data-ph="eye"></span><span>What does predict mean?</span></div><div class="q pp" data-s="3"><span data-ph="chat-circle"></span><span>When does the block after a say block run?</span></div><div class="banner pp" data-s="4"><span data-ph="lightbulb"></span><span>Today the blocks are right, but the order is wrong.</span></div></div>
+</section>
+
+<section class="part " data-name="What goes wrong here?">
+<h2>What goes wrong here?</h2>
+<div class="sc" data-cfg="{&quot;levels&quot;: [{&quot;bd&quot;: [&quot;sea&quot;], &quot;sprites&quot;: [{&quot;n&quot;: &quot;Fish&quot;, &quot;art&quot;: &quot;fish&quot;, &quot;x&quot;: 150, &quot;y&quot;: 70, &quot;dir&quot;: 270, &quot;rot&quot;: 0, &quot;size&quot;: 96, &quot;do&quot;: [[&quot;say&quot;, &quot;I have arrived&quot;, 2], [&quot;move&quot;, 220]], &quot;want&quot;: &quot;move,say&quot;}], &quot;prompt&quot;: &quot;The fish should arrive, then speak. Predict what will go wrong, then press Go.&quot;, &quot;no&quot;: &quot;It spoke before it had moved. Tap two blocks to swap them.&quot;, &quot;after&quot;: &quot;Now the fish arrives before it speaks.&quot;}]}"></div>
+</section>
+
+<section class="part " data-name="Two sprites start together">
+<h2>Two sprites start together</h2>
+<div class="sc" data-cfg="{&quot;levels&quot;: [{&quot;bd&quot;: [&quot;sea&quot;], &quot;sprites&quot;: [{&quot;n&quot;: &quot;Fish&quot;, &quot;art&quot;: &quot;fish&quot;, &quot;x&quot;: 150, &quot;y&quot;: 70, &quot;dir&quot;: 270, &quot;rot&quot;: 0, &quot;size&quot;: 96, &quot;do&quot;: [[&quot;move&quot;, 220], [&quot;say&quot;, &quot;Hello crab&quot;, 2]]}, {&quot;n&quot;: &quot;Crab&quot;, &quot;art&quot;: &quot;crab&quot;, &quot;x&quot;: -120, &quot;y&quot;: -110, &quot;dir&quot;: 0, &quot;size&quot;: 96, &quot;do&quot;: [[&quot;say&quot;, &quot;Hello fish&quot;, 2], [&quot;wait&quot;, 3]], &quot;want&quot;: &quot;wait,say&quot;}], &quot;prompt&quot;: &quot;The crab should wait for the fish to speak first. Press Go and watch.&quot;, &quot;no&quot;: &quot;The crab spoke too soon. Tap the two crab blocks to swap them.&quot;, &quot;after&quot;: &quot;The crab waits while the fish moves and speaks.&quot;}]}"></div>
+</section>
+
+<section class="part " data-name="Same blocks, different outcome">
+<h2>Same blocks, different outcome</h2>
+<div class="grid g2"><div class="card pp" data-s="1" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="stack" style="font-size:60px;line-height:1"></span><div><h3>One script</h3><p>Blocks run from top to bottom, so swapping two blocks changes what happens.</p></div></div><div class="card pp" data-s="2" style="display:grid;grid-template-columns:76px 1fr;column-gap:22px"><span data-ph="users-three" style="font-size:60px;line-height:1"></span><div><h3>Two scripts</h3><p>They both start when you press the green flag. A wait block gives one sprite time to finish.</p></div></div></div><div class="banner pp" data-s="3"><span data-ph="chat-circle"></span><span>What is something you do every day where the order matters?</span></div>
+</section>
+
+<section class="part " data-name="Key words">
+<h2>Key words</h2>
+<div class="grid g2"><div class="card def pp" data-s="1"><h3 class="m" style="font-size:46px">order</h3><p>Which command comes first, next and last.</p></div><div class="card def pp" data-s="2"><h3 class="m" style="font-size:46px">sequence</h3><p>Commands in a set order.</p></div><div class="card def pp" data-s="3"><h3 class="m" style="font-size:46px">bug</h3><p>A mistake that makes a program do the wrong thing.</p></div><div class="card def pp" data-s="4"><h3 class="m" style="font-size:46px">debug</h3><p>Find a bug and fix it.</p></div></div>
+</section>
+
+<section class="part mk" data-name="Make">
+<h2>Make: fix the order</h2>
+<div class="split"><div class="stps"><div class="stp pp" data-s="1"><span class="n">1</span><span>Scan the code. Read both scripts before you press anything.</span></div><div class="stp pp" data-s="2"><span class="n">2</span><span>Tell your partner what will go wrong, then press Green flag.</span></div><div class="stp pp" data-s="3"><span class="n">3</span><span>Fix the rocket’s script.</span></div><div class="stp pp" data-s="4"><span class="n">4</span><span>Fix the alien’s script, then run it again.</span></div></div>
+<div><p class="need"><b>YOU NEED</b>One iPad each</p>
+<div class="make2"><a class="qrlink" id="qr" href="code-engine.html?u=scene&amp;l=4"></a><a class="bt" href="code-engine.html?u=scene&amp;l=4">Show on the board</a></div>
+<div class="timer" data-time="1200"><span class="t">20:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div></div></div><div class="banner pp" data-s="5"><span data-ph="chat-circle"></span><span>Finished? Add a reply, so the rocket answers the alien.</span></div>
+</section>
+
+<section class="part " data-name="Explain your fix">
+<h2>Explain your fix</h2>
+<div class="qs"><div class="q pp" data-s="1"><span data-ph="warning"></span><span>What did the rocket do too early?</span></div><div class="q pp" data-s="2"><span data-ph="clock"></span><span>Why does the alien need a wait block?</span></div><div class="q pp" data-s="3"><span data-ph="stack"></span><span>Did you add any new blocks, or only change the order?</span></div></div>
+</section>
+
+<section class="part " data-name="Last question">
+<p class="exit-q">Two scripts have exactly the same blocks, but they do different things. Why?</p>
+<div class="opts"><button class="opt yes" type="button">The blocks are in a different order<span class="tap">Tap to check</span><span class="res">Yes. Changing the order of a sequence can change the outcome.</span></button><button class="opt no" type="button">One script is longer<span class="tap">Tap to check</span><span class="res">No. They have the same blocks, so they are the same length.</span></button><button class="opt no" type="button">Someone pressed the green flag twice<span class="tap">Tap to check</span><span class="res">No. That would run the same script again.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span><span>Next time you will change how your scene looks.</span></div>
+</section>
+</div>
+<div class="foot">
+  <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
+  <div class="thread" id="cells"></div>
+  <div class="dots" id="dots"></div>
+  <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
+</div>
+</div>
+<script src="lib/qrcode.min.js"></script>
+<script>
+(function () { var a = document.getElementById("qr"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
+</script>
+<script src="y34-lesson.js"></script>
+<script src="code-art.js"></script>
+<script src="y34-demos.js"></script>
+<script src="lesson-full.js"></script>
+</body>
+</html>

@@ -937,7 +937,7 @@ window.HUB_DATA = [
       "extra": false,
       "t": "Robot puzzles",
       "d": "Reach the star with Forwards, Backwards and turns.",
-      "href": "code-engine.html?u=robot&l=4",
+      "href": "robot-puzzles.html",
       "ep": [
        "e1",
        "e3",
@@ -962,7 +962,7 @@ window.HUB_DATA = [
       "extra": false,
       "t": "Plan a route",
       "d": "Plan first, then test. Use fewer blocks.",
-      "href": "code-engine.html?u=robot&l=5",
+      "href": "robot-routes.html",
       "ep": [
        "e4",
        "e5",
@@ -975,7 +975,7 @@ window.HUB_DATA = [
       "extra": false,
       "t": "Bugs and routes",
       "d": "Fix a program. Find two ways to the star.",
-      "href": "code-engine.html?u=robot&l=6",
+      "href": "robot-bugs.html",
       "ep": [
        "e5",
        "e7"
@@ -987,7 +987,7 @@ window.HUB_DATA = [
       "extra": false,
       "t": "Design a level",
       "d": "Make a puzzle for a friend to solve.",
-      "href": "code-engine.html?u=robot&l=7",
+      "href": "robot-design.html",
       "ep": [
        "e6"
       ],
@@ -1063,7 +1063,7 @@ window.HUB_DATA = [
       "extra": false,
       "t": "First scene",
       "d": "Make a rocket move and speak.",
-      "href": "code-engine.html?u=scene&l=3",
+      "href": "scenes-first.html",
       "ep": [
        "e1",
        "e3",
@@ -1076,7 +1076,7 @@ window.HUB_DATA = [
       "extra": false,
       "t": "Fix the order",
       "d": "The same blocks in a different order give a different result.",
-      "href": "code-engine.html?u=scene&l=4",
+      "href": "scenes-order.html",
       "ep": [
        "e3",
        "e4"
@@ -1088,7 +1088,7 @@ window.HUB_DATA = [
       "extra": false,
       "t": "Change the look",
       "d": "Costumes and backdrops.",
-      "href": "code-engine.html?u=scene&l=5",
+      "href": "scenes-look.html",
       "ep": [
        "e5"
       ],
@@ -1099,7 +1099,7 @@ window.HUB_DATA = [
       "extra": false,
       "t": "Space visit",
       "d": "Make a scene from a task description.",
-      "href": "code-engine.html?u=scene&l=6",
+      "href": "scenes-task.html",
       "ep": [
        "e4",
        "e5",
@@ -1189,7 +1189,7 @@ window.HUB_DATA = [
       "extra": false,
       "t": "Add lives",
       "d": "Lose a life when a star is missed.",
-      "href": "code-engine.html?u=game&l=4",
+      "href": "variables-lives.html",
       "ep": [
        "e2",
        "e3"
@@ -1236,7 +1236,7 @@ window.HUB_DATA = [
       "extra": false,
       "t": "Design your game",
       "d": "Pick a theme, a winning score and lives.",
-      "href": "code-engine.html?u=game&l=5",
+      "href": "variables-design.html",
       "ep": [
        "e4",
        "e5"
@@ -1248,7 +1248,7 @@ window.HUB_DATA = [
       "extra": false,
       "t": "Test and improve",
       "d": "Find a bug and fix it.",
-      "href": "code-engine.html?u=game&l=6",
+      "href": "variables-improve.html",
       "ep": [
        "e3",
        "e6"

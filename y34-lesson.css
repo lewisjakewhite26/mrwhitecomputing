@@ -278,3 +278,6 @@ body { text-shadow: 0 1px 14px rgba(5,15,25,.5); }
 }
 .opt.shown.yes { background: linear-gradient(155deg, rgba(38,230,164,.3), rgba(38,230,164,.1)); border-color: var(--good); }
 .opt.shown.no { background: linear-gradient(155deg, rgba(255,107,142,.26), rgba(255,107,142,.08)); border-color: var(--bad); }
+
+/* The ribbons are for the title slide only, so nothing moves behind the teaching */
+#stage:not(.title) #gl, .calm:not(.title) #gl { opacity: 0; }

@@ -253,3 +253,6 @@ a.unit-row:active { transform: scale(.98); }
 .split .row3 h3 { margin-bottom: 2px; }
 
 .unit-row .go { white-space: nowrap; }
+
+/* The ribbons are for the title slide only, so nothing moves behind the teaching */
+#stage:not(.title) #gl, .calm:not(.title) #gl { opacity: 0; }

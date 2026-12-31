@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex">
+<title>Theme park | Mr White</title><link rel="stylesheet" href="park.css"><link rel="stylesheet" href="park-game.css"></head>
+<body class="title">
+<div id="view"><canvas id="cv"></canvas><p id="no3d">This iPad can’t show the park in 3D.</p></div>
+<div id="spots"></div>
+<div id="top"><div id="goal"><p id="gtext"></p><button id="gbtn" class="go" type="button"></button></div><div id="purse"><em id="pname"></em><b id="cash">£0</b><span id="folk"></span><i id="stars"></i></div></div>
+<div id="tools"><button id="tshop" type="button" class="go">Shop</button><button id="tpath" type="button">Paths</button><button id="tpark" type="button">My park</button></div>
+<div id="build" hidden><b id="bcash"></b><p id="bsay"></p><div id="bbtns"></div></div>
+<div id="toast" hidden></div>
+<section id="panel" class="shut">
+  <div id="phead"><button id="pback" type="button" aria-label="Back to the park"><svg viewBox="0 0 30 30"><path d="M25 15H5M13 7l-8 8 8 8"/></svg></button><h2 id="ptitle"></h2></div>
+  <div id="tabs" hidden></div>
+  <div id="pal"></div>
+  <div id="work"><div id="list"></div></div>
+  <div id="foot"><p id="say" hidden></p><button id="go" class="go" type="button">Test it</button></div>
+</section>
+<div id="order" hidden></div>
+<div id="verdict" hidden></div>
+<div id="hud" hidden><div id="nums"><div id="mph"><b>0</b> mph</div><div id="gs"><b>1.0</b> g</div></div><div id="now"></div><div id="seats"><button type="button" data-s="front" class="on">Front seat</button><button type="button" data-s="second">Second car</button><button type="button" data-s="outside">Outside</button></div><button id="stop" type="button">Stop</button></div>
+<div id="banner" hidden></div>
+<div id="sheet" hidden></div>
+<script>window.PARK_HUB = true;</script>
+<script src="lib/three-shop.min.js"></script><script src="park-track.js"></script><script src="park-world.js"></script><script src="park-rides.js"></script><script src="park-build.js"></script><script src="park-blocks.js"></script><script src="park-net.js"></script><script src="park-game.js"></script>
+</body></html>

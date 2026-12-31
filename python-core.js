@@ -6,8 +6,8 @@
 
   function PyErr(line, msg) { this.line = line; this.msg = msg; }
   function PF(v) { this.v = v; }                         // a decimal number, so 6 / 2 prints 3.0 like Python
-  var KW = ['if', 'elif', 'else', 'while', 'for', 'in', 'and', 'or', 'not', 'True', 'False', 'break', 'continue', 'pass'];
-  var LATER = ['def', 'class', 'import', 'from', 'return', 'try', 'except', 'with', 'lambda', 'global', 'input', 'list', 'open'];
+  var KW = ['if', 'elif', 'else', 'while', 'for', 'in', 'and', 'or', 'not', 'True', 'False', 'break', 'continue', 'pass', 'def', 'return'];
+  var LATER = ['class', 'import', 'from', 'try', 'except', 'with', 'lambda', 'global', 'input', 'list', 'open'];
   var COLOURS = { red: '#ff5a5f', orange: '#ff9f43', yellow: '#ffd23f', green: '#3fe0a0', blue: '#4aa8ff', purple: '#a98cff', pink: '#ff8fc7', white: '#ffffff' };
   var SKIES = { night: ['#0a1030', '#1b2a63'], purple: ['#1c0b3a', '#5b2a86'], sunset: ['#3a1450', '#f2764b'], green: ['#04261f', '#0f6b52'], blue: ['#08264d', '#2f7fd1'], pink: ['#3a0d33', '#c4538f'] };
 
@@ -29,7 +29,7 @@
       }
       if ((m = /^_{2,}(?!\w)/.exec(text.slice(i)))) { out.push({ t: 'bad', gap: true, v: m[0], s: i, e: i + m[0].length, why: 'Fill in the gap on this line first.' }); i += m[0].length; continue; }
       if ((m = /^[A-Za-z_]\w*/.exec(text.slice(i)))) { out.push({ t: KW.indexOf(m[0]) > -1 ? 'kw' : 'name', v: m[0], s: i, e: i + m[0].length }); i += m[0].length; continue; }
-      if ((m = /^(==|!=|<=|>=|\+=|-=|\*=|\/\/|\*\*|[-+*\/%<>=().,:])/.exec(text.slice(i)))) { out.push({ t: 'op', v: m[0], s: i, e: i + m[0].length }); i += m[0].length; continue; }
+      if ((m = /^(==|!=|<=|>=|\+=|-=|\*=|\/\/|\*\*|[-+*\/%<>=().,:\[\]])/.exec(text.slice(i)))) { out.push({ t: 'op', v: m[0], s: i, e: i + m[0].length }); i += m[0].length; continue; }
       out.push({ t: 'bad', v: c, s: i, e: i + 1, why: 'Python does not use ' + c + ' here.' }); i++;
     }
     return out;
@@ -44,9 +44,10 @@
       var bad = tk.filter(function (t) { return t.t === 'bad'; })[0]; if (bad) throw new PyErr(n, bad.why);
       var d = 0; tk.forEach(function (t) { if (t.v === '(' && t.t === 'op') d++; if (t.v === ')' && t.t === 'op') d--; if (d < 0) throw new PyErr(n, 'This line has an extra closing bracket.'); });
       if (d > 0) throw new PyErr(n, 'This line needs a closing bracket ).');
+      var sqb = 0; tk.forEach(function (t) { if (t.t === 'op' && t.v === '[') sqb++; if (t.t === 'op' && t.v === ']') sqb--; if (sqb < 0) throw new PyErr(n, 'This line has an extra closing bracket ].'); }); if (sqb > 0) throw new PyErr(n, 'This line needs a closing bracket ].');
       rows.push({ ind: /^\s*/.exec(tx)[0].replace(/\t/g, '    ').length, tk: tk, line: n });
     });
-    var p = 0, HEAD = { 'if': 1, 'while': 1, 'for': 1, 'else': 1, 'elif': 1 };
+    var p = 0, inDef = 0, HEAD = { 'if': 1, 'while': 1, 'for': 1, 'else': 1, 'elif': 1, 'def': 1 };
 
     function block(ind, up) {                                      // up: the depth of the line that owns this block, -1 for the program itself
       var out = [], first = rows[p];
@@ -74,6 +75,13 @@
           var i = c.next(); if (!i || i.v !== 'in') throw new PyErr(n, 'This line should say for ' + v.v + ' in range(4):');
           var it = expr(c, n, 0); colon(c, n); return { k: 'for', v: v.v, it: it, b: body(ind, n), line: n };
         }
+        if (f.v === 'def') {
+          c.next(); var nm = c.next(), ps = [], q; if (!nm || nm.t !== 'name') throw new PyErr(n, 'After def, write a name for your command, such as work.');
+          q = c.next(); if (!q || q.v !== '(') throw new PyErr(n, nm.v + ' needs brackets after its name, like def ' + nm.v + '():');
+          for (q = c.next(); q && q.v !== ')'; q = c.next()) { if (q.v === ',') continue; if (q.t !== 'name') throw new PyErr(n, 'Only names can go inside these brackets.'); if (ps.indexOf(q.v) > -1) throw new PyErr(n, q.v + ' is in these brackets twice.'); ps.push(q.v); }
+          colon(c, n); inDef++; var db = body(ind, n); inDef--; return { k: 'def', n: nm.v, ps: ps, b: db, line: n };
+        }
+        if (f.v === 'return') { if (!inDef) throw new PyErr(n, 'return only works inside a def.'); c.next(); var rx = c.peek() ? expr(c, n, 0) : null; end(c, n); return { k: 'return', v: rx, line: n }; }
         if (f.v === 'break' || f.v === 'continue' || f.v === 'pass') { c.next(); end(c, n); return { k: f.v, line: n }; }
       }
       var a = expr(c, n, 0), o = c.peek();
@@ -116,11 +124,13 @@
       else if (t.v === '-' && t.t === 'op') l = { k: 'neg', a: expr(c, n, 7) };
       else if (t.v === '(' && t.t === 'op') { l = expr(c, n, 0); if (!c.peek() || c.next().v !== ')') throw new PyErr(n, 'Check the brackets on this line.'); }
       else if (t.t === 'name') l = { k: 'name', v: t.v };
+      else if (t.v === '[' && t.t === 'op') { var its = []; if (c.peek() && c.peek().v !== ']') for (;;) { its.push(expr(c, n, 0)); if (c.peek() && c.peek().v === ',') { c.next(); continue; } break; } var cb = c.next(); if (!cb || cb.v !== ']') throw new PyErr(n, 'Something is missing in this list, such as a comma.'); l = { k: 'list', a: its }; }
       else throw new PyErr(n, 'Python did not expect ' + t.v + ' here.');
       l.line = n;
       for (;;) {
         var o = c.peek(); if (!o) return l;
         if (o.t === 'op' && o.v === '.') { c.next(); var a = c.next(); if (!a || a.t !== 'name') throw new PyErr(n, 'Write a command after the dot, such as rocket.move(50).'); l = { k: 'attr', o: l, v: a.v, line: n }; continue; }
+        if (o.t === 'op' && o.v === '[') { c.next(); var ix = expr(c, n, 0), ce = c.next(); if (!ce || ce.v !== ']') throw new PyErr(n, 'Check the brackets on this line.'); l = { k: 'at', o: l, i: ix, line: n }; continue; }
         if (o.t === 'op' && o.v === '(') {
           c.next(); var args = [];
           if (c.peek() && c.peek().v !== ')') for (;;) { args.push(expr(c, n, 0)); if (c.peek() && c.peek().v === ',') { c.next(); continue; } break; }
@@ -143,9 +153,9 @@
     if (v === null || v === undefined) return 'None';
     if (v === true) return 'True'; if (v === false) return 'False';
     if (v instanceof PF) return Number.isInteger(v.v) ? v.v + '.0' : String(v.v);
-    if (v && v.sprite) return v.name; return String(v);
+    if (v && v.sprite) return v.name; if (Array.isArray(v)) return '[' + v.map(function (x) { return typeof x === 'string' ? "'" + x + "'" : str(x); }).join(', ') + ']'; if (v.def) return v.n; return String(v);
   }
-  function truthy(v) { return v instanceof PF ? v.v !== 0 : !!v; }
+  function truthy(v) { return v instanceof PF ? v.v !== 0 : Array.isArray(v) ? v.length > 0 : !!v; }
   function near(word, list) {
     var best = null, bd = 3;
     list.forEach(function (w) {
@@ -185,11 +195,12 @@
   function Run(ast, world) {
     var env = {}, W = world, OBJ = Object.assign({}, W.custom ? {} : { stage: { stage: true } }, W.sprites);
     var FN = { print: 1, str: 1, int: 1, range: 1, randint: 1, wait: 1, round: 1, len: 1 };
+    var top = env, deep = 0, has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };   // env is where names live now. Inside a def it is a fresh one, and the main program's names can still be read
     this.env = env;
-    function names() { return Object.keys(env).concat(Object.keys(OBJ), Object.keys(FN)); }
+    function names() { return Object.keys(env).concat(env === top ? [] : Object.keys(top), Object.keys(OBJ), Object.keys(FN)); }
     function fail(n, m) { throw new PyErr(n, m); }
     function look(e) {
-      if (Object.prototype.hasOwnProperty.call(env, e.v)) return env[e.v];
+      if (has(env, e.v)) return env[e.v]; if (has(top, e.v)) return top[e.v];
       if (OBJ[e.v]) return OBJ[e.v];
       if (FN[e.v]) fail(e.line, e.v + ' needs brackets after it, like ' + e.v + '(...).');
       var g = near(e.v, names()); fail(e.line, 'Python cannot find ' + e.v + (g ? ', but it does know ' + g + '.' : ', so give it a value first, such as ' + e.v + ' = 0.'));
@@ -202,10 +213,13 @@
         case 'not': return !truthy(ev(e.a));
         case 'attr': var o = ev(e.o); if (o && o.sprite && AA(o)[e.v]) return o[e.v]; if (o && o.sprite && MM(o)[e.v]) fail(e.line, e.v + ' needs brackets after it, like ' + o.name + '.' + e.v + '(...).'); return noAttr(o, e);
         case 'call': return call(e);
+        case 'list': return e.a.map(ev);
+        case 'at': var ar = ev(e.o), ai = ev(e.i); if (!Array.isArray(ar) && typeof ar !== 'string') fail(e.line, 'Only a list can use square brackets like this.'); if (typeof ai !== 'number') fail(e.line, 'The number in square brackets has to be a whole number.'); if (ai < 0) ai += ar.length; if (ai < 0 || ai >= ar.length) fail(e.line, ar.length ? 'This list only goes from 0 to ' + (ar.length - 1) + '.' : 'This list is empty, so there is nothing to look at.'); return ar[ai];
         case 'bin': return bin(e);
       }
     }
     function noAttr(o, e) {
+      if (Array.isArray(o)) { var lg = near(e.v, ['append', 'pop']); fail(e.line, 'A list does not know ' + e.v + (lg ? ', but it does know ' + lg + '.' : '.')); }
       if (!o || !(o.sprite || o.stage)) fail(e.line, 'Only a sprite can use a dot, so check the word before it.');
       var l = o.stage ? ['sky'] : Object.keys(AA(o)).concat(Object.keys(MM(o))), g = /^colou?r$/i.test(e.v) ? 'colour' : near(e.v, l);
       fail(e.line, (o.stage ? 'The stage' : 'The ' + o.name) + ' does not know ' + e.v + (g ? ', but it does know ' + g + '.' : '.'));
@@ -213,18 +227,19 @@
     function call(e) {
       var a;
       if (e.f.k === 'attr') {
-        var o = ev(e.f.o), M = o && o.sprite && MM(o)[e.f.v]; if (!M) { if (o && o.sprite && AA(o)[e.f.v]) fail(e.line, 'Use = with ' + e.f.v + ', like ' + o.name + '.' + e.f.v + ' = 80.'); noAttr(o, e.f); }
+        var o = ev(e.f.o); if (Array.isArray(o) && (e.f.v === 'append' || e.f.v === 'pop')) return onList(o, e); var M = o && o.sprite && MM(o)[e.f.v]; if (!M) { if (o && o.sprite && AA(o)[e.f.v]) fail(e.line, 'Use = with ' + e.f.v + ', like ' + o.name + '.' + e.f.v + ' = 80.'); noAttr(o, e.f); }
         a = e.a.map(ev);
         if (a.length !== M[0]) fail(e.line, e.f.v + (M[0] ? ' needs ' + (M[0] === 1 ? 'one thing' : M[0] === 3 ? 'three numbers' : 'two numbers') + ' inside the brackets.' : ' does not need anything inside the brackets.'));
         if (M[1] === 'num') a.forEach(function (v) { if (!isN(v)) fail(e.line, e.f.v + ' needs a number inside the brackets.'); });
-        if (M[1] === 'sprite' && !(a[0] && a[0].sprite)) fail(e.line, 'touching needs a sprite inside the brackets, such as rocket.');
+        if (M[1] === 'sprite' && !(a[0] && a[0].sprite)) fail(e.line, M[3] || 'touching needs a sprite inside the brackets, such as rocket.');
         var rv = M[2](W, o, a); if (rv && rv.err) fail(e.line, rv.err); return rv;
       }
       if (e.f.k !== 'name') fail(e.line, 'Python cannot run this as a command.');
-      var f = e.f.v; if (!FN[f] || Object.prototype.hasOwnProperty.call(env, f)) {
-        if (Object.prototype.hasOwnProperty.call(env, f) || OBJ[f]) fail(e.line, f + ' is not a command, so it does not need brackets.');
+      var f = e.f.v, mine = has(env, f) ? env[f] : has(top, f) ? top[f] : null; if (mine && mine.def) { var g0 = enter(mine, e), r0, n0 = 0; for (;;) { r0 = g0.next(); if (r0.done) return r0.value; if (++n0 > 20000) fail(e.line, f + ' never finishes, so check its repeats.'); } }
+      if (!FN[f] || has(env, f) || has(top, f)) {
+        if (has(env, f) || has(top, f) || OBJ[f]) fail(e.line, f + ' is not a command, so it does not need brackets.');
         if (LATER.indexOf(f) > -1) fail(e.line, 'Real Python has ' + f + ', but this tool does not use it.');
-        var g = near(f, Object.keys(FN)); fail(e.line, 'Python does not know the command ' + f + (g ? ', but it does know ' + g + '.' : '.'));
+        var g = near(f, Object.keys(FN).concat(names().filter(function (k) { var q = has(env, k) ? env[k] : top[k]; return q && q.def; }))); fail(e.line, 'Python does not know the command ' + f + (g ? ', but it does know ' + g + '.' : '.'));
       }
       a = e.a.map(ev);
       function need(n) { if (a.length !== n) fail(e.line, f + ' needs ' + (n === 1 ? 'one thing' : 'two numbers') + ' inside the brackets.'); }
@@ -232,11 +247,21 @@
       if (f === 'print') { W.out.push(a.map(str).join(' ')); return null; }
       if (f === 'str') { need(1); return str(a[0]); }
       if (f === 'int') { need(1); var i = isN(a[0]) ? N(a[0]) : (/^\s*-?\d+\s*$/.test(a[0]) ? +a[0] : NaN); if (isNaN(i)) fail(e.line, 'int can only turn digits into a number.'); return Math.trunc(i); }
-      if (f === 'len') { need(1); if (typeof a[0] !== 'string') fail(e.line, 'len counts the letters in some text.'); return a[0].length; }
+      if (f === 'len') { need(1); if (typeof a[0] !== 'string' && !Array.isArray(a[0])) fail(e.line, 'len counts the things in a list, or the letters in some text.'); return a[0].length; }
       if (f === 'round') { need(1); nums(); return Math.round(N(a[0])); }
       if (f === 'wait') { need(1); nums(); W.tw = { k: 'wait', d: Math.max(0, Math.min(10, N(a[0]))) * 1000 }; return null; }
       if (f === 'randint') { need(2); nums(); var lo = N(a[0]), hi = N(a[1]); if (lo > hi) fail(e.line, 'Put the smaller number first in randint.'); return lo + Math.floor((W.rnd || Math.random).call(W) * (hi - lo + 1)); }
       if (f === 'range') { if (a.length < 1 || a.length > 2) fail(e.line, 'range needs a number inside the brackets.'); nums(); a.forEach(function (v) { if (v instanceof PF) fail(e.line, 'range needs a whole number.'); }); return { range: a.length === 1 ? [0, a[0]] : [a[0], a[1]] }; }
+    }
+    /* a def makes its own small set of names, runs its lines, then throws those names away */
+    function* enter(d, e) {
+      var a = e.a.map(ev), i; if (a.length !== d.ps.length) fail(e.line, d.n + ' needs ' + (d.ps.length ? d.ps.join(' and ') + ' inside the brackets.' : 'nothing inside the brackets.'));
+      if (++deep > 40) fail(e.line, d.n + ' keeps calling itself and never stops.'); var was = env; env = {}; for (i = 0; i < a.length; i++) env[d.ps[i]] = a[i];
+      try { var r = yield* block(d.b, true); return r && r.ret !== undefined ? r.ret : null; } finally { env = was; deep--; }
+    }
+    function onList(o, e) {
+      var a = e.a.map(ev), v, m; if (e.f.v === 'append') { if (a.length !== 1) fail(e.line, 'append needs one thing inside the brackets.'); if (W.list && (m = W.list('append', o, a[0]))) fail(e.line, m); o.push(a[0]); if (o.length > 500) fail(e.line, 'This list has got too long.'); return null; }
+      if (a.length) fail(e.line, 'pop does not need anything inside the brackets.'); if (!o.length) fail(e.line, 'This list is empty, so there is nothing to take off it.'); v = o.pop(); if (W.list) W.list('pop', o, v); return v;
     }
     function bin(e) {
       if (e.o === 'and') { var l = ev(e.a); return truthy(l) ? ev(e.b) : l; }
@@ -254,7 +279,7 @@
       return fl ? new PF(r) : r;
     }
     function step(s, kind, set) { var t = W.tw, f = W.frame; W.tw = null; W.frame = false; return { line: s.line, kind: kind, tw: t, frame: f, set: set || null }; }
-    function* block(b, deep) {
+    function* block(b, inner) {
       for (var i = 0; i < b.length; i++) {
         var s = b[i], r;
         if (s.k === 'set') {
@@ -263,8 +288,9 @@
             if (OBJ[s.to.v]) fail(s.line, s.to.v + ' is already the name of ' + (s.to.v === 'stage' ? 'the stage' : 'a sprite') + ', so choose a different name.');
             if (FN[s.to.v]) fail(s.line, s.to.v + ' is already a command, so choose a different name.');
             if (v === null || v === undefined || v.range) fail(s.line, 'That does not give a value to store.');
-            if (W.guard) { var gm = W.guard(s.to.v, env[s.to.v], v); if (gm) fail(s.line, gm); }
-            env[s.to.v] = v; yield step(s, deep ? 'deep' : 'line', s.to.v);
+            if (v.def) fail(s.line, 'That does not give a value to store.'); if (env !== top && !has(env, s.to.v) && has(top, s.to.v)) fail(s.line, s.to.v + ' belongs to the main program, so change it outside the def.');
+            if (W.guard && env === top) { var gm = W.guard(s.to.v, env[s.to.v], v); if (gm) fail(s.line, gm); }
+            env[s.to.v] = v; yield step(s, inner ? 'deep' : 'line', s.to.v);
           } else {
             var o = ev(s.to.o), at = s.to.v;
             if (o && o.stage && at === 'sky') { if (!SKIES[v]) fail(s.line, 'The sky can be ' + Object.keys(SKIES).join(', ') + '.'); W.sky = v; }
@@ -274,14 +300,16 @@
               else if (ty === 'colour') { if (!COLOURS[v]) fail(s.line, 'The colours are ' + Object.keys(COLOURS).join(', ') + ', and the colour goes in speech marks.'); o.colour = v; }
               else { if (!isN(v)) fail(s.line, at + ' needs a number.'); o[at] = at === 'size' ? Math.max(5, Math.min(400, N(v))) : N(v); }
             }
-            yield step(s, deep ? 'deep' : 'line');
+            yield step(s, inner ? 'deep' : 'line');
           }
-        } else if (s.k === 'do') { ev(s.v); yield step(s, deep ? 'deep' : 'line'); }
+        } else if (s.k === 'def') { if (OBJ[s.n] || FN[s.n]) fail(s.line, s.n + ' is already a name that Python knows, so choose a different one.'); env[s.n] = { def: true, n: s.n, ps: s.ps, b: s.b }; yield step(s, inner ? 'deep' : 'line'); }
+        else if (s.k === 'return') { var rt = s.v ? ev(s.v) : null; yield step(s, 'deep'); return { ret: rt }; }
+        else if (s.k === 'do') { var ud = s.v.f.k === 'name' && (has(env, s.v.f.v) ? env[s.v.f.v] : top[s.v.f.v]); if (ud && ud.def) { yield step(s, 'line'); yield* enter(ud, s.v); } else ev(s.v); yield step(s, inner ? 'deep' : 'line'); }
         else if (s.k === 'if') { var c = truthy(ev(s.c)); yield step(s, 'head'); var bb = c ? s.b : s.e; if (bb) { r = yield* block(bb, true); if (r) return r; } }
-        else if (s.k === 'while') { while (truthy(ev(s.c))) { yield step(s, 'head'); r = yield* block(s.b, false); if (r === 'break') break; yield { line: s.line, kind: 'loop' }; } }
+        else if (s.k === 'while') { while (truthy(ev(s.c))) { yield step(s, 'head'); r = yield* block(s.b, false); if (r === 'break') break; if (r && r.ret !== undefined) return r; yield { line: s.line, kind: 'loop' }; } }
         else if (s.k === 'for') {
-          var it = ev(s.it); if (!it || !it.range) fail(s.line, 'Use range to say how many times, such as range(4).');
-          for (var q = it.range[0]; q < it.range[1]; q++) { env[s.v] = q; yield step(s, 'head', s.v); r = yield* block(s.b, false); if (r === 'break') break; yield { line: s.line, kind: 'loop' }; }
+          var it = ev(s.it); if (Array.isArray(it)) { for (var qi = 0; qi < it.length; qi++) { env[s.v] = it[qi]; yield step(s, 'head', s.v); r = yield* block(s.b, false); if (r === 'break') break; if (r && r.ret !== undefined) return r; yield { line: s.line, kind: 'loop' }; } continue; } if (!it || !it.range) fail(s.line, 'Use range to say how many times, such as range(4).');
+          for (var q = it.range[0]; q < it.range[1]; q++) { env[s.v] = q; yield step(s, 'head', s.v); r = yield* block(s.b, false); if (r === 'break') break; if (r && r.ret !== undefined) return r; yield { line: s.line, kind: 'loop' }; }
         } else if (s.k === 'break' || s.k === 'continue') { yield step(s, 'deep'); return s.k; }
         else yield step(s, 'line');
       }
@@ -293,10 +321,10 @@
   function words(e) {
     switch (e.k) {
       case 'num': return str(e.v); case 'str': return e.v; case 'bool': return e.v ? 'true' : 'false'; case 'name': return e.v; case 'neg': return '-' + words(e.a); case 'not': return 'not ' + words(e.a);
-      case 'attr': return words(e.o) + ' ' + e.v;
+      case 'attr': return words(e.o) + ' ' + e.v; case 'list': return e.a.length ? 'list of ' + e.a.map(words).join(', ') : 'empty list'; case 'at': return 'item ' + words(e.i) + ' of ' + words(e.o);
       case 'bin': var O = { '==': '=', '!=': 'is not', '*': '×', '/': '÷', '//': '÷', '%': 'mod', '**': 'to the power of' }; if (e.o === '+' && (e.a.k === 'str' || e.b.k === 'str')) return 'join ' + words(e.a) + ' and ' + words(e.b); return words(e.a) + ' ' + (O[e.o] || e.o) + ' ' + words(e.b);
       case 'call': if (e.f.k === 'attr') { var w = words(e.f.o), a = e.a.map(words).join(' '); return { move: w + ': move ' + a + ' steps', turn: w + ': turn right ' + a + ' degrees', say: w + ': say ' + a, go_to: w + ': go to ' + e.a.map(words).join(', '), pen_down: w + ': pen down', pen_up: w + ': pen up', show: w + ': show', hide: w + ': hide', fall: w + ': fall by ' + a, go_to_top: w + ': go to the top', touching: w + ' touching ' + a, missed: w === 'star' ? w + ' at the bottom' : w + ' missed' }[e.f.v] || w + ': ' + e.f.v.replace(/_/g, ' ') + (a ? ' ' + a : ''); }
-        var b = e.a.map(words); return { print: 'show ' + b.join(' '), str: b[0], int: b[0], range: b[b.length - 1], randint: 'pick random ' + b.join(' to '), wait: 'wait ' + b[0] + ' seconds', round: 'round ' + b[0], len: 'length of ' + b[0] }[e.f.v] || e.f.v;
+        var b = e.a.map(words); return { print: 'show ' + b.join(' '), str: b[0], int: b[0], range: b[b.length - 1], randint: 'pick random ' + b.join(' to '), wait: 'wait ' + b[0] + ' seconds', round: 'round ' + b[0], len: 'length of ' + b[0] }[e.f.v] || e.f.v + (b.length ? ' ' + b.join(', ') : '');
     }
   }
   function blocks(ast) {
@@ -306,6 +334,8 @@
         if (s.k === 'set') { var n = words(s.to), c = s.v.k === 'bin' && (s.v.o === '+' || s.v.o === '-') && words(s.v.a) === n && s.v.b.k !== 'str'; out[s.line] = { g: s.to.k === 'name' ? 'var' : 'look', t: c ? 'change ' + n + ' by ' + (s.v.o === '-' ? '-' : '') + words(s.v.b) : (s.to.k === 'name' ? 'set ' + n + ' to ' : n + ': ').replace(/^(\w+) (\w+): $/, '$1: set $2 to ') + words(s.v) }; }
         else if (s.k === 'do') { var f = s.v.f.v; out[s.line] = { g: /^(move|turn|go_to|fall|go_to_top)$/.test(f) ? 'move' : /^(say|show|hide|print)$/.test(f) ? 'look' : /^pen/.test(f) ? 'pen' : 'ctl', t: words(s.v) }; }
         else if (s.k === 'if') { out[s.line] = { g: 'ctl', t: 'if ' + words(s.c) + ' then' }; walk(s.b); if (s.e) { if (s.el !== undefined) out[s.el] = { g: 'ctl', t: 'else' }; walk(s.e); } }
+        else if (s.k === 'def') { out[s.line] = { g: 'ctl', t: 'define ' + s.n + (s.ps.length ? ' (' + s.ps.join(', ') + ')' : '') }; walk(s.b); }
+        else if (s.k === 'return') out[s.line] = { g: 'ctl', t: 'give back' + (s.v ? ' ' + words(s.v) : '') };
         else if (s.k === 'while') { out[s.line] = { g: 'ctl', t: s.c.k === 'bool' && s.c.v ? 'forever' : 'repeat while ' + words(s.c) }; walk(s.b); }
         else if (s.k === 'for') { out[s.line] = { g: 'ctl', t: 'repeat ' + words(s.it) + ' times' }; walk(s.b); }
         else out[s.line] = { g: 'ctl', t: s.k === 'break' ? 'stop repeating' : s.k };

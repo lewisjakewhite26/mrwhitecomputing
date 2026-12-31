@@ -73,7 +73,7 @@
   if (GM) Object.assign(HELP, GM.help);
 
   /* ---------- saved work (this iPad only) ---------- */
-  var who = ''; try { who = (localStorage.getItem('ce:name') || '').trim().toLowerCase().replace(/[^a-z0-9]/g, ''); } catch (e) {}
+  var who = '';
   function get(k) { try { return JSON.parse(localStorage.getItem((GM ? GM.key || 'pg:' : 'py:') + who + ':' + k)); } catch (e) { return null; } }
   function put(k, v) { try { localStorage.setItem((GM ? GM.key || 'pg:' : 'py:') + who + ':' + k, JSON.stringify(v)); } catch (e) {} }
 

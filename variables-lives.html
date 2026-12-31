@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Add lives | Variables in games | Mr White</title>
+<link rel="stylesheet" href="y56-lesson.css">
+<style>.tbl td.wd{font:600 30px/1.2 var(--sans);padding:18px 22px}.tbl{table-layout:auto}</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="gl" width="1280" height="720" aria-hidden="true"></canvas>
+<div class="top">
+  <a class="home" href="index.html#/t/s1/y56/p"><span data-ph="arrow-left"></span>Unit</a>
+  <span class="unit">Variables in games<b>Lesson 3</b></span>
+  <span class="fc">Slide <b id="fc">01</b> / <span id="ft">9</span></span>
+  <button class="rm" id="rm" type="button" aria-pressed="false">Reduce motion</button>
+</div>
+<div class="area">
+<section class="part " data-name="Title">
+<div class="panel title-panel"><p class="kick">Year 5 and 6 computing</p><h1>Add lives</h1><p class="kick lab">We are learning to</p><p class="sub">use a second variable to decide when a game is over.</p></div>
+</section>
+
+<section class="part " data-name="Remember lesson 2">
+<h2>Remember lesson 2</h2>
+<div class="qs"><div class="q pp" data-s="1"><span data-ph="flag"></span><span>Why does the score need setting to 0 at the start?</span></div><div class="q pp" data-s="2"><span data-ph="plus"></span><span>What is the difference between set and change?</span></div><div class="q pp" data-s="3"><span data-ph="trophy"></span><span>How does your game know when you’ve won?</span></div><div class="banner pp" data-s="4"><span data-ph="lightbulb"></span><span>Today the player can lose as well.</span></div></div>
+</section>
+
+<section class="part " data-name="Lives count down">
+<h2>Lives count down</h2>
+<div class="split"><div><div class="row3 pp" data-s="1"><span class="n">1</span><div><h3>Starts at 3</h3><p>Set lives to 3 when the flag is clicked.</p></div></div><div class="row3 pp" data-s="2"><span class="n">2</span><div><h3>Goes down by 1</h3><p>Change lives by -1 each time a star is missed.</p></div></div><div class="row3 pp" data-s="3"><span class="n">3</span><div><h3>Reaches 0</h3><p>The program checks the value and ends the game.</p></div></div></div><div class="vm pp" data-s="1" data-name="lives" data-start="3" data-btns="-1,set:3" data-cond="&lt;1"></div></div><div class="banner pp" data-s="4"><span data-ph="hand-pointing"></span><span>Press change by -1 until the game would end. How many stars can you miss?</span></div>
+</section>
+
+<section class="part " data-name="Which block takes a life away?">
+<h2>Which block takes a life away?</h2>
+<div class="grid g3"><div class="pp" data-s="1"><div class="code "><div class="blk va">change lives by 1</div></div><div class="vm mini" data-name="lives" data-start="3" data-btns="+1"></div></div><div class="pp" data-s="2"><div class="code "><div class="blk va">set lives to -1</div></div><div class="vm mini" data-name="lives" data-start="3" data-btns="set:-1"></div></div><div class="pp" data-s="3"><div class="code "><div class="blk va">change lives by -1</div></div><div class="vm mini" data-name="lives" data-start="3" data-btns="-1"></div></div></div><div class="banner pp" data-s="4"><span data-ph="question"></span><span>Press each one twice. Which of them would work in a game, and why don’t the others?</span></div>
+</section>
+
+<section class="part " data-name="Where does the block go?">
+<h2>Where does the block go?</h2>
+<div class="split"><div><div class="code  pp" data-s="1"><div class="blk co">forever</div><div class="blk mo i1">change y by -8</div><div class="blk se i1">if at the bottom then</div><div class="blk va i2">change lives by -1</div><div class="blk mo i2">go to the top at a random place</div></div></div><div><div class="card pp" data-s="2"><h3>Inside “at the bottom”</h3><p>These blocks run when a star reaches the bottom, which means the player has missed it.</p></div><div class="card pp" data-s="3" style="margin-top:22px"><h3>Before it moves</h3><p>Take the life away first, then send the star back to the top.</p></div></div></div><div class="banner pp" data-s="4"><span data-ph="brain"></span><span>What would happen if change lives was outside the if?</span></div>
+</section>
+
+<section class="part " data-name="One game, two variables">
+<h2>One game, two variables</h2>
+<table class="tbl"><tr><th>Variable</th><th>Starts at</th><th>Changes when</th><th>Ends the game when</th></tr><tr class="pp" data-s="1"><td class="wd">score</td><td class="wd">0</td><td class="wd">the player catches a star</td><td class="wd">it is 5, and the player wins</td></tr><tr class="pp" data-s="2"><td class="wd">lives</td><td class="wd">3</td><td class="wd">a star reaches the bottom</td><td class="wd">it is 0, and the game is over</td></tr></table><div class="banner pp" data-s="3"><span data-ph="lightbulb"></span><span>Both are set at the start, so every game begins the same way.</span></div>
+</section>
+
+<section class="part mk" data-name="Make">
+<h2>Add lives to your game</h2>
+<div class="split"><div class="stps"><div class="stp pp" data-s="1"><span class="n">1</span><span>Scan the code. Use the same iPad and your game from lesson 2 will be there.</span></div><div class="stp pp" data-s="2"><span class="n">2</span><span>Flag clicked: set <span class="m">lives</span> to 3.</span></div><div class="stp pp" data-s="3"><span class="n">3</span><span>Star at the bottom: change <span class="m">lives</span> by -1.</span></div><div class="stp pp" data-s="4"><span class="n">4</span><span>If <span class="m">lives</span> is 0, end the game with game over.</span></div><div class="stp pp" data-s="5"><span class="n">5</span><span>Miss three stars on purpose to test it.</span></div></div>
+<div><p class="need"><b>YOU NEED</b>One iPad each</p>
+<div class="make2"><a class="qrlink" id="qr" href="code-engine.html?u=game&amp;l=4"></a><a class="bt" href="code-engine.html?u=game&amp;l=4">Show on the board</a></div>
+<div class="timer" data-time="1200"><span class="t">20:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div></div></div>
+</section>
+
+<section class="part " data-name="Check your game">
+<h2>Check your game</h2>
+<div class="qs tight"><div class="q pp" data-s="1"><span data-ph="arrow-counter-clockwise"></span><span>Do lives go back to 3 when you press the flag again?</span></div><div class="q pp" data-s="2"><span data-ph="heart"></span><span>Does missing one star take away exactly 1 life?</span></div><div class="q pp" data-s="3"><span data-ph="trophy"></span><span>Can you still win?</span></div><div class="q pp" data-s="4"><span data-ph="users-three"></span><span>Tell a partner why the game needs two variables and not one.</span></div><div class="banner pp" data-s="5"><span data-ph="lightbulb"></span><span>Finished? Make each star worth 2. Can the player still win at 5? Fix it if they can’t.</span></div></div>
+</section>
+
+<section class="part " data-name="Last question">
+<p class="exit-q">A player catches a star and loses a life. What has gone wrong?</p>
+<div class="opts"><button class="opt yes" type="button">Change lives is in the wrong place<span class="tap">Tap to check</span><span class="res">Yes. It has been put where the star touches the player, so catching runs it.</span></button><button class="opt no" type="button">Lives started at the wrong number<span class="tap">Tap to check</span><span class="res">No. That changes how many lives you start with, not when you lose one.</span></button><button class="opt no" type="button">The score is too low<span class="tap">Tap to check</span><span class="res">No. The score and the lives are separate variables.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span><span>Next time you will build this from nothing in Scratch.</span></div>
+</section>
+</div>
+<div class="foot">
+  <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
+  <div class="thread" id="cells"></div>
+  <div class="dots" id="dots"></div>
+  <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
+</div>
+</div>
+<script src="lib/qrcode.min.js"></script>
+<script>
+(function () { var a = document.getElementById("qr"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
+</script>
+<script src="y56-lesson.js"></script>
+<script src="lesson-full.js"></script>
+</body>
+</html>

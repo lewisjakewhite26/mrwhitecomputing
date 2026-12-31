@@ -55,3 +55,4 @@
 .rb-say .si { font-size: 44px; color: var(--lft); display: inline-flex; }
 .rb-say.win .si { color: var(--fwd); } .rb-say.no .si { color: var(--bck); }
 .calm .rb *, .calm .rb { transition: none !important; animation: none !important; }
+.rb-cell.wall, .rb-cell.wall:hover { background: #4a5b7c; border-color: #4a5b7c; transform: none; cursor: default; box-shadow: inset 0 -10px 0 #3a4966; }

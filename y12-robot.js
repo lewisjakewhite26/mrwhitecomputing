@@ -1,7 +1,7 @@
 /* Year 1 and 2: the on-screen robot. One widget, configured per slide.
    <div class="rb" data-cfg='{"levels":[{"start":[0,3,0],"goal":[3,1],"max":6}]}'></div>
    Level keys: start [col,row,dir 0 up 1 right 2 down 3 left], goal [col,row] or none,
-   max, cols, rows, prefill "FFR", lock true (no editing), guess true (predict first), explore true (each press runs at once). */
+   max, cols, rows, walls [[col,row]], prefill "FFR", lock true (no editing), guess true (predict first), explore true (each press runs at once). */
 (function () {
   var ph = window.PHX || function () { return ''; };
   var ROBOT = '<svg viewBox="0 0 124 124" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe0ff"/></linearGradient></defs><ellipse cx="62" cy="68" rx="46" ry="46" fill="rgba(40,70,140,.18)" filter="blur(6px)"/><rect x="17" y="30" width="12" height="66" rx="6" fill="#5b6d92"/><rect x="95" y="30" width="12" height="66" rx="6" fill="#5b6d92"/><rect x="24" y="22" width="76" height="86" rx="26" fill="url(#rb)" stroke="#fff" stroke-width="3"/><rect x="24" y="22" width="76" height="86" rx="26" fill="none" stroke="#9db8ee" stroke-width="1.5"/><rect x="36" y="38" width="52" height="36" rx="14" fill="#14233f"/><circle cx="51" cy="56" r="6" fill="#5fe3ff"/><circle cx="73" cy="56" r="6" fill="#5fe3ff"/><path d="M62 4 L74 24 L50 24 Z" fill="#ff7a59" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><rect x="46" y="88" width="32" height="8" rx="4" fill="#9db8ee"/></svg>';
@@ -23,9 +23,10 @@
     var cfg = JSON.parse(el.getAttribute('data-cfg')), levels = cfg.levels, li = 0, L, prog, guess, running, pos, ang, lastLen;
     var cmds = (cfg.cmds || 'FBLR').split('');
     el.innerHTML = '<div class="panel rb-board"><div class="rb-grid"></div></div><div class="rb-col"></div>';
-    var panel = el.querySelector('.rb-board'), grid = el.querySelector('.rb-grid'), col = el.querySelector('.rb-col');
+    var hitWall = false, panel = el.querySelector('.rb-board'), grid = el.querySelector('.rb-grid'), col = el.querySelector('.rb-col');
     var progP, slotsEl, lvlEl, goBtn, clearBtn, nextBtn, say, sayI, sayT, trail, robot, turn;
 
+    function wall(c, r) { return (L.walls || []).some(function (w) { return w[0] === c && w[1] === r; }); }
     function layout() {
       L = levels[li]; var cols = L.cols || 5, rows = L.rows || 4;
       panel.style.width = (cols * CELL + 36) + 'px'; panel.style.height = (rows * CELL + 36) + 'px';
@@ -36,6 +37,7 @@
         var d = document.createElement('div'); d.className = 'rb-cell'; d.dataset.c = c; d.dataset.r = r;
         if (c === L.start[0] && r === L.start[1]) { d.classList.add('start'); d.innerHTML = ph('flag'); }
         if (L.goal && c === L.goal[0] && r === L.goal[1]) { d.classList.add('goal'); d.innerHTML = ph('star'); }
+        if (wall(c, r)) d.classList.add('wall');
         d.insertAdjacentHTML('beforeend', '<span class="gm">' + ph('question') + '</span>');
         grid.appendChild(d);
       }
@@ -85,7 +87,7 @@
       var cols = L.cols || 5, rows = L.rows || 4;
       if (k === 'L' || k === 'R') { ang += k === 'R' ? 90 : -90; pos.d = (pos.d + (k === 'R' ? 1 : 3)) % 4; place(true); return true; }
       var s = k === 'F' ? 1 : -1, nc = pos.c + DX[pos.d] * s, nr = pos.r + DY[pos.d] * s;
-      if (nc < 0 || nc >= cols || nr < 0 || nr >= rows) { robot.classList.add('bump'); setTimeout(function () { robot.classList.remove('bump'); }, 420); return false; }
+      hitWall = wall(nc, nr); if (hitWall || nc < 0 || nc >= cols || nr < 0 || nr >= rows) { robot.classList.add('bump'); setTimeout(function () { robot.classList.remove('bump'); }, 420); return false; }
       var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       ln.setAttribute('x1', pos.c * CELL + CELL / 2); ln.setAttribute('y1', pos.r * CELL + CELL / 2); ln.setAttribute('x2', nc * CELL + CELL / 2); ln.setAttribute('y2', nr * CELL + CELL / 2); ln.setAttribute('stroke', STROKE[k]);
       trail.appendChild(ln); pos.c = nc; pos.r = nr; place(true); return true;
@@ -119,7 +121,7 @@
       var missing = win && L.need && L.need.split('').some(function (k) { return prog.indexOf(k) < 0; });
       if (win) grid.querySelector('.goal').classList.add('hit');
       var said = guess ? (guess.c === pos.c && guess.r === pos.r ? ' You predicted it.' : ' You predicted a different square.') : '';
-      if (hitEdge) msg('no', 'warning', 'The robot reached the edge and stopped.' + said);
+      if (hitEdge) msg('no', 'warning', (hitWall ? 'The robot hit the wall and stopped.' : 'The robot reached the edge and stopped.') + said);
       else if (!L.goal) msg('win', 'robot', 'The robot finished.' + said);
       else if (missing) msg('no', 'star', 'The robot reached the star. Now use ' + L.need.split('').map(function (k) { return NAME[k]; }).join(' and ') + ' too.');
       else if (win) msg('win', 'star', (li < levels.length - 1 ? 'The robot reached the star.' : 'The robot reached the star. All done.') + said);

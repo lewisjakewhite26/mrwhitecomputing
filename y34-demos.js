@@ -1,4 +1,4 @@
-/* Year 3 and 4 demo widgets: .sq (sequence), .sx (click a block), .sf (green flag) */
+/* Year 3 and 4 demo widgets: .sq (sequence), .sx (click a block), .sf (green flag), .sc (a scene with sprites) */
 (function () {
   var ph = window.PHX || function () { return ''; };
   var FREQ = { C: 523.25, E: 659.25, G: 783.99 }, actx = null;
@@ -147,7 +147,62 @@
     draw();
   }
 
+
+  /* ---------- D: a scene with sprites from the coding tool (needs code-art.js) ----------
+     <div class="sc" data-cfg='{"levels":[{"bd":["moon"],"sprites":[{"n":"Rocket","art":"rocket","x":-170,"y":0,"dir":90,"do":[["say","Hi",2],["move",200]],"want":"move,say"}],"prompt":"","after":"","no":""}]}'></div>
+     Commands: move, turn, say, wait, costume, backdrop, repeat (with a list inside). With "want", two blocks can be swapped by tapping them. */
+  function initSc(root) {
+    var cfg = cfgOf(root), A = window.CE_ART, li = 0, L, U = 680 / 480, run = 0, pick = null, spr;
+    root.innerHTML = '<div class="sd-stage panel"><div class="scr"><div class="sc-bd"></div></div></div><div class="sd-col"><div class="panel sd-script sc-sc"></div><div class="sd-acts"><button class="sd-go" type="button">' + ph('flag') + 'Go</button><button class="sd-clear" type="button">' + ph('arrow-counter-clockwise') + 'Reset</button><button class="sd-next" type="button" hidden>Next' + ph('arrow-right') + '</button></div><div class="sd-say panel"></div></div>';
+    var scr = root.querySelector('.scr'), bd = root.querySelector('.sc-bd'), sc = root.querySelector('.sc-sc'), say = root.querySelector('.sd-say'), goBtn = root.querySelector('.sd-go'), nextBtn = root.querySelector('.sd-next'), clr = root.querySelector('.sd-clear'), bi;
+    function paint(s, still) { if (still) s.el.style.transition = 'none'; s.el.style.transform = 'translate(' + ((s.px + 240) * U - s.w / 2) + 'px,' + ((180 - s.py) * U - s.w / 2) + 'px)'; s.im.style.transform = 'rotate(' + (s.d.rot === undefined ? s.a : s.d.rot + s.a - (s.d.dir || 0)) + 'deg)'; if (still) { void s.el.offsetWidth; s.el.style.transition = ''; } }
+    function look(s) { var l = A.sprites[s.d.art]; s.im.innerHTML = l[s.c % l.length]; }
+    function back() { bd.setAttribute('style', A.backdrops[L.bd[bi % L.bd.length]]); }
+    function home() { bi = 0; back(); spr.forEach(function (s) { s.px = s.d.x || 0; s.py = s.d.y || 0; s.a = s.d.dir || 0; s.c = 0; s.bub.hidden = true; look(s); paint(s, true); }); }
+    var TX = { move: function (q) { return 'move ' + q[1] + ' steps'; }, turn: function (q) { return 'turn right ' + q[1] + ' degrees'; }, say: function (q) { return 'say ' + q[1] + ' for ' + q[2] + (q[2] === 1 ? ' second' : ' seconds'); }, wait: function (q) { return 'wait ' + q[1] + (q[1] === 1 ? ' second' : ' seconds'); }, costume: function () { return 'next costume'; }, backdrop: function () { return 'next backdrop'; }, repeat: function (q) { return 'repeat ' + q[1] + ' times'; } };
+    var CO = { move: '#4c97ff', turn: '#4c97ff', say: '#9b6bff', costume: '#9b6bff', backdrop: '#9b6bff', wait: '#ffab19', repeat: '#ffab19' };
+    function draw() {
+      sc.innerHTML = spr.map(function (s, i) {
+        function ln(l, d, path) { return l.map(function (q, j) { var id = path + j; return '<div class="sblk sc-b' + (s.d.want && !d ? ' sw' : '') + (pick === id ? ' pk' : '') + '" data-p="' + id + '" style="--c:' + CO[q[0]] + ';margin-left:' + d * 34 + 'px">' + TX[q[0]](q) + '</div>' + (q[0] === 'repeat' ? ln(q[2], d + 1, id + '.') : ''); }).join(''); }
+        return '<div class="sc-one">' + (spr.length > 1 ? '<span class="sf-nm">' + s.d.n + '</span>' : '') + '<div class="stack"><div class="sblk hat">when ' + ph('flag') + ' clicked</div>' + ln(s.l, 0, i + ':') + '</div></div>';
+      }).join(''); sc.classList.toggle('two', spr.length > 1);
+    }
+    function idle() { msg(say, '', 'hand-pointing', L.prompt); }
+    function load(i) {
+      run++; li = i; L = cfg.levels[i]; pick = null; nextBtn.hidden = true; clr.hidden = false; goBtn.disabled = false; [].forEach.call(scr.querySelectorAll('.sprite'), function (e) { e.remove(); });
+      spr = L.sprites.map(function (d) { var e = document.createElement('div'); e.className = 'sprite sc-s'; e.innerHTML = '<div class="sc-im"></div><div class="bub" hidden></div>'; scr.appendChild(e); var s = { d: d, el: e, im: e.firstChild, bub: e.lastChild, w: (d.size || 80) * U, l: JSON.parse(JSON.stringify(d.do)) }; e.style.width = e.style.height = s.w + 'px'; return s; });
+      home(); draw(); idle();
+    }
+    function mark(id, on) { var e = sc.querySelector('[data-p="' + id + '"]'); if (e) e.classList.toggle('run', on); }
+    async function go(s, l, path, my) {
+      for (var j = 0; j < l.length; j++) {
+        var q = l[j], id = path + j; if (my !== run) return; mark(id, true);
+        if (q[0] === 'move') { var r = s.a * Math.PI / 180; s.px += Math.sin(r) * q[1]; s.py += Math.cos(r) * q[1]; paint(s); await wait(750); }
+        else if (q[0] === 'turn') { s.a += q[1]; paint(s); await wait(600); }
+        else if (q[0] === 'say') { s.bub.textContent = q[1]; s.bub.hidden = false; await new Promise(function (z) { setTimeout(z, q[2] * 1000); }); if (my !== run) return; s.bub.hidden = true; }
+        else if (q[0] === 'wait') await new Promise(function (z) { setTimeout(z, q[1] * 1000); });
+        else if (q[0] === 'costume') { s.c++; look(s); await wait(250); }
+        else if (q[0] === 'backdrop') { bi++; back(); await wait(250); }
+        else if (q[0] === 'repeat') for (var k = 0; k < q[1]; k++) { if (my !== run) return; await go(s, q[2], id + '.', my); }
+        if (my !== run) return; mark(id, false);
+      }
+    }
+    goBtn.onclick = async function () {
+      var my = ++run; pick = null; draw(); home(); goBtn.disabled = true; msg(say, '', 'eye', 'Watch the stage.'); await wait(250);
+      await Promise.all(spr.map(function (s, i) { return go(s, s.l, i + ':', my); })); if (my !== run) return; goBtn.disabled = false;
+      var ok = spr.every(function (s) { return !s.d.want || s.l.map(function (q) { return q[0]; }).join() === s.d.want; });
+      msg(say, ok ? 'win' : '', ok ? 'check' : 'question', ok ? L.after : L.no); if (ok && li < cfg.levels.length - 1) { nextBtn.hidden = false; clr.hidden = true; }
+    };
+    clr.onclick = function () { load(li); }; nextBtn.onclick = function () { load(li + 1); };
+    sc.addEventListener('click', function (e) {
+      var t = e.target.closest('.sw'); if (!t || goBtn.disabled) return; var id = t.dataset.p, a, b, l; if (pick === null || pick.split(':')[0] !== id.split(':')[0]) { pick = id; draw(); msg(say, '', 'hand-pointing', 'Now tap the block to swap it with.'); return; }
+      if (pick !== id) { l = spr[+id.split(':')[0]].l; a = +pick.split(':')[1]; b = +id.split(':')[1]; var z = l[a]; l[a] = l[b]; l[b] = z; } pick = null; draw(); home(); msg(say, '', 'flag', 'Press Go and check.');
+    });
+    load(0);
+  }
+
   [].forEach.call(document.querySelectorAll('.sq'), initSq);
+  [].forEach.call(document.querySelectorAll('.sc'), initSc);
   [].forEach.call(document.querySelectorAll('.sx'), initSx);
   [].forEach.call(document.querySelectorAll('.sf'), initSf);
 })();

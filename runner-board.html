@@ -9,12 +9,12 @@
     <button type="button" id="demo">Show the game</button>
     <button type="button" id="see">Show answers</button>
     <button type="button" id="clear">Clear</button>
-    <button type="button" class="main" id="save">Save answers</button>
+    <button type="button" class="main" id="save">Save answers</button><span data-full></span>
   </header>
   <section class="join"><div id="qr"></div><p>Answer five questions to open the game.</p><p class="web" id="web"></p><p class="cnt"><b id="cnt">0</b> <span id="cntw">sent</span></p></section>
   <section class="pane"><p id="state" hidden></p><h1 id="ptitle"></h1><div class="grid" id="grid"></div><div id="answers" hidden></div></section>
 </main>
-<script src="lib/qrcode.min.js"></script><script src="runner-quiz.js"></script>
+<script src="lib/qrcode.min.js"></script><script src="runner-quiz.js"></script><script src="full-screen.js"></script>
 <script>
 (function () {
   'use strict';

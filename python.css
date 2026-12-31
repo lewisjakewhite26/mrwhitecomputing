@@ -111,3 +111,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;heigh
 @media (max-width:600px){html,body{overflow:auto;height:auto}#py{position:relative;min-height:100%}:root{--fs:16px;--lh:34px}.top h1{display:none}.top{justify-content:space-between;gap:8px}.lv{gap:4px}.lv button{width:30px;height:44px;font-size:16px;border-radius:9px}.back{padding:0 11px;font-size:16px}
 main,.left{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.stage{grid-column:1;grid-row:auto;aspect-ratio:4/3}.vars{grid-column:1;min-height:76px}.right{height:640px}.opts,.picks{grid-template-columns:repeat(3,1fr)}
 .chead button{padding:0 10px;font-size:15px}.dock{padding:0 12px;gap:8px;height:104px}.dock p{font-size:15px}.dock button{padding:0 10px;font-size:15px;min-width:44px}.dock .tools{grid-template-columns:repeat(4,1fr);gap:6px}.dock .tools button{height:44px}.dock .val{min-width:52px;font-size:24px}.ln .no{width:34px;padding-right:8px;font-size:13px}.msg{font-size:15px;padding:6px 12px}.sheet .keys{grid-template-columns:repeat(5,1fr)}}
+
+/* full screen */
+.chead .fullb{display:grid;place-items:center;width:48px;padding:0}.fullb svg{width:23px;height:23px;fill:#fff}
+@media (max-width:600px){.chead .fullb{width:42px}}

@@ -24,7 +24,7 @@
   function fitTray(b, isC) { if (!b.offsetWidth) return; var w = b.offsetWidth, h = b.offsetHeight; b.path.setAttribute('d', isC ? clamp(w, h, 14, true, true, true, true) : plain(w, h, true, true, true, true)); }
 
   var rows = [], O = null, box = null, raf = 0, t0 = 0;
-  function key(l) { return Math.floor(/^ */.exec(l)[0].length / 4) + '|' + l.trim().replace(/"[^"]*"|\b\d+\b/g, '#'); }
+  function key(l) { var q = O.say(l.trim()); return (q ? q.p.filter(function (x) { return typeof x === 'string'; }).join('') : '') + '|' + Math.floor(/^ */.exec(l)[0].length / 4) + '|' + l.trim().replace(/"[^"]*"|\b\d+\b/g, '#'); }
   function values(l, n) { var T = O.tokens(l, n), ks = [], vs = []; T.forEach(function (t, k) { if (t.t === 'num' || t.t === 'str') { ks.push(k); vs.push(t.v); } }); return { T: T, k: ks, v: vs }; }
 
   function build(l, n) {

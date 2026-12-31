@@ -1,5 +1,5 @@
 /* Year 3 and 4 demo widgets */
-.sq, .sx, .sf { position: relative; height: 552px; margin-top: 12px; --nc: #ff7a6b; --ne: #ffbd3d; --ng: #3fd8c0; --ease: cubic-bezier(.22,1,.36,1); }
+.sq, .sx, .sf, .sc { position: relative; height: 552px; margin-top: 12px; --nc: #ff7a6b; --ne: #ffbd3d; --ng: #3fd8c0; --ease: cubic-bezier(.22,1,.36,1); }
 .sd-stage { position: absolute; left: 0; top: 0; width: 724px; height: 552px; padding: 20px; }
 .scr { position: relative; width: 680px; height: 512px; border-radius: 26px; overflow: hidden; background: linear-gradient(180deg, #274e6b, #17354b); border: 1.5px solid rgba(255,255,255,.18); }
 .scr.back { background: linear-gradient(180deg, #2f6f8a 0%, #3b8aa0 52%, #17354b 52%); }
@@ -75,3 +75,9 @@ button.sblk.hat:hover { background: rgba(255,255,255,.28); }
 
 /* darker frosted base so text stays readable over the ribbon */
 .sd-script, .sd-pal, .sd-say, .sd-stage { background: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.04)), rgba(9,26,42,.62); }
+.sc-bd { position: absolute; inset: 0; }
+.sc-s { transition: transform .7s var(--ease); } .sc-im { width: 100%; height: 100%; transition: transform .5s var(--ease); } .sc-im svg { width: 100%; height: 100%; display: block; }
+.sc-s .bub { left: 50%; top: -56px; translate: -50% 0; z-index: 3; } .sc-s .bub::after { left: calc(50% - 12px); }
+.sc-sc { height: 356px; padding: 20px 24px; } .sc-sc .stack { margin: 0; gap: 6px; } .sc-sc .sblk { height: 48px; font-size: 26px; white-space: nowrap; }
+.sc-sc.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 18px 20px; } .sc-sc.two .stack { margin-top: 10px; } .sc-sc.two .sblk { font-size: 22px; line-height: 1.15; padding: 8px 14px; height: auto; min-height: 46px; white-space: normal; } .sc-one { min-width: 0; } .sc .sf-nm { font: 650 26px var(--sans); }
+.sc-b { transition: transform .2s var(--ease), background .2s; } .sc-b.run { transform: translateX(10px); background: rgba(255,255,255,.34); } .sc-b.sw { cursor: pointer; } .sc-b.sw:hover { background: rgba(255,255,255,.28); } .sc-b.pk { background: #fff; color: #0c1c2c; text-shadow: none; }
