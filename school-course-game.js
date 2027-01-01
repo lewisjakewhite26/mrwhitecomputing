@@ -12,7 +12,10 @@
   /* the fewest blocks that get there */
   function best(o) { var q = [[{ c: o.s[0], r: o.s[1], d: o.d }, '']], seen = {}, i = 0; while (i < q.length) { var a = q[i++], p = a[0]; if (o.m[p.c + ',' + p.r] === 'E') return a[1]; 'FLR'.split('').forEach(function (k) { var n = step(p, k), id = n.c + ',' + n.r + ',' + n.d; if (!o.m[n.c + ',' + n.r] || seen[id]) return; seen[id] = 1; q.push([n, a[1] + k]); }); } return null; }
 
-  var KEY = 'school-course:1', ALL = [], ME = null; try { ALL = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {} function save() { try { localStorage.setItem(KEY, JSON.stringify(ALL)); } catch (e) {} }
+  var KEY = 'school-course:1', ALL = [], ME = null; try { ALL = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  /* drops anything they own that's since been taken out of the game */
+  ALL.forEach(function (g) { function real(k) { return !!W.WEAR[k]; } g.own = (g.own || []).filter(real); if (g.due) g.due = g.due.filter(real); Object.keys(g.on || {}).forEach(function (s) { if (!real(g.on[s])) delete g.on[s]; }); });
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(ALL)); } catch (e) {} }
   var mode = 'title', n = 0, course = null, prog = [], cur = -1, tries = 0, moved = false, stop = false;
   function cls(c) { document.body.className = c; } function say(t, bad) { $('say').hidden = !t; $('say').textContent = t || ''; $('say').className = bad ? 'bad' : ''; }
   function area() { var w = innerWidth, h = innerHeight, small = h < 520, b = $('code').hidden ? 16 : $('code').offsetHeight + 14, top = small ? 58 : 92; W.area([14, top, w - 28, Math.max(80, h - top - b)]); }
@@ -71,7 +74,7 @@
   function stage(look, on) { W.build({ show: 1, d: 2, cells: [[0, 0, 'o']], n: 1 }); W.dress(look, on); W.put(0, 0, 2); W.spin(-.3); }
   function side(near) { var w = innerWidth, h = innerHeight, wide = w > h; W.area(wide ? [20, 30, w * .38 - 20, h - 60] : [20, 70, w - 40, h - $('sheet').firstChild.offsetHeight - 110]); if (near) W.close(); else W.frame(); }
   function title() { mode = 'title'; cls('pick'); $('code').hidden = true; if (!ALL.length) { make(); return; } stage(ALL[0].look, ALL[0].on); sheet('<div class="who"><h1>Tap your character.</h1><div class="all">' + ALL.map(function (g, i) { return '<button type="button" data-i="' + i + '" class="pic"><img src="' + W.snap(g.look, g.on) + '" alt=""></button>'; }).join('') + '<button type="button" class="go" data-i="new">' + ic('plus') + '</button></div></div>', function (b) { if (b.dataset.i === 'new') { make(); return; } ME = ALL.splice(+b.dataset.i, 1)[0]; ALL.unshift(ME); save(); play(); }); side(); }
-  function play() { W.dress(ME.look, ME.on); var w = ME.won || {}, i = 0; while (w[i] && i < 7) i++; if (ME.due && ME.due.length) { n = Math.max(0, i - 1); course = COURSES[n]; W.build(course); start(); W.frame(); prize(); return; } open(i); }
+  function play() { W.dress(ME.look, ME.on); var w = ME.won || {}, i = 0; while (w[i] && i < 7) i++; if (ME.due && ME.due.length < 3) ME.due = offer(); if (ME.due && ME.due.length) { n = Math.max(0, i - 1); course = COURSES[n]; W.build(course); start(); W.frame(); prize(); return; } open(i); }
   function make() {
     mode = 'make'; cls('pick'); var L = { s: Math.floor(Math.random() * 8), h: Math.floor(Math.random() * 8), c: Math.floor(Math.random() * 5), t: Math.floor(Math.random() * 8) }; stage(L, {}); draw(); side();
     function sw(k, list) { return '<div class="sw">' + list.map(function (c, i) { return '<button type="button" data-' + k + '="' + i + '" style="--face:' + c + '" class="' + (L[k] === i ? 'on' : '') + '"></button>'; }).join('') + '</div>'; }
