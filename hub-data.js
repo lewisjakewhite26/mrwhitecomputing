@@ -1007,7 +1007,7 @@ window.HUB_DATA = [
        "e6",
        "e7"
       ],
-      "note": "The last slide of each lesson opens its own room. Lessons 2 and 3 open the PE hall, 4 the dinner hall, 5 the library, 6 and 8 the science lab, 7 the swimming pool and 9 Build your own. From this tile, each room opens after five courses in the one before, and Build your own opens after five in the dinner hall. Characters and courses stay on the iPad they were made on, so children need the same iPad each week to carry on."
+      "note": "The last slide of each lesson opens its own set of 12 courses, and children can’t get to anything from a later lesson that way. Lesson 2 is PE hall, 3 is PE hall 2, 4 is the dinner hall, 5 the library, 6 the science lab, 7 the swimming pool, 8 is science lab 2 and 9 is Build your own. From this tile, each set opens after five courses in the one before, and Build your own opens after five in the dinner hall. In some courses children predict where the code will land, and in others they find two ways to the star. Characters and courses stay on the iPad they were made on, so children need the same iPad each week to carry on."
      }
     ]
    },
