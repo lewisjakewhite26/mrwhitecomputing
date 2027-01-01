@@ -1,4 +1,4 @@
-/* Full screen for the Spring 1 slides. It adds a button to the top bar, and opens the coding tool on top of the slides, because going to another page always ends full screen. Load it after the lesson engine. */
+/* Full screen for the Spring 1 slides. It adds a button to the top bar, and opens the coding tool or the game on top of the slides, because going to another page always ends full screen. Load it after the lesson engine. */
 (function () {
   'use strict';
   var D = document, R = D.documentElement, ask = R.requestFullscreen || R.webkitRequestFullscreen, out = D.exitFullscreen || D.webkitExitFullscreen, able = ask && out && (D.fullscreenEnabled || D.webkitFullscreenEnabled);
@@ -16,10 +16,10 @@
   var box = null;
   function shut() { if (box) { box.remove(); box = null; } }
   D.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href*="code-engine.html"]'); if (!a) return; e.preventDefault(); shut();
-    box = D.createElement('div'); box.className = 'toolbox'; box.innerHTML = '<button type="button" class="tback">Back to the slides</button><iframe title="Coding tool" allow="fullscreen"></iframe>'; box.querySelector('iframe').src = a.href; box.querySelector('.tback').onclick = shut; D.body.appendChild(box);
+    var a = e.target.closest && e.target.closest('a[href*="code-engine.html"],a[href*="school-course.html"]'); if (!a) return; e.preventDefault(); shut();
+    box = D.createElement('div'); box.className = 'toolbox'; box.innerHTML = '<button type="button" class="tback">Back to the slides</button><iframe title="' + (/school-course/.test(a.href) ? 'Game' : 'Coding tool') + '" allow="fullscreen"></iframe>'; box.querySelector('iframe').src = a.href; box.querySelector('.tback').onclick = shut; D.body.appendChild(box);
   });
   /* keys belong to the tool while it's open, so the slides don't move underneath it */
   addEventListener('keydown', function (e) { if (box) { if (e.key === 'Escape') shut(); e.stopImmediatePropagation(); } }, true);
-  var st = D.createElement('style'); st.textContent = '.rm.fs{display:inline-flex;align-items:center;gap:12px;white-space:nowrap}.rm.fs .i{font-size:26px}.toolbox{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#0c1c2c}.toolbox iframe{flex:1;width:100%;border:0}.tback{flex:none;height:46px;border:0;background:#fff;color:#12203a;font:650 18px system-ui,sans-serif;cursor:pointer}.make2{display:flex;align-items:center;gap:26px}.make2 .bt{min-height:76px;padding:0 22px;font-size:27px;text-decoration:none;white-space:nowrap;color:inherit}.qrlink{display:block;flex:none;padding:18px;border-radius:20px;background:#fff}.qrlink canvas,.qrlink img{display:block}'; D.head.appendChild(st);
+  var st = D.createElement('style'); st.textContent = '.rm.fs{display:inline-flex;align-items:center;gap:12px;white-space:nowrap}.rm.fs .i{font-size:26px}.toolbox{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#0c1c2c}.toolbox iframe{flex:1;width:100%;border:0}.tback{flex:none;height:46px;border:0;background:#fff;color:#12203a;font:650 18px system-ui,sans-serif;cursor:pointer}.game img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:24px}.game p{margin-top:18px;font-size:34px;line-height:1.25}.make2{display:flex;align-items:center;gap:26px}.make2 .bt{min-height:76px;padding:0 22px;font-size:27px;text-decoration:none;white-space:nowrap;color:inherit}.qrlink{display:block;flex:none;padding:18px;border-radius:20px;background:#fff}.qrlink canvas,.qrlink img{display:block}'; D.head.appendChild(st);
 })();

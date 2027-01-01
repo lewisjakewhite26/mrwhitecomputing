@@ -992,6 +992,22 @@ window.HUB_DATA = [
        "e6"
       ],
       "note": "The level must be solvable before a friend can play it. Pupils swap iPads."
+     },
+     {
+      "n": 0,
+      "extra": true,
+      "t": "School courses",
+      "d": "Write code to get a character across five rooms at school, then build a course for a friend.",
+      "href": "school-course.html",
+      "ep": [
+       "e1",
+       "e3",
+       "e4",
+       "e5",
+       "e6",
+       "e7"
+      ],
+      "note": "The last slide of each lesson opens its own room. Lessons 2 and 3 open the PE hall, 4 the dinner hall, 5 the library, 6 and 8 the science lab, 7 the swimming pool and 9 Build your own. From this tile, each room opens after five courses in the one before, and Build your own opens after five in the dinner hall. Characters and courses stay on the iPad they were made on, so children need the same iPad each week to carry on."
      }
     ]
    },

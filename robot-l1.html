@@ -53,6 +53,13 @@
 <p class="exit-q">What will the robot do if you press Backwards?</p>
 <div class="opts"><button class="opt yes" type="button">Move one square back<span class="tap">Tap to check</span><span class="res">Yes. Backwards moves the robot one square back.</span></button><button class="opt no" type="button">Turn round and go forwards<span class="tap">Tap to check</span><span class="res">No. The robot does not turn round when it goes backwards.</span></button><button class="opt no" type="button">Go forwards two squares<span class="tap">Tap to check</span><span class="res">No. That is two squares forwards, not one square back.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: putting commands in a list.</div>
 </section>
+<section class="part mk" data-name="Game">
+<h2>Game: the PE hall</h2>
+<div class="split"><div class="game"><img src="img/school-pe.webp" alt=""><p>Tap your character, then get them across the lava.</p></div>
+<div><p class="need"><b>YOU NEED</b>One iPad each</p>
+<div class="make2"><a class="qrlink" id="qrgame" href="school-course.html#pe"></a><a class="bt" href="school-course.html#pe">Show on the board</a></div>
+<div class="timer" data-time="1200"><span class="t">20:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div></div></div>
+</section>
 </div>
 
 <div class="foot">
@@ -62,6 +69,10 @@
   <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
 </div>
 </div>
+<script src="lib/qrcode.min.js"></script>
+<script>
+(function () { var a = document.getElementById("qrgame"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
+</script>
 <script src="y12-lesson.js"></script>
 <script src="y12-robot.js"></script>
 <script src="lesson-full.js"></script>

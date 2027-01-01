@@ -65,6 +65,13 @@
 <p class="exit-q">Why do you solve your own puzzle before a friend tries it?</p>
 <div class="opts"><button class="opt yes" type="button">To check there is a way to the star<span class="tap">Tap to check</span><span class="res">Yes. If you can solve it, your friend can too.</span></button><button class="opt no" type="button">To make the robot go faster<span class="tap">Tap to check</span><span class="res">No. Solving it doesn’t change how fast the robot goes.</span></button><button class="opt no" type="button">To make the puzzle bigger<span class="tap">Tap to check</span><span class="res">No. The puzzle stays the same size.</span></button></div>
 </section>
+<section class="part mk" data-name="Game">
+<h2>Game: build your own</h2>
+<div class="split"><div class="game"><img src="img/school-pool.webp" alt=""><p>Build a course, then let a friend play it.</p></div>
+<div><p class="need"><b>YOU NEED</b>One iPad each</p>
+<div class="make2"><a class="qrlink" id="qrgame" href="school-course.html#build"></a><a class="bt" href="school-course.html#build">Show on the board</a></div>
+<div class="timer" data-time="1200"><span class="t">20:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div></div></div>
+</section>
 </div>
 <div class="foot">
   <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
@@ -76,6 +83,9 @@
 <script src="lib/qrcode.min.js"></script>
 <script>
 (function () { var a = document.getElementById("qr"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
+</script>
+<script>
+(function () { var a = document.getElementById("qrgame"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
 </script>
 <script src="y12-lesson.js"></script>
 <script src="y12-robot.js"></script>

@@ -73,6 +73,13 @@
 <p class="exit-q">The robot faces up. You press Turn right, then Forwards. Where does it go?</p>
 <div class="opts"><button class="opt yes" type="button">One square to the right<span class="tap">Tap to check</span><span class="res">Yes. Turn right makes it face right, then Forwards moves it that way.</span></button><button class="opt no" type="button">One square to the left<span class="tap">Tap to check</span><span class="res">No. Turn right makes the robot face right.</span></button><button class="opt no" type="button">One square up<span class="tap">Tap to check</span><span class="res">No. The robot turned, so it no longer faces up.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: robot puzzles with turns.</div>
 </section>
+<section class="part mk" data-name="Game">
+<h2>Game: the dinner hall</h2>
+<div class="split"><div class="game"><img src="img/school-dinner.webp" alt=""><p>Tap your character, then get them across the custard.</p></div>
+<div><p class="need"><b>YOU NEED</b>One iPad each</p>
+<div class="make2"><a class="qrlink" id="qrgame" href="school-course.html#dinner"></a><a class="bt" href="school-course.html#dinner">Show on the board</a></div>
+<div class="timer" data-time="1200"><span class="t">20:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div></div></div>
+</section>
 </div>
 
 <div class="foot">
@@ -82,6 +89,10 @@
   <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
 </div>
 </div>
+<script src="lib/qrcode.min.js"></script>
+<script>
+(function () { var a = document.getElementById("qrgame"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
+</script>
 <script src="y12-lesson.js"></script>
 <script src="y12-robot.js"></script>
 <script src="lesson-full.js"></script>

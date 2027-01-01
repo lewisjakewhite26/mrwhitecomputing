@@ -70,6 +70,13 @@
 <p class="exit-q">The program is Forwards, Turn right, Forwards. How many squares does the robot move?</p>
 <div class="opts"><button class="opt yes" type="button">2<span class="tap">Tap to check</span><span class="res">Yes. It moves twice, and the turn keeps it on the same square.</span></button><button class="opt no" type="button">3<span class="tap">Tap to check</span><span class="res">No. There are 3 commands, but one of them is a turn.</span></button><button class="opt no" type="button">1<span class="tap">Tap to check</span><span class="res">No. Count how many times it says Forwards.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span><span>Next time we fix programs that go wrong.</span></div>
 </section>
+<section class="part mk" data-name="Game">
+<h2>Game: the swimming pool</h2>
+<div class="split"><div class="game"><img src="img/school-pool.webp" alt=""><p>Tap your character, then find the shortest way.</p></div>
+<div><p class="need"><b>YOU NEED</b>One iPad each</p>
+<div class="make2"><a class="qrlink" id="qrgame" href="school-course.html#pool"></a><a class="bt" href="school-course.html#pool">Show on the board</a></div>
+<div class="timer" data-time="1200"><span class="t">20:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div></div></div>
+</section>
 </div>
 <div class="foot">
   <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
@@ -81,6 +88,9 @@
 <script src="lib/qrcode.min.js"></script>
 <script>
 (function () { var a = document.getElementById("qr"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
+</script>
+<script>
+(function () { var a = document.getElementById("qrgame"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
 </script>
 <script src="y12-lesson.js"></script>
 <script src="y12-robot.js"></script>
