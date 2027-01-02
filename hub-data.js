@@ -1114,15 +1114,15 @@ window.HUB_DATA = [
       "n": 0,
       "extra": true,
       "t": "Theme park",
-      "d": "Build a theme park and write the code for every ride.",
-      "href": "park-game.html",
+      "d": "Answer five questions about sequences, then build a theme park and write the code for every ride.",
+      "href": "park-board.html",
       "ep": [
        "e1",
        "e2",
        "e3",
        "e4"
       ],
-      "note": "Children work at their own pace, starting with the gates and one ride. The park gets a number when the gates open, and they write its full name in their book so they can open it on any iPad. The guest counter is there as a challenge, and it uses a variable. Your teacher page lists every park, and you can put one back to an earlier version.",
+      "note": "The tile opens your board, which has the QR code. Give everyone a number and keep your own list of who has which. Children name their park, then answer five questions before it opens, and their answers come to your board. Save answers opens the print box, where you choose Save as PDF. Clear it before the next class. They only answer the questions once, when they start a new park. Children work at their own pace, starting with the gates and one ride. The park gets a number when the gates open, and they write its full name in their book so they can open it on any iPad. The guest counter is there as a challenge, and it uses a variable. Your teacher page lists every park, and you can put one back to an earlier version.",
       "sheets": [
        "parks-teacher.html",
        "Teacher page"
