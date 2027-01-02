@@ -894,7 +894,7 @@ window.HUB_DATA = [
        "e2",
        "e4"
       ],
-      "note": "Key question: what makes a step exact enough for a robot? Common mistake: writing “make coffee” as one step. Pairs are numbered 1 to 16 on the live board."
+      "note": "Key question: what makes a step exact enough for a robot? Common mistake: writing “make coffee” as one step. Pairs are numbered 1 to 16 on the live board. They scan once, and the 1, 2 and 3 buttons at the top move between the three jobs. The Ask on iPads button on the question slide collects an answer from everyone by number, and Save answers keeps a copy."
      },
      {
       "n": 2,
@@ -905,7 +905,7 @@ window.HUB_DATA = [
       "ep": [
        "e1"
       ],
-      "note": "Key question: what will this command do? Common mistake: thinking Backwards turns the robot round. Pupils predict before they press."
+      "note": "Key question: what will this command do? Common mistake: thinking Backwards turns the robot round. Pupils predict before they press. The Ask on iPads button on the question slide collects an answer from everyone by number, and Save answers keeps a copy."
      },
      {
       "n": 3,
@@ -943,32 +943,32 @@ window.HUB_DATA = [
        "e3",
        "e5"
       ],
-      "note": "On levels 4 to 8, pupils predict where the robot will stop after they press Go. Levels 1 to 4 have no turns, so Year 1 can stop there."
+      "note": "The game is the main task and the robot puzzles are an extra slide at the end. Children who aren’t ready to turn can do puzzle levels 1 to 4 instead of the game, because they have no turns."
      },
      {
       "n": 6,
       "extra": false,
-      "t": "Plans, bugs and repeats",
-      "d": "Plan before building. Find and fix a bug. Meet repeat.",
+      "t": "Plans and bugs",
+      "d": "Plan before building. Find and fix a bug.",
       "href": "robot-words.html",
       "ep": [
        "e4",
        "e6"
       ],
-      "note": "Teaches plan, bug, debug and repeat. Pupils draw an arrow plan on a whiteboard before they build. Common mistake: pressing blocks without a plan."
+      "note": "Teaches plan, bug and debug. Repeat comes in lesson 7. Pupils draw an arrow plan on a whiteboard before they build. Common mistake: pressing blocks without a plan."
      },
      {
       "n": 7,
       "extra": false,
       "t": "Plan a route",
-      "d": "Plan first, then test. Use fewer blocks.",
+      "d": "Plan a route, then use repeat to make it shorter.",
       "href": "robot-routes.html",
       "ep": [
        "e4",
        "e5",
        "e6"
       ],
-      "note": "Plan on a whiteboard first, then build. Levels 1 to 3 have no turns, for Year 1. Repeat is needed in the second to last level and helps in the last. Common mistake: counting squares instead of commands."
+      "note": "Repeat is new in this lesson. The game is the main task and the puzzles are an extra slide at the end. Children who aren’t ready to turn can do puzzle levels 1 to 3 instead of the game. Common mistake: counting squares instead of commands."
      },
      {
       "n": 8,
@@ -980,18 +980,18 @@ window.HUB_DATA = [
        "e5",
        "e7"
       ],
-      "note": "Tap the cross on a block to remove it. Levels 1 to 3 have no turns, for Year 1. Two routes must visit different squares. Ask which route used fewer blocks."
+      "note": "The game is the main task and the puzzles are an extra slide at the end. Children who aren’t ready to turn can do puzzle levels 1 to 3 instead of the game. Two routes must visit different squares. Ask which route used fewer blocks."
      },
      {
       "n": 9,
       "extra": false,
       "t": "Design a level",
-      "d": "Make a puzzle for a friend to solve.",
+      "d": "Design a course for a friend to solve.",
       "href": "robot-design.html",
       "ep": [
        "e6"
       ],
-      "note": "The level must be solvable before a friend can play it. Pupils swap iPads."
+      "note": "Children build a course in the game, get to the star themselves, then swap iPads. The robot puzzle maker is an extra slide at the end."
      },
      {
       "n": 0,
@@ -1007,7 +1007,7 @@ window.HUB_DATA = [
        "e6",
        "e7"
       ],
-      "note": "The last slide of each lesson opens its own set of 12 courses, and children can’t get to anything from a later lesson that way. Lesson 2 is PE hall, 3 is PE hall 2, 4 is the dinner hall, 5 the library, 6 the science lab, 7 the swimming pool, 8 is science lab 2 and 9 is Build your own. From this tile, each set opens after five courses in the one before, and Build your own opens after five in the dinner hall. In some courses children predict where the code will land, and in others they find two ways to the star. Characters and courses stay on the iPad they were made on, so children need the same iPad each week to carry on."
+      "note": "The game slide in each lesson opens its own set of 12 courses, and children can’t get to anything from a later lesson that way. Lesson 2 is PE hall, 3 is PE hall 2, 4 is the dinner hall, 5 the library, 6 the science lab, 7 the swimming pool, 8 is science lab 2 and 9 is Build your own. From this tile, each set opens after five courses in the one before, and Build your own opens after five in the dinner hall. In some courses children predict where the code will land, and in others they find two ways to the star. Characters and courses stay on the iPad they were made on, so children need the same iPad each week to carry on."
      }
     ]
    },
@@ -1085,7 +1085,11 @@ window.HUB_DATA = [
        "e3",
        "e6"
       ],
-      "note": ""
+      "note": "Press Save work to this laptop on the iPad slide and choose the class, then children tap their number and their work comes back next lesson. Keep the slides or the saved work page open while they’re working.",
+      "sheets": [
+       "saves.html",
+       "Saved work"
+      ]
      },
      {
       "n": 4,
@@ -1097,7 +1101,11 @@ window.HUB_DATA = [
        "e3",
        "e4"
       ],
-      "note": ""
+      "note": "",
+      "sheets": [
+       "saves.html",
+       "Saved work"
+      ]
      },
      {
       "n": 5,
@@ -1108,7 +1116,11 @@ window.HUB_DATA = [
       "ep": [
        "e5"
       ],
-      "note": ""
+      "note": "",
+      "sheets": [
+       "saves.html",
+       "Saved work"
+      ]
      },
      {
       "n": 0,
@@ -1139,7 +1151,11 @@ window.HUB_DATA = [
        "e5",
        "e6"
       ],
-      "note": ""
+      "note": "",
+      "sheets": [
+       "saves.html",
+       "Saved work"
+      ]
      }
     ]
    },
@@ -1192,7 +1208,7 @@ window.HUB_DATA = [
       "ep": [
        "e1"
       ],
-      "note": "No building today. Pairs act out a variable on a whiteboard. Common mistake: adding to the old value when the command says set."
+      "note": "Pairs act out a variable on a whiteboard, then children play the runner on iPads. The runner starts with five questions, and its board is on the same slide. Common mistake: adding to the old value when the command says set."
      },
      {
       "n": 0,
@@ -1216,7 +1232,11 @@ window.HUB_DATA = [
        "e2",
        "e3"
       ],
-      "note": "The slides have a QR code that opens the star game on iPads. Tapping the code opens it on the board."
+      "note": "Children need an if to end the game, and selection isn’t taught until Summer 2, so the condition is already in the game for them. Press Save work to this laptop on the iPad slide and choose the class, then children tap their number and their work comes back next lesson. Keep the slides or the saved work page open while they’re working. Common mistake: setting score inside forever, which puts it back to 0 again and again. The tick list plays their program to check it, so it won’t tick that.",
+      "sheets": [
+       "saves.html",
+       "Saved work"
+      ]
      },
      {
       "n": 3,
@@ -1228,7 +1248,11 @@ window.HUB_DATA = [
        "e2",
        "e3"
       ],
-      "note": "Carries on from the lesson 2 game on the same iPad. Common mistake: changing lives by 1 instead of -1."
+      "note": "Carries on from the lesson 2 game on the same iPad. If it isn’t there, the tool offers a game with the score finished. Common mistake: changing lives by 1 instead of -1.",
+      "sheets": [
+       "saves.html",
+       "Saved work"
+      ]
      },
      {
       "n": 0,
@@ -1257,13 +1281,17 @@ window.HUB_DATA = [
      {
       "n": 4,
       "extra": false,
-      "t": "Build it in Scratch",
+      "t": "Build it from nothing",
       "d": "The same two variables, from a blank project.",
       "href": "variables-l4.html",
       "ep": [
        "e3"
       ],
-      "note": "Guest projects in Scratch do not save to an account, so finish and test in this lesson."
+      "note": "Children start with a star, a bomb and no code. They make each variable before they can use it, and there’s no tick list, so they have to test it themselves. Your saved work page still shows how much of it works.",
+      "sheets": [
+       "saves.html",
+       "Saved work"
+      ]
      },
      {
       "n": 5,
@@ -1275,7 +1303,11 @@ window.HUB_DATA = [
        "e4",
        "e5"
       ],
-      "note": "Back in our tool, using the game from lesson 3 on the same iPad."
+      "note": "Back in our tool, using the game from lesson 3 on the same iPad. If it isn’t there, the tool offers a finished game to change.",
+      "sheets": [
+       "saves.html",
+       "Saved work"
+      ]
      },
      {
       "n": 6,
@@ -1287,7 +1319,11 @@ window.HUB_DATA = [
        "e3",
        "e6"
       ],
-      "note": "Pupils answer two questions about why they used their variables."
+      "note": "Pupils answer two questions about why they used their variables. The coffee shop is on the last slide for anyone who finishes.",
+      "sheets": [
+       "saves.html",
+       "Saved work"
+      ]
      }
     ]
    }

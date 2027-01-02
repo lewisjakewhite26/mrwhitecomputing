@@ -112,7 +112,7 @@
   }
   var hudWas = '', cashWas = null;
   function hud() {
-    var w = want(), k = w.t + '|' + w.n; if (k !== hudWas) { var jump = hudWas && hudWas.split('|')[0] !== w.t; hudWas = k; $('gt').textContent = w.t; $('gb').hidden = !w.of; if (w.of) $('gb').firstChild.style.width = Math.min(100, 100 * w.n / w.of) + '%'; if (jump) $('goalc').animate([{ transform: 'translateY(-10px)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' }); }
+    var w = want(), k = w.t + '|' + w.n; if (k !== hudWas) { var jump = hudWas && hudWas.split('|')[0] !== w.t; hudWas = k; $('gt').textContent = w.t; $('goalc').classList.toggle('low', w.t.indexOf('Drag') === 0); $('gb').hidden = !w.of; if (w.of) $('gb').firstChild.style.width = Math.min(100, 100 * w.n / w.of) + '%'; if (jump) $('goalc').animate([{ transform: 'translateY(-10px)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' }); }
     var m = Math.round(C.v.cash || 0); if (m !== cashWas) { $('cash').lastChild.textContent = gbp(m); if (cashWas !== null && m > cashWas) $('cash').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 240 }); cashWas = m; } $('cash').hidden = !S.coded.coffee && !m; $('codeb').hidden = !Object.keys(S.coded).length; badge(); SHOP.point = open || !$('ask').hidden ? null : w.p || null;
   }
   var wait = {}, slow = 0, keep = 0;

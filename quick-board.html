@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>One question | Mr White</title><link rel="stylesheet" href="runner.css">
+<style>
+.pane{display:flex;flex-direction:column;gap:20px}.pane h2{font-size:38px;line-height:1.15;letter-spacing:-.015em;font-weight:780;text-wrap:balance}
+.ans{display:grid;gap:14px}.an{position:relative;display:grid;grid-template-columns:64px 1fr auto;gap:20px;align-items:center;min-height:84px;padding:12px 24px;border-radius:16px;background:var(--soft);font-size:28px;font-weight:650;line-height:1.2;overflow:hidden}
+.an>*{position:relative}.an .bar{position:absolute;left:0;top:0;bottom:0;border-radius:0;opacity:.2;transition:width .5s}.an b{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}.an.yes{box-shadow:inset 0 0 0 4px #1c8a4d}.an small{display:block;margin-top:4px;font-size:20px;font-weight:550;color:var(--ink2)}
+.in32{display:grid;grid-template-columns:repeat(16,1fr);gap:8px;margin-top:auto}.in32 i{display:grid;place-items:center;height:46px;border-radius:10px;background:var(--soft);color:#6c8494;font:700 21px var(--sans)}.in32 i.in{background:#3fa866;color:#fff}
+.who{display:none}@media print{.who{display:block;font-size:16px;line-height:1.6}.an{break-inside:avoid;border:1px solid #b3c4d0}.in32,.pane h2+*{}.an .bar{display:none}.in32{display:none}}
+</style></head>
+<body>
+<main id="board">
+  <header>
+    <a id="hub" href="index.html" aria-label="Back to the unit"><svg viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z"/></svg></a>
+    <h1 id="ttl">One question</h1>
+    <button type="button" class="main" id="see">Show answers</button>
+    <button type="button" id="save">Save answers</button>
+    <button type="button" id="clear">Clear</button><span data-full></span>
+  </header>
+  <section class="join"><div id="qr"></div><p class="web" id="web"></p><p class="cnt"><b id="cnt">0</b> <span id="cntw">sent</span></p></section>
+  <section class="pane"><p id="state" hidden></p><p id="ptitle"></p><h2 id="q"></h2><div class="ans" id="ans"></div><div class="in32" id="grid"></div><div class="who" id="who"></div></section>
+</main>
+<script src="lib/qrcode.min.js"></script><script src="quick-check.js"></script><script src="full-screen.js"></script>
+<script>
+/* The board for the question at the end of a lesson. The numbers that have answered light up, and the totals stay hidden until Show answers */
+(function () {
+  'use strict';
+  var Q = window.QUICK, rpc = Q.rpc, ROOM = Q.room, TOKEN = 'hb-quick-' + (ROOM || '').toLowerCase() + '-7c31d9', $ = function (i) { return document.getElementById(i); }, D = null, got = {}, lastTs = Date.now() - 108e5, ready = false, busy = false, open = false, sure = 0;
+  var LINK = location.origin + location.pathname.replace(/[^\/]*$/, '') + 'quick-check.html?l=' + Q.l;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  if (window.top !== window) $('hub').remove(); else $('hub').href = Q.hub;
+  new QRCode($('qr'), { text: LINK, width: 640, height: 640, colorDark: '#0b2a45', correctLevel: QRCode.CorrectLevel.M }); $('qr').removeAttribute('title'); $('web').textContent = 'Scan the code and tap your number.';
+  /* only answers from the last three hours count, so an earlier class can't turn up */
+  function read(r) { var d; try { d = JSON.parse(r.content); } catch (e) { return null; } if (!d || d.quick !== 1 || d.l !== Q.l || !(d.n >= 1 && d.n <= 32 && d.n % 1 === 0) || !(d.k >= 0 && d.k < D.o.length && d.k % 1 === 0)) return null; return { n: d.n, k: d.k, ts: r.ts }; }
+  function draw() {
+    if (!D) return; var l = Object.keys(got).map(function (n) { return got[n]; }), h = '', i; $('cnt').textContent = l.length;
+    $('ans').innerHTML = D.o.map(function (o, k) { var c = l.filter(function (d) { return d.k === k; }).length; return '<div class="an' + (open && o.ok ? ' yes' : '') + '">' + (open ? '<span class="bar" style="width:' + (l.length ? c / l.length * 100 : 0) + '%;background:' + Q.colour(k) + '"></span>' : '') + Q.shape(k, 56) + '<span>' + esc(o.t) + (open && o.ok ? '<small>' + esc(o.why) + '</small>' : '') + '</span><b>' + (open ? c : '') + '</b></div>'; }).join('');
+    for (i = 1; i <= 32; i++) h += '<i class="' + (got[i] ? 'in' : '') + '">' + i + '</i>'; $('grid').innerHTML = h;
+    $('who').innerHTML = D.o.map(function (o, k) { var w = l.filter(function (d) { return d.k === k; }).map(function (d) { return d.n; }).sort(function (a, b) { return a - b; }); return '<p><b>' + esc(o.t) + (o.ok ? ' (right)' : '') + ':</b> ' + (w.length ? w.join(', ') : 'nobody') + '</p>'; }).join('');
+  }
+  function say(t) { $('state').hidden = !t; $('state').textContent = t || ''; }
+  function ensure() { return rpc('live_get_room?select=question&limit=1', { p_code: ROOM }).then(function (r) { if (r && r[0]) return true; return rpc('live_set_question', { p_code: ROOM, p_token: TOKEN, p_question: 'One question' }); }).then(function (ok) { if (!ok) throw new Error('code'); ready = true; }); }
+  function poll() {
+    if (busy || !D) return; busy = true;
+    (ready ? Promise.resolve() : ensure()).then(function () { return rpc('live_get_room?select=id,kind,content,ts&id=not.is.null&ts=gte.' + lastTs + '&order=ts.asc', { p_code: ROOM }); }).then(function (rows) {
+      var fresh = false; (rows || []).forEach(function (r) { lastTs = Math.max(lastTs, r.ts); var d = r.kind === 'text' && read(r); if (d && (!got[d.n] || got[d.n].ts < d.ts)) { got[d.n] = d; fresh = true; } }); if (fresh) draw(); say('');
+    }).catch(function () { say('This page can’t reach the live board, so it will keep trying.'); }).then(function () { busy = false; });
+  }
+  $('see').onclick = function () { open = !open; this.textContent = open ? 'Hide answers' : 'Show answers'; draw(); };
+  $('save').onclick = function () { var d = new Date(), was = document.title, o = open, t = 'Lesson question ' + D.title + ' ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); $('ptitle').textContent = t; document.title = t; open = true; draw(); window.print(); setTimeout(function () { document.title = was; open = o; draw(); }, 1200); };
+  $('clear').onclick = function () {
+    var b = this; if (!sure) { sure = setTimeout(function () { sure = 0; b.textContent = 'Clear'; }, 5000); b.textContent = 'Tap again to clear'; return; } clearTimeout(sure); sure = 0; b.textContent = 'Clear';
+    rpc('live_clear_all', { p_code: ROOM, p_token: TOKEN }).then(function (ok) { if (!ok) throw new Error(); got = {}; lastTs = 0; draw(); }).catch(function () { say('The answers didn’t clear, so try again.'); });
+  };
+  Q.load().then(function (d) { D = d; $('ttl').textContent = d.lesson + ': ' + d.title; $('q').textContent = d.q; draw(); poll(); setInterval(poll, 2500); }).catch(function () { $('q').textContent = 'This lesson’s question didn’t load.'; });
+})();
+</script>
+</body></html>

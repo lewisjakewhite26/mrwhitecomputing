@@ -22,7 +22,7 @@
   var seed = 5; function rnd() { seed = seed * 16807 % 2147483647; return seed / 2147483647; } function mix(c) { return '#' + new T.Color(c).lerp(new T.Color('#ffffff'), .16).getHexString(); }
 
   /* ---------- the room. Only one is ever up at a time, and school-course-rooms.js says what's in each ---------- */
-  var ROOMS = window.COURSE_ROOMS({ pile: pile, rnd: rnd, mix: mix }), ROOM = null, roomName = '', roomMesh = null, cook = null;
+  var ROOMS = window.COURSE_ROOMS({ pile: pile, rnd: rnd, mix: mix }), ROOM = null, roomName = '', roomMesh = null, cook = null, robo = null;
   function wall(len, windows, q) { var p = pile(1), n = Math.round(len / 2.4), i, j; p.B(len, 12.8, .3, '#cfdae6', 0, 6.4, -.35, .02); for (i = 0; i < n; i++) for (j = 0; j < 8; j++) p.B(2.36, 1.56, .6, (j < 2 ? q.low : q.high)[(i + j) % 2], -len / 2 + 1.2 + i * 2.4, .8 + j * 1.6, 0, .09); windows.forEach(function (x) { p.B(4.6, 2.7, .5, '#ffffff', x, 4.75, .3, .1); [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) { p.B(1.92, 1, .2, '#8fdcff', x + a * 1.07, 4.75 + b * .6, .5, .04); }); }); }); return p; }
   function drop(o) { scene.remove(o); o.traverse(function (m) { if (m.geometry) m.geometry.dispose(); }); }
   function setRoom(k) {
@@ -30,6 +30,8 @@
     GOO.color.set(q.colour); GOO.emissive.set(q.glow || '#000000'); GOO.emissiveIntensity = TOPM.emissiveIntensity = q.glow ? .5 : 0; TOPM.emissive.copy(GOO.emissive); DK.set(q.dark); LT.set(q.light); SKY.groundColor.set(q.colour).lerp(new T.Color('#ffffff'), .25);
     /* the grown-up who waves and cheers */
     cook = person(q.who[0], q.who[1]); cook.y = q.stand - 1.6; cook.g.position.set(0, cook.y, -12.2); cook.g.scale.setScalar(.95); scene.add(cook.g);
+    /* the robot from the lessons. It hovers, so it doesn't need anything to stand on */
+    if (!robo) { robo = robot(); scene.add(robo.g); } robo.y = q.stand - .5; robo.g.position.set(-4.2, robo.y, -11.4);
   }
 
   /* ---------- what's on the floor. It's custard in the dinner hall, lava in the PE hall and so on ---------- */
@@ -94,6 +96,13 @@
     var h = new T.Group(); h.position.y = 2.5 + U; var hp = pile().B(1.5, 1.32, 1.34, sk, 0, .66, 0, .26); HAIR[look.h](hp, HAIRC[look.c], !!on.hat); if (on.hat) { var ht = pile(); WEAR[on.hat][1](ht); ht.move(0, [0, 0, 0, 0, 0, .5, 0, .12][look.h], 0); hp.l.push.apply(hp.l, ht.l); } if (on.face) WEAR[on.face][1](hp); h.add(hp.mesh()); var f = new T.Mesh(new T.PlaneGeometry(1.26, 1.26), face('happy')); f.position.set(0, .62, .675); h.add(f); g.add(h); P.head = h; P.f = f;
     /* custard for the top of their head, which only shows after they've fallen in */
     var goop = new T.Group(); [[0, 1.5, 0, .9, .34, .84], [-.5, 1.22, .7, .22, .42, .16], [.1, 1.3, .74, .26, .28, .16], [.62, 1.02, .66, .17, .5, .16], [.84, 1.05, 0, .18, .5, .4], [-.84, 1.1, -.1, .18, .42, .4], [0, .9, -.8, .5, .6, .2]].forEach(function (q) { var m = new T.Mesh(new T.SphereGeometry(1, 16, 12), GOO); m.scale.set(q[3], q[4], q[5]); m.position.set(q[0], q[1] + (on.hat ? .25 : 0), q[2]); m.castShadow = true; goop.add(m); }); var big = [1.03, 1.12, 1, 1, 1.1, 1.42, 1, 1.1][look.h]; goop.scale.set(big, look.h === 5 ? 1.34 : 1.02, big); goop.visible = false; h.add(goop); P.goop = goop; P.mood = function (k) { P.f.material = face(k); P.now = k; }; P.now = 'happy'; return P;
+  }
+
+  /* the robot children program on the slides, made of blocks like everyone else */
+  function robot() {
+    var g = new T.Group(), P = { g: g, arms: [] }, b = pile(); b.B(2.1, 2.2, 1.5, '#eef4ff', 0, 1.3, 0, .42).B(1.62, 1.02, .2, '#14233f', 0, 1.52, .72, .26).B(1, .17, .16, '#9db8ee', 0, .58, .74, .07).B(1.3, .3, 1, '#9db8ee', 0, .1, 0, .14);
+    b.C(.02, .36, .56, '#ff7a59', 0, 2.66, 0, 0, 0, 0, 4); g.add(b.mesh()); var e = new T.Mesh(new T.SphereGeometry(.17, 16, 12), new T.MeshStandardMaterial({ color: '#5fe3ff', emissive: '#5fe3ff', emissiveIntensity: .7, roughness: .3 })); [-.38, .38].forEach(function (x) { var m = e.clone(); m.position.set(x, 1.55, .82); m.scale.z = .5; g.add(m); });
+    [-1, 1].forEach(function (s) { var a = new T.Group(); a.position.set(s * 1.24, 1.75, 0); a.add(pile().B(.3, 1.35, .5, '#5b6d92', 0, -.45, 0, .14).mesh()); g.add(a); P.arms.push(a); }); return P;
   }
 
   /* ---------- the player ---------- */
@@ -161,7 +170,7 @@
     for (i = 0; i < bubs.length; i++) { var b = bubs[i]; b.t += dt; var u = b.t % 5 / 5, z = u < .8 ? Math.sin(u / .8 * 1.57) * b.s : b.s * Math.max(.001, 1 - (u - .8) * 9); M4.makeScale(z, z * .6, z); M4.setPosition(b.x, LOW + .03, b.z); bub.setMatrixAt(i, M4); } bub.instanceMatrix.needsUpdate = true;
     keyM.forEach(function (m) { if (!m.visible) return; m.rotation.y = s * 1.6; if (!m.fly) m.position.y = 2.1 + Math.sin(s * 2.4) * .16; }); if (spot.visible) spot.position.y = Math.sin(s * 3) * .06 + .06; star.rotation.y = -.35 + Math.sin(s * 1.5) * .5; lift += (up - lift) * Math.min(1, dt * 7); if (star.visible) star.position.y = 2.1 + lift * 4.9 + Math.sin(s * 2.2) * .18;
     if (me) { if (!busy) { me.body.scale.y = 1 + Math.sin(s * 2.4) * .012; me.head.position.y = 2.5 + me.up + Math.sin(s * 2.4) * .025; me.head.rotation.y = Math.max(0, Math.sin(s * .55) - .72) * 3 * Math.sin(-.3 - rot > 3.14 ? 1 : -1); me.arms[0].rotation.z = -.06 - Math.sin(s * 2.4) * .03; me.arms[1].rotation.z = .06 + Math.sin(s * 2.4) * .03; if (me.cape) me.cape.rotation.x = .02 + Math.sin(s * 2) * .02; if (me.now === 'happy') me.f.material = face(s % 3.6 < .13 ? 'blink' : 'happy'); } }
-    var yay = t < party; cook.arms[1].rotation.z = yay ? 2.5 + Math.sin(s * 14) * .3 : s % 9 < 2 ? 2.4 + Math.sin(s * 10) * .35 : .15; cook.arms[0].rotation.z = yay ? -2.5 - Math.sin(s * 14) * .3 : -.15; cook.g.position.y = cook.y + (yay ? Math.abs(Math.sin(s * 8)) * .4 : 0);
+    var yay = t < party; cook.arms[1].rotation.z = yay ? 2.5 + Math.sin(s * 14) * .3 : s % 9 < 2 ? 2.4 + Math.sin(s * 10) * .35 : .15; cook.arms[0].rotation.z = yay ? -2.5 - Math.sin(s * 14) * .3 : -.15; robo.g.position.y = robo.y + Math.sin(s * 2) * .16 + (yay ? Math.abs(Math.sin(s * 7)) * 1.1 : 0); robo.g.rotation.y = yay ? Math.sin(s * 6) * .5 : .25; robo.arms[0].rotation.z = yay ? -2.4 : -.12; robo.arms[1].rotation.z = yay ? 2.4 : s % 7 < 1.6 ? 2.2 + Math.sin(s * 9) * .3 : .12; cook.g.position.y = cook.y + (yay ? Math.abs(Math.sin(s * 8)) * .4 : 0);
     bits = bits.filter(function (o) { o.v[1] -= o.gr * dt; o.position.x += o.v[0] * dt; o.position.y += o.v[1] * dt; o.position.z += o.v[2] * dt; if (o.spin) { o.v[0] *= .98; o.v[2] *= .98; if (o.v[1] < -3.4) o.v[1] = -3.4; o.rotation.x += dt * 7; o.rotation.y += dt * 5; } if (o.position.y < o.end && o.v[1] < 0) { scene.remove(o); return false; } return true; });
     rings = rings.filter(function (o) { o.t += dt * 1.1; o.visible = o.t > 0; var q = Math.max(0, o.t); o.scale.set(.9 + q * 2.6, .9 + q * 2.6, Math.max(.02, 1.4 - q * 1.4)); if (q >= 1) { scene.remove(o); o.geometry.dispose(); return false; } return true; }); if (each) each(); gl.render(scene, cam);
   }

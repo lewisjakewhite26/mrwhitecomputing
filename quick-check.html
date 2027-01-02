@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<title>One question | Mr White</title><link rel="stylesheet" href="runner.css">
+<style>
+.as{display:grid;gap:16px;margin-top:26px}.as button{display:grid;grid-template-columns:76px 1fr;gap:22px;align-items:center;min-height:104px;padding:12px 24px;text-align:left;font-size:27px;line-height:1.2;--face:var(--soft)}
+.as svg{width:70px!important;height:70px!important}.as button.on{--face:#ffe9a3;--lip:#d9a900}.as button:disabled{opacity:.45;color:var(--ink)}.as button.on:disabled{opacity:1;background:#ffe9a3}
+.done{text-align:center}.done svg{margin:0 auto 18px}.nums button{min-height:66px;font-size:27px}
+@media(max-width:620px){.as button{font-size:21px;min-height:84px;grid-template-columns:54px 1fr;gap:14px;padding:10px 14px}.as svg{width:50px!important;height:50px!important}}
+</style></head>
+<body><main id="quiz"></main>
+<script src="quick-check.js"></script>
+<script>
+(function () {
+  'use strict';
+  var Q = window.QUICK, box = document.getElementById('quiz'), S = { id: Math.random().toString(36).slice(2, 12), n: 0, pick: -1 }, D = null, say = '';
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function draw(done) {
+    var h = '', i;
+    if (done) h = '<div class="done">' + Q.shape(S.pick, 130) + '<h1>Sent to Mr White</h1><p class="sub">Look at the board.</p></div>';
+    else if (!S.n) { h = '<h1>Tap your number</h1><div class="nums">'; for (i = 1; i <= 32; i++) h += '<button type="button" data-n="' + i + '">' + i + '</button>'; h += '</div>'; }
+    else h = '<h1>' + esc(D.q) + '</h1><div class="as">' + D.o.map(function (o, k) { return '<button type="button" data-k="' + k + '"' + (S.pick === k ? ' class="on"' : '') + '>' + Q.shape(k, 70) + '<span>' + esc(o.t) + '</span></button>'; }).join('') + '</div><p class="say">' + esc(say) + '</p><div class="next"><button type="button" class="main" id="send"' + (S.pick < 0 ? ' disabled' : '') + '>Send</button></div>';
+    box.innerHTML = '<div class="card">' + h + '</div>';
+  }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return; say = '';
+    if (b.dataset.n) S.n = +b.dataset.n; else if (b.dataset.k) S.pick = +b.dataset.k;
+    else if (b.id === 'send') {
+      b.disabled = true; b.textContent = 'Sending'; Q.rpc('live_submit_answer', { p_code: Q.room, p_kind: 'text', p_content: JSON.stringify({ quick: 1, l: Q.l, id: S.id, n: S.n, k: S.pick }) }).then(function (id) { if (!id) throw new Error('room'); draw(true); }).catch(function () { say = 'It didn’t send. Tap Send again.'; draw(); }); return;
+    }
+    draw();
+  });
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  Q.load().then(function (d) { D = d; draw(); }).catch(function () { box.innerHTML = '<div class="card"><h1>This question didn’t load</h1><p class="sub">Scan the code on the board again.</p></div>'; });
+})();
+</script>
+</body></html>

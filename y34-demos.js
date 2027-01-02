@@ -18,6 +18,7 @@
       '<circle cx="58" cy="70" r="12" fill="#fff"/><circle cx="92" cy="70" r="12" fill="#fff"/><circle cx="60" cy="72" r="6" fill="#18293d"/><circle cx="90" cy="72" r="6" fill="#18293d"/>' +
       '<ellipse class="mouth" cx="75" cy="98" rx="11" ry="6" fill="#7a2f2f"/></svg>';
   }
+  function ACT(k) { return '<div class="spr act">' + window.CE_ART.sprites[k][0] + '</div>'; }
   function cfgOf(el) { try { return JSON.parse(el.getAttribute('data-cfg') || '{}'); } catch (e) { return {}; } }
   function msg(say, kind, icon, text) { say.className = 'sd-say panel ' + kind; say.innerHTML = ph(icon) + '<span>' + text + '</span>'; }
 
@@ -83,62 +84,62 @@
 
   /* ---------- B: click a block ---------- */
   function initSx(root) {
-    var x = 0, rot = 0, running = false;
+    var x = 0, rot = 90, big = 1, running = false;
     var BL = [
-      { k: 'mo', t: 'move 10 steps', o: 'move 10 steps: the sprite moved a little to the right.' },
-      { k: 'mo', t: 'turn 15 degrees', o: 'turn 15 degrees: the sprite turned a little clockwise.' },
-      { k: 'lk', t: 'say Hello!', o: 'The sprite said Hello in a speech bubble.' },
-      { k: 'snd', t: 'start sound Meow', o: 'The sprite made a sound. You should hear a beep.' }];
+      { k: 'mo', t: 'move 10 steps', o: 'The rocket moved a little to the right.' },
+      { k: 'mo', t: 'turn 15 degrees', o: 'The rocket turned a little to the right.' },
+      { k: 'lk', t: 'say Hello!', o: 'The rocket said Hello in a speech bubble.' },
+      { k: 'lk', t: 'change size by 10', o: 'The rocket got a bit bigger.' }];
     root.innerHTML =
-      '<div class="sd-stage panel"><div class="scr back"><div class="floor"></div><div class="sprite" style="transform:translate(265px,170px)"><div class="rot">' + SPRITE() + '</div><div class="bub" hidden>Hello!</div></div></div></div>' +
+      '<div class="sd-stage panel"><div class="scr" style="' + window.CE_ART.backdrops.night.replace(/"/g, "&quot;") + '"><div class="sprite" style="transform:translate(265px,170px)"><div class="rot">' + ACT('rocket') + '</div><div class="bub" hidden>Hello!</div></div></div></div>' +
       '<div class="sd-col"><div class="panel sd-script" style="height:auto"><div class="lbl"><span class="sl">Blocks</span></div><div class="sx-pal">' +
       BL.map(function (b, i) { return '<button class="sx-blk ' + b.k + '" type="button" data-i="' + i + '">' + b.t + '</button>'; }).join('') + '</div></div>' +
       '<div class="sd-acts"><button class="sd-clear" type="button" style="width:100%">' + ph('arrow-counter-clockwise') + 'Start again</button></div>' +
       '<div class="sd-say panel"></div></div>';
     var sprite = root.querySelector('.sprite'), rotEl = root.querySelector('.rot'), bub = root.querySelector('.bub'), say = root.querySelector('.sd-say'), scr = root.querySelector('.scr');
-    function place() { sprite.style.transform = 'translate(' + (265 + x) + 'px,170px)'; rotEl.style.transform = 'rotate(' + rot + 'deg)'; }
-    msg(say, '', 'hand-pointing', 'Click a block. Watch the stage.');
+    function place() { sprite.style.transform = 'translate(' + (265 + x) + 'px,170px)'; rotEl.style.transform = 'rotate(' + rot + 'deg) scale(' + big + ')'; } place();
+    msg(say, '', 'hand-pointing', 'Tap a block. Watch the stage.');
     root.querySelector('.sx-pal').addEventListener('click', async function (e) {
       var b = e.target.closest('.sx-blk'); if (!b || running) return; var i = +b.dataset.i;
       b.classList.add('run'); setTimeout(function () { b.classList.remove('run'); }, 350);
       if (i === 0) { x = Math.min(x + 40, 220); place(); }
       else if (i === 1) { rot += 15; place(); }
       else if (i === 2) { bub.hidden = false; running = true; msg(say, 'win', 'chat-dots', BL[i].o); await wait(1800); bub.hidden = true; running = false; return; }
-      else { tone(0, 440); rotEl.classList.add('sing'); setTimeout(function () { rotEl.classList.remove('sing'); }, 500); }
-      msg(say, 'win', ['arrow-right', 'arrows-clockwise', 'chat-dots', 'speaker-high'][i], BL[i].o);
+      else { big = Math.min(big + .1, 1.6); place(); }
+      msg(say, 'win', ['arrow-right', 'arrows-clockwise', 'chat-dots', 'plus'][i], BL[i].o);
     });
-    root.querySelector('.sd-clear').addEventListener('click', function () { x = 0; rot = 0; bub.hidden = true; running = false; place(); msg(say, '', 'hand-pointing', 'Click a block. Watch the stage.'); });
+    root.querySelector('.sd-clear').addEventListener('click', function () { x = 0; rot = 90; big = 1; bub.hidden = true; running = false; place(); msg(say, '', 'hand-pointing', 'Tap a block. Watch the stage.'); });
   }
 
   /* ---------- C: two sprites and the green flag ---------- */
   function initSf(root) {
-    var on = [true, true], notes = ['C', 'G'], running = false;
+    var on = [true, true], who = ['Rocket', 'Alien'], says = ['Hello', 'Welcome'], running = false;
     root.innerHTML =
-      '<div class="sd-stage panel"><div class="scr back"><div class="floor"></div>' +
-      '<div class="sprite s0" style="transform:translate(110px,170px)">' + SPRITE() + '<span class="nm">Sprite 1</span></div>' +
-      '<div class="sprite s1" style="transform:translate(420px,170px)">' + SPRITE('alt') + '<span class="nm">Sprite 2</span></div></div></div>' +
+      '<div class="sd-stage panel"><div class="scr" style="' + window.CE_ART.backdrops.night.replace(/"/g, "&quot;") + '">' +
+      '<div class="sprite s0" style="transform:translate(110px,170px)">' + ACT('rocket') + '<div class="bub" hidden>Hello</div><span class="nm">Rocket</span></div>' +
+      '<div class="sprite s1" style="transform:translate(420px,170px)">' + ACT('alien') + '<div class="bub" hidden>Welcome</div><span class="nm">Alien</span></div></div></div>' +
       '<div class="sd-col"><div class="panel sd-script" style="height:auto;padding-bottom:20px"><div class="lbl"><span class="sl">Scripts</span><span class="lv">Tap a yellow block to remove it</span></div>' +
-      [0, 1].map(function (i) { return '<div class="sf-sc"><span class="sf-nm">Sprite ' + (i + 1) + '</span><div class="stack" data-i="' + i + '"></div></div>'; }).join('') + '</div>' +
-      '<div class="sd-acts"><button class="sd-go" type="button">' + ph('flag') + 'Click the green flag</button></div>' +
+      [0, 1].map(function (i) { return '<div class="sf-sc"><span class="sf-nm">' + who[i] + '</span><div class="stack" data-i="' + i + '"></div></div>'; }).join('') + '</div>' +
+      '<div class="sd-acts"><button class="sd-go" type="button">' + ph('flag') + 'Green flag</button></div>' +
       '<div class="sd-say panel"></div></div>';
     var say = root.querySelector('.sd-say'), goBtn = root.querySelector('.sd-go');
     function draw() {
       [0, 1].forEach(function (i) {
         var st = root.querySelector('.stack[data-i="' + i + '"]');
-        st.innerHTML = (on[i] ? '<button class="sblk hat tg" type="button" data-i="' + i + '">' + 'when ' + ph('flag') + ' clicked</button>' : '<div class="sblk gone">block removed</div>') + '<div class="sblk s">play note ' + notes[i] + '</div>';
+        st.innerHTML = (on[i] ? '<button class="sblk hat tg" type="button" data-i="' + i + '">' + 'when ' + ph('flag') + ' clicked</button>' : '<div class="sblk gone">block removed</div>') + '<div class="sblk s" style="--c:#9b6bff">say ' + says[i] + ' for 2 seconds</div>';
       });
     }
-    msg(say, '', 'hand-pointing', 'Click the green flag and watch both sprites.');
-    root.addEventListener('click', function (e) { var t = e.target.closest('.tg'); if (!t || running) return; on[+t.dataset.i] = false; draw(); msg(say, '', 'hand-pointing', 'You removed the yellow block. Now click the green flag.'); });
+    msg(say, '', 'hand-pointing', 'Tap the green flag and watch both sprites.');
+    root.addEventListener('click', function (e) { var t = e.target.closest('.tg'); if (!t || running) return; on[+t.dataset.i] = false; draw(); msg(say, '', 'hand-pointing', 'You removed the yellow block. Now tap the green flag.'); });
     goBtn.addEventListener('click', async function () {
       if (running) return; running = true; goBtn.disabled = true;
       var ran = [];
-      [0, 1].forEach(function (i) { if (on[i]) { ran.push(i); root.querySelector('.s' + i).classList.add('hopping', 'sing'); tone(notes[i]); } });
-      await wait(700);
-      [0, 1].forEach(function (i) { root.querySelector('.s' + i).classList.remove('hopping', 'sing'); });
+      [0, 1].forEach(function (i) { if (on[i]) { ran.push(i); root.querySelector('.s' + i).classList.add('hopping'); root.querySelector('.s' + i + ' .bub').hidden = false; } });
+      await wait(2000);
+      [0, 1].forEach(function (i) { root.querySelector('.s' + i).classList.remove('hopping'); root.querySelector('.s' + i + ' .bub').hidden = true; });
       var t;
       if (ran.length === 2) t = 'Both sprites ran. Both scripts start with when green flag clicked.';
-      else if (ran.length === 1) t = 'Only Sprite ' + (ran[0] + 1) + ' ran. The other script has no starting block.';
+      else if (ran.length === 1) t = 'Only the ' + who[ran[0]].toLowerCase() + ' ran. The other script has no starting block.';
       else t = 'Nothing happened. No script starts with when green flag clicked.';
       msg(say, 'win', 'flag', t);
       if (ran.length < 2) { on = [true, true]; await wait(2200); draw(); msg(say, '', 'hand-pointing', 'The blocks are back. Try removing a different one.'); }

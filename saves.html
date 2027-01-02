@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Saved work | Mr White</title><link rel="stylesheet" href="runner.css">
+<style>
+body{padding:24px 28px 60px}main{max-width:1180px;margin:0 auto;display:grid;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px}header h1{flex:1;font-size:36px;font-weight:800;letter-spacing:-.015em}
+.live{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:650}.live i{width:16px;height:16px;border-radius:50%;background:#e39a1f}.live.ok i{background:#25a86a}
+.box{padding:24px 26px;border-radius:20px;background:#fff}.box>p{font-size:19px;line-height:1.45;color:var(--ink2)}
+.tabs{display:flex;flex-wrap:wrap;gap:10px}.tabs button{--face:#fff}.tabs button.on{--face:var(--navy);--lip:var(--navy2);color:#fff}.tabs form{display:flex;gap:8px}.tabs input{width:210px;min-height:52px;padding:0 16px;border:2px solid var(--edge);border-radius:12px;font:600 19px var(--sans);color:var(--ink);background:#fff}
+table{margin-top:14px}td,th{padding:9px 10px}td{font-size:18px;vertical-align:middle}td b{font-weight:750}td.full{color:#15703d;font-weight:700}tr.go{cursor:pointer}tr.go:hover td{background:var(--soft)}td .dash{color:#9db0bd}
+.foot{display:flex;flex-wrap:wrap;gap:12px}.bad{--face:#fbe9e7;color:#7d1a14}
+#ov{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(6,24,40,.6)}#ov>div{width:min(640px,100%);max-height:100%;overflow:auto;padding:28px;border-radius:20px;background:#fff}#ov h2{font-size:30px;margin-bottom:6px}#ov ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}#ov li{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:var(--soft);font-size:19px}#ov li span{flex:1}#ov li button,#ov li a{min-height:46px;padding:0 16px;font-size:17px}#ov .foot{margin-top:20px}
+#say{padding:14px 18px;border-radius:12px;background:#fff3cf;font-size:19px;font-weight:650}
+</style></head>
+<body><main>
+  <header><h1>Saved work</h1><p class="live" id="live"><i></i><span>Connecting</span></p></header>
+  <p id="say" hidden></p>
+  <nav class="tabs" id="tabs"></nav>
+  <section class="box" id="list"></section>
+  <section class="box"><p>This work is only kept in this browser, on this laptop. Clearing your browsing data deletes it, so download a backup every so often. The file also lets you move everything to another computer.</p><div class="foot" style="margin-top:18px"><button type="button" class="main" id="down">Download a backup</button><button type="button" id="up">Load a backup</button><input type="file" id="file" accept=".json,application/json" hidden><button type="button" class="bad" id="del" hidden></button></div></section>
+</main>
+<script src="save-net.js"></script><script src="save-box.js"></script>
+<script>
+(function () {
+  'use strict';
+  var B = window.SAVEBOX, $ = function (i) { return document.getElementById(i); }, cur = null, CL = [], sure = 0;
+  var UNITS = { scene: ['Year 3 and 4', [[3, 'Lesson 3'], [4, 'Lesson 4'], [5, 'Lesson 5'], [6, 'Lesson 6']]], game: ['Year 5 and 6', [[3, 'Lesson 2'], [4, 'Lesson 3'], [7, 'Lesson 4'], [5, 'Lesson 5'], [6, 'Lesson 6']]] };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function say(t) { $('say').hidden = !t; $('say').textContent = t || ''; }
+  function when(t) { var d = new Date(t), day = new Date(); return (d.toDateString() === day.toDateString() ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
+  function res(w, l) { try { var r = JSON.parse(w.data['res' + l]).r; return [r.reduce(function (a, b) { return a + (b ? 1 : 0); }, 0), r.length]; } catch (e) { return null; } }
+  function live() { var on = B.state.on, n = cur ? B.here(cur) : 0; $('live').className = 'live' + (on ? ' ok' : ''); $('live').lastChild.textContent = on ? 'Ready' + (n ? ', ' + n + (n === 1 ? ' iPad' : ' iPads') + ' open' : '') : CL.length ? 'Connecting' : 'Add a class to start'; }
+  function draw() {
+    B.classes().then(function (l) {
+      CL = l; if (!l.some(function (c) { return c.id === cur; })) cur = l.length ? l[0].id : null; $('tabs').innerHTML = l.map(function (c) { return '<button type="button" data-c="' + c.id + '"' + (c.id === cur ? ' class="on"' : '') + '>' + esc(c.name) + '</button>'; }).join('') + '<form><input maxlength="30" autocomplete="off" placeholder="Add a class"><button type="submit">Add</button></form>';
+      live(); var c = l.filter(function (x) { return x.id === cur; })[0]; $('del').hidden = !c; if (c && !sure) $('del').textContent = 'Delete ' + c.name; if (!c) { $('list').innerHTML = '<p class="nil">Add a class here or from a lesson’s slides. Then the QR code on the slides saves that class’s work.</p>'; return; }
+      B.work().then(function (ws) {
+        ws = ws.filter(function (w) { return w.cid === cur && w.data; }).sort(function (a, b) { return a.n - b.n; }); var h = ''; Object.keys(UNITS).forEach(function (u) {
+          var l = ws.filter(function (w) { return w.u === u; }); if (!l.length) return; h += '<h2' + (h ? ' style="margin-top:26px"' : '') + '>' + UNITS[u][0] + '</h2><table><thead><tr><th>No.</th>' + UNITS[u][1].map(function (q) { return '<th>' + q[1] + '</th>'; }).join('') + '<th>Last saved</th></tr></thead><tbody>';
+          l.forEach(function (w) { h += '<tr class="go" data-k="' + esc(w.key) + '"><td><b>' + w.n + '</b></td>' + UNITS[u][1].map(function (q) { var r = res(w, q[0]); return r ? '<td class="' + (r[0] === r[1] ? 'full' : '') + '">' + r[0] + ' of ' + r[1] + '</td>' : '<td><span class="dash">Not tested</span></td>'; }).join('') + '<td>' + when(w.at) + '</td></tr>'; }); h += '</tbody></table>';
+        });
+        $('list').innerHTML = h ? '<p>Each lesson shows how many things on its list their program does when it runs. Tap a row to open their work.</p>' + h : '<p class="nil">Nothing saved for this class yet.</p>';
+      });
+    }).catch(function () { say('This browser won’t let the page store anything. Try it outside a private window.'); });
+  }
+  function open(key) {
+    B.work().then(function (ws) {
+      var w = ws.filter(function (x) { return x.key === key; })[0]; if (!w) return; var o = document.createElement('div'); o.id = 'ov';
+      o.innerHTML = '<div><h2>Number ' + w.n + '</h2><p>Last saved ' + when(w.at) + '</p><ul>' + UNITS[w.u][1].map(function (q) { return '<li><span>' + q[1] + '</span><button type="button" data-see="' + q[0] + '">Open</button></li>'; }).join('') + '</ul>' + (w.olds.length ? '<h2 style="margin-top:24px;font-size:24px">Earlier copies</h2><ul>' + w.olds.map(function (d, i) { return '<li><span>' + when(d.at) + '</span><button type="button" data-old="' + i + '">Go back to this</button></li>'; }).join('') + '</ul>' : '') + '<div class="foot"><button type="button" data-x="1">Close</button></div></div>';
+      o.addEventListener('click', function (e) { var b = e.target.closest('button'); if (e.target === o) { o.remove(); return; } if (!b) return; if (b.dataset.x) o.remove();
+        else if (b.dataset.see) { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('ce:view:') === 0) localStorage.removeItem(k); }); Object.keys(w.data).forEach(function (k) { localStorage.setItem('ce:view:' + w.u + ':' + k, w.data[k]); }); window.open('code-engine.html?u=' + w.u + '&l=' + b.dataset.see + '&v=1', '_blank'); }
+        else if (b.dataset.old) { B.older(key, +b.dataset.old).then(function () { o.remove(); say('Number ' + w.n + '’s earlier copy is back. They’ll get it next time they scan the code.'); draw(); }); } });
+      document.body.appendChild(o);
+    });
+  }
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (b) { cur = b.dataset.c; reset(); draw(); } });
+  $('tabs').addEventListener('submit', function (e) { e.preventDefault(); var v = e.target.querySelector('input').value.trim(); if (v) B.add(v).then(function (c) { cur = c.id; draw(); }); });
+  $('list').addEventListener('click', function (e) { var r = e.target.closest('tr.go'); if (r) open(r.dataset.k); });
+  $('down').onclick = function () { B.backup().then(function (t) { var a = document.createElement('a'), d = new Date(); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = 'Saved work ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.json'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); say('The backup’s in your downloads. Keep it somewhere safe.'); }); };
+  $('up').onclick = function () { $('file').click(); }; $('file').onchange = function () { var f = this.files[0], me = this; if (!f) return; f.text().then(B.load).then(function () { say('The backup’s loaded. Where there were two copies, the newer one was kept.'); draw(); }).catch(function () { say('That isn’t a backup from this page.'); }).then(function () { me.value = ''; }); };
+  function reset() { clearTimeout(sure); sure = 0; }
+  $('del').onclick = function () { var b = this; if (!sure) { b.textContent = 'Tap again to delete all their work'; sure = setTimeout(function () { sure = 0; draw(); }, 5000); return; } reset(); B.remove(cur).then(function () { cur = null; draw(); }); };
+  var t = 0; B.on(function (m) { live(); if (m.t === 'work' || m.t === 'classes') { clearTimeout(t); t = setTimeout(draw, 400); } }); setInterval(live, 15000);
+  if (!window.SAVENET.able) { say('This browser can’t save work. Use the full web address, starting https.'); return; } draw(); B.start();
+})();
+</script>
+</body></html>

@@ -81,3 +81,11 @@ button.sblk.hat:hover { background: rgba(255,255,255,.28); }
 .sc-sc { height: 356px; padding: 20px 24px; } .sc-sc .stack { margin: 0; gap: 6px; } .sc-sc .sblk { height: 48px; font-size: 26px; white-space: nowrap; }
 .sc-sc.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 18px 20px; } .sc-sc.two .stack { margin-top: 10px; } .sc-sc.two .sblk { font-size: 22px; line-height: 1.15; padding: 8px 14px; height: auto; min-height: 46px; white-space: normal; } .sc-one { min-width: 0; } .sc .sf-nm { font: 650 26px var(--sans); }
 .sc-b { transition: transform .2s var(--ease), background .2s; } .sc-b.run { transform: translateX(10px); background: rgba(255,255,255,.34); } .sc-b.sw { cursor: pointer; } .sc-b.sw:hover { background: rgba(255,255,255,.28); } .sc-b.pk { background: #fff; color: #0c1c2c; text-shadow: none; }
+/* the rocket and the alien in lessons 1 and 2 */
+.spr.act svg { width: 150px; height: 150px; display: block; }
+.sprite .rot { transition: transform .35s var(--ease); }
+/* code children can read from the carpet */
+.sc .sblk { height: 46px; font-size: 29px; }
+.sf .sblk { white-space: nowrap; }
+.sc .two .sblk { height: 42px; font-size: 27px; }
+.sc .two .sblk { height: auto; min-height: 40px; padding-top: 4px; padding-bottom: 4px; line-height: 1.12; font-size: 25px; }

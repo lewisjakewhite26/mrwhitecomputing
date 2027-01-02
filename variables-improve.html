@@ -19,6 +19,7 @@
 </div>
 <div class="area">
 <section class="part " data-name="Title">
+<img class="title-pic" src="img/lesson-catch.svg" alt="">
 <div class="panel title-panel"><p class="kick">Year 5 and 6 computing</p><h1>Test and improve</h1><p class="kick lab">We are learning to</p><p class="sub">test a game, fix what is wrong and say how well it works.</p></div>
 </section>
 
@@ -33,18 +34,18 @@
 </section>
 
 <section class="part " data-name="Find the bug: lives go up">
-<h2>Find the bug: lives go up</h2>
-<div class="split"><div><div class="code "><div class="blk se">if at the bottom then</div><div class="blk va i1">change lives by 1</div><div class="blk mo i1">go to the top at a random place</div></div><div class="card pp" data-s="1" style="margin-top:20px"><h3>The fix</h3><p>Change lives by -1. Without the minus, missing a star is a reward.</p></div></div><div class="vm" data-name="lives" data-start="3" data-btns="+1,set:3"></div></div>
+<h2>Debug it: lives go up</h2>
+<div class="split"><div><div class="code "><div class="blk se">if at the bottom then</div><div class="blk va i1">change lives by 1</div><div class="blk mo i1">go to the top</div></div><div class="card pp" data-s="1" style="margin-top:20px"><h3>The fix</h3><p>Change lives by -1. Without the minus, missing a star is a reward.</p></div></div><div class="vm" data-name="lives" data-start="3" data-btns="+1,set:3"></div></div>
 </section>
 
 <section class="part " data-name="Find the bug: the game never ends">
-<h2>Find the bug: the game never ends</h2>
-<div class="split"><div><div class="code "><div class="blk ev hat">when flag clicked</div><div class="blk va">set lives to 3</div><div class="blk va">if lives is 0 then</div><div class="blk va i1">end the game: game over</div><div class="blk co">forever</div><div class="blk mo i1">change y by -8</div></div></div><div><div class="card pp" data-s="1"><h3>What went wrong?</h3><p>The program checks lives once, at the start, when the value is 3.</p></div><div class="card pp" data-s="2" style="margin-top:22px"><h3>The fix</h3><p>Move the if inside forever, so the program keeps checking.</p></div></div></div>
+<h2>Debug it: the game never ends</h2>
+<div class="split"><div><div class="code "><div class="blk ev hat">when flag clicked</div><div class="blk va">set lives to 3</div><div class="blk va">if lives is 0 then</div><div class="blk va i1">end the game: game over</div><div class="blk co">forever</div><div class="blk mo i1">change y by -8</div></div></div><div><div class="card pp" data-s="1"><h3>What went wrong?</h3><p>The program checks the condition once, at the start, when lives is 3.</p></div><div class="card pp" data-s="2" style="margin-top:22px"><h3>The fix</h3><p>Move the if inside forever, so the program keeps checking.</p></div></div></div>
 </section>
 
 <section class="part mk" data-name="Make">
 <h2>Test and improve your game</h2>
-<div class="split"><div class="stps"><div class="stp pp" data-s="1"><span class="n">1</span><span>Scan the code. Use the same iPad as lesson 5.</span></div><div class="stp pp" data-s="2"><span class="n">2</span><span>Write three tests in your book, and what should happen in each.</span></div><div class="stp pp" data-s="3"><span class="n">3</span><span>Run your tests. Fix anything that goes wrong.</span></div><div class="stp pp" data-s="4"><span class="n">4</span><span>Swap iPads. Ask your partner what they’d change.</span></div><div class="stp pp" data-s="5"><span class="n">5</span><span>Tap Answer the questions to finish.</span></div></div>
+<div class="split"><div class="stps"><div class="stp pp" data-s="1"><span class="n">1</span><span>Scan the code. If your game isn’t there, tap Use the finished one.</span></div><div class="stp pp" data-s="2"><span class="n">2</span><span>Write three tests in your book, and say what should happen in each.</span></div><div class="stp pp" data-s="3"><span class="n">3</span><span>Run your tests and debug anything that goes wrong.</span></div><div class="stp pp" data-s="4"><span class="n">4</span><span>Swap iPads. Ask your partner what they’d change.</span></div><div class="stp pp" data-s="5"><span class="n">5</span><span>Tap Answer the questions to finish.</span></div></div>
 <div><p class="need"><b>YOU NEED</b>One iPad each</p>
 <div class="make2"><a class="qrlink" id="qr" href="code-engine.html?u=game&amp;l=6"></a><a class="bt" href="code-engine.html?u=game&amp;l=6">Show on the board</a></div>
 <div class="timer" data-time="1500"><span class="t">25:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div></div></div>
@@ -59,6 +60,12 @@
 <p class="exit-q">Your partner says the game is too easy. What is the best thing to do?</p>
 <div class="opts"><button class="opt yes" type="button">Change one value, then test it again<span class="tap">Tap to check</span><span class="res">Yes. If you change one thing, you know what made the difference.</span></button><button class="opt no" type="button">Change every value at once<span class="tap">Tap to check</span><span class="res">No. You wouldn’t know which change made the game harder.</span></button><button class="opt no" type="button">Tell them to play it properly<span class="tap">Tap to check</span><span class="res">No. Players who find problems are helping you improve it.</span></button></div>
 </section>
+<section class="part mk" data-name="Extra: coffee shop">
+<h2>Extra: coffee shop</h2>
+<div class="split"><div class="game"><img src="img/coffee-shop.webp" alt=""><p>Finished? Run a shop where you code everything you buy.</p></div>
+<div><p class="need"><b>YOU NEED</b>One iPad each</p>
+<div class="make2"><a class="qrlink" id="qrshop" href="coffee-shop-game.html"></a><a class="bt" data-over href="coffee-shop-game.html">Show on the board</a></div></div></div>
+</section>
 </div>
 <div class="foot">
   <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
@@ -69,9 +76,14 @@
 </div>
 <script src="lib/qrcode.min.js"></script>
 <script>
+(function () { var a = document.getElementById("qrshop"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
+</script>
+<script>
 (function () { var a = document.getElementById("qr"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
 </script>
 <script src="y56-lesson.js"></script>
 <script src="lesson-full.js"></script>
+<script src="lesson-extra.js"></script>
+<script src="save-net.js"></script><script src="save-box.js"></script><script src="save-slide.js"></script>
 </body>
 </html>

@@ -20,6 +20,7 @@
 </div>
 <div class="area">
 <section class="part " data-name="Title">
+<img class="title-pic" src="img/lesson-space.svg" alt="">
 <div class="panel title-panel"><p class="kick">Year 3 and 4 computing</p><h1>Fix the order</h1><p class="kick lab">We are learning to</p><p class="sub">find out why the order matters, and fix a script that is wrong.</p></div>
 </section>
 
@@ -50,7 +51,7 @@
 
 <section class="part mk" data-name="Make">
 <h2>Make: fix the order</h2>
-<div class="split"><div class="stps"><div class="stp pp" data-s="1"><span class="n">1</span><span>Scan the code. Read both scripts before you press anything.</span></div><div class="stp pp" data-s="2"><span class="n">2</span><span>Tell your partner what will go wrong, then press Green flag.</span></div><div class="stp pp" data-s="3"><span class="n">3</span><span>Fix the rocket’s script.</span></div><div class="stp pp" data-s="4"><span class="n">4</span><span>Fix the alien’s script, then run it again.</span></div></div>
+<div class="split"><div class="stps"><div class="stp pp" data-s="1"><span class="n">1</span><span>Scan the code. Read both scripts before you press anything.</span></div><div class="stp pp" data-s="2"><span class="n">2</span><span>Tell your partner what will go wrong, then press Green flag.</span></div><div class="stp pp" data-s="3"><span class="n">3</span><span>Debug the rocket’s script.</span></div><div class="stp pp" data-s="4"><span class="n">4</span><span>Debug the alien’s script, then run it again.</span></div></div>
 <div><p class="need"><b>YOU NEED</b>One iPad each</p>
 <div class="make2"><a class="qrlink" id="qr" href="code-engine.html?u=scene&amp;l=4"></a><a class="bt" href="code-engine.html?u=scene&amp;l=4">Show on the board</a></div>
 <div class="timer" data-time="1200"><span class="t">20:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div></div></div><div class="banner pp" data-s="5"><span data-ph="chat-circle"></span><span>Finished? Add a reply, so the rocket answers the alien.</span></div>
@@ -65,6 +66,12 @@
 <p class="exit-q">Two scripts have exactly the same blocks, but they do different things. Why?</p>
 <div class="opts"><button class="opt yes" type="button">The blocks are in a different order<span class="tap">Tap to check</span><span class="res">Yes. Changing the order of a sequence can change the outcome.</span></button><button class="opt no" type="button">One script is longer<span class="tap">Tap to check</span><span class="res">No. They have the same blocks, so they are the same length.</span></button><button class="opt no" type="button">Someone pressed the green flag twice<span class="tap">Tap to check</span><span class="res">No. That would run the same script again.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span><span>Next time you will change how your scene looks.</span></div>
 </section>
+<section class="part mk" data-name="Extra: theme park">
+<h2>Extra: theme park</h2>
+<div class="split"><div class="game"><img src="img/theme-park.webp" alt=""><p>Put the blocks in the right sequence to open each ride.</p></div>
+<div><p class="need"><b>YOU NEED</b>One iPad each</p>
+<div class="make2"><a class="qrlink" id="qrpark" href="park-game.html"></a><a class="bt" data-over href="park-board.html">Open the board</a></div></div></div>
+</section>
 </div>
 <div class="foot">
   <button class="nb" id="back" type="button" aria-label="Back"><span data-ph="arrow-left"></span></button>
@@ -75,11 +82,16 @@
 </div>
 <script src="lib/qrcode.min.js"></script>
 <script>
+(function () { var a = document.getElementById("qrpark"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
+</script>
+<script>
 (function () { var a = document.getElementById("qr"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
 </script>
 <script src="y34-lesson.js"></script>
 <script src="code-art.js"></script>
 <script src="y34-demos.js"></script>
 <script src="lesson-full.js"></script>
+<script src="lesson-extra.js"></script>
+<script src="save-net.js"></script><script src="save-box.js"></script><script src="save-slide.js"></script>
 </body>
 </html>

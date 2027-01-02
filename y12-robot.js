@@ -47,7 +47,7 @@
       // right-hand column
       var explore = !!L.explore, lock = !!L.lock, h = '';
       if (!explore) h += '<div class="panel rb-prog"><div class="rb-lbl"><span>' + (cfg.word === 'commands' ? 'Your commands' : 'Your program') + '</span><span class="rb-lv"></span></div><div class="rb-slots"></div></div>';
-      if (!lock) h += '<div class="panel rb-pad' + (explore ? ' big' : '') + '">' + cmds.map(function (k) { return '<button class="rb-cmd" type="button" data-k="' + k + '" style="--c:' + COL[k] + ';--b:var(--' + ({ F: 'fwd', B: 'bck', L: 'lft', R: 'rgt' })[k] + 'b)">' + ph(ICON[k]) + '<span class="t">' + NAME[k] + '</span></button>'; }).join('') + '</div>';
+      if (!lock) h += '<div class="panel rb-pad' + (explore ? ' big' : '') + '" style="grid-template-columns:repeat(' + cmds.length + ',1fr)">' + cmds.map(function (k) { return '<button class="rb-cmd" type="button" data-k="' + k + '" style="--c:' + COL[k] + ';--b:var(--' + ({ F: 'fwd', B: 'bck', L: 'lft', R: 'rgt' })[k] + 'b)">' + ph(ICON[k]) + '<span class="t">' + NAME[k] + '</span></button>'; }).join('') + '</div>';
       h += '<div class="rb-acts">' + (explore ? '' : '<button class="rb-go" type="button">' + ph('play') + 'Go</button>') + '<button class="rb-clear" type="button">' + ph('arrow-counter-clockwise') + (explore ? 'Start again' : 'Clear') + '</button><button class="rb-next" type="button" hidden>Next challenge' + ph('arrow-right') + '</button></div>';
       h += '<div class="panel rb-say' + (explore ? ' big' : '') + '"><span class="si"></span><span class="st"></span></div>';
       col.innerHTML = h; col.className = 'rb-col' + (explore ? ' explore' : '') + (lock ? ' lock' : '');

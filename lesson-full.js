@@ -16,8 +16,8 @@
   var box = null;
   function shut() { if (box) { box.remove(); box = null; } }
   D.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href*="code-engine.html"],a[href*="school-course.html"]'); if (!a) return; e.preventDefault(); shut();
-    box = D.createElement('div'); box.className = 'toolbox'; box.innerHTML = '<button type="button" class="tback">Back to the slides</button><iframe title="' + (/school-course/.test(a.href) ? 'Game' : 'Coding tool') + '" allow="fullscreen"></iframe>'; box.querySelector('iframe').src = a.href; box.querySelector('.tback').onclick = shut; D.body.appendChild(box);
+    var a = e.target.closest && e.target.closest('a[href*="code-engine.html"],a[href*="school-course.html"],a[data-over]'); if (!a) return; e.preventDefault(); shut();
+    box = D.createElement('div'); box.className = 'toolbox'; box.innerHTML = '<button type="button" class="tback">Back to the slides</button><iframe title="' + (/code-engine/.test(a.href) ? 'Coding tool' : 'Game') + '" allow="fullscreen"></iframe>'; box.querySelector('iframe').src = a.href; box.querySelector('.tback').onclick = shut; D.body.appendChild(box);
   });
   /* keys belong to the tool while it's open, so the slides don't move underneath it */
   addEventListener('keydown', function (e) { if (box) { if (e.key === 'Escape') shut(); e.stopImmediatePropagation(); } }, true);

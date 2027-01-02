@@ -83,6 +83,7 @@ h2 { margin: 0 0 6px; font-size: 22px; }
 .done h2 { font-size: 30px; margin: 12px 0 8px; }
 .hide { display: none !important; }
 .badroom { margin: 22px; padding: 22px; border-radius: 18px; background: #fff3ea; border: 1.5px solid var(--bck); font-size: 21px; font-weight: 600; line-height: 1.4; }
+#roomTag{display:flex;gap:8px;align-items:center}.jt,.jp{min-width:52px;height:52px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-weight:800;font-size:22px}.jt.on{background:var(--ink);color:#fff}.jp{font-size:18px;margin-left:10px}.pair.bigp{grid-template-columns:repeat(4,1fr);gap:14px}.pair.bigp button{height:92px;font-size:34px}
 </style>
 </head>
 <body>
@@ -102,7 +103,9 @@ h2 { margin: 0 0 6px; font-size: 22px; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   var q = new URLSearchParams(location.search);
   var STAGE = ({ coffee: 1, blocks: 1, robot: 1 })[q.get('s')] ? q.get('s') : 'coffee';
-  var ROOM = (q.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  /* one scan opens all three jobs. Each job still has its own board, and the buttons at the top move between them */
+  var ONE = q.get('one') === '1', CODES = { coffee: 'K7FE1', blocks: 'K7B2L', robot: 'K7R0B' };
+  var ROOM = ONE ? CODES[STAGE] : (q.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('ra:' + k) || 'null'); localStorage.setItem('ra:' + k, JSON.stringify(v)); } catch (e) { return null; } }
 
   /* ---------- the three stages ---------- */
@@ -141,22 +144,25 @@ h2 { margin: 0 0 6px; font-size: 22px; }
 
   var TITLES = { coffee: 'Make a cup of coffee', blocks: 'An algorithm for your partner', robot: 'An algorithm for a robot' };
   $('#title').textContent = TITLES[STAGE];
-  if (!ROOM) { $('#noRoom').classList.remove('hide'); $('#roomTag').textContent = 'No code'; $('#roomTag').className = 'room bad'; } else { $('#roomTag').textContent = 'Board code ' + ROOM; }
+  if (!ROOM) { $('#noRoom').classList.remove('hide'); $('#roomTag').textContent = 'No code'; $('#roomTag').className = 'room bad'; } else { $('#roomTag').textContent = ONE ? '' : 'Board code ' + ROOM; }
+  function tabs() { if (!ONE) return; $('#roomTag').innerHTML = ['coffee', 'blocks', 'robot'].map(function (k, i) { return '<button type="button" class="jt' + (k === STAGE ? ' on' : '') + '" data-go="' + k + '">' + (i + 1) + '</button>'; }).join('') + (S.pair ? '<button type="button" class="jp" data-go="pair">Pair ' + S.pair + '</button>' : ''); }
+  $('#roomTag').addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'pair') { S.pair = 0; store('pair', 0); draw(); return; } if (b.dataset.go !== STAGE) location.replace('robot-algorithm-tool.html?one=1&s=' + b.dataset.go); });
 
   /* ---------- drawing the page ---------- */
   function lookup(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
-  function pairPicker() {
-    var h = '<h2 class="pairh">Your pair number</h2><div class="pair">';
+  function pairPicker(first) {
+    if (ONE && !first) return '';
+    var h = '<h2 class="pairh">' + (first ? 'Tap your pair number' : 'Your pair number') + '</h2><div class="pair' + (first ? ' bigp' : '') + '">';
     for (var i = 1; i <= 16; i++) h += '<button type="button" data-pair="' + i + '" class="' + (S.pair === i ? 'on' : '') + '">' + i + '</button>';
     return h + '</div>';
   }
   function sendBar(can) {
     return '<div class="bar"><button class="btn go" type="button" id="send"' + (can && ROOM && S.pair ? '' : ' disabled') + '>' + ic('send') + 'Send to the board</button><button class="btn" type="button" id="clear">Start again</button></div>' +
-      (!S.pair ? '<p class="msg">Pick your pair number first.</p>' : '');
+      (!S.pair && !ONE ? '<p class="msg">Pick your pair number first.</p>' : '');
   }
   function drawCoffee() {
-    $('#left').innerHTML = '<h2>Step cards</h2><p class="sub">Tap a card to add it. Put the steps in the right order.</p><div class="bank">' + COFFEE.map(function (c) { return '<button class="card" type="button" data-add="' + c.id + '">' + ic(c.ic) + '<span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>';
-    var h = '<h2>Your algorithm</h2><p class="sub">Make each step exact enough for a robot.</p><ol class="alg">';
+    $('#left').innerHTML = '<h2>Step cards</h2><p class="sub">Tap the steps in order.</p><div class="bank">' + COFFEE.map(function (c) { return '<button class="card" type="button" data-add="' + c.id + '">' + ic(c.ic) + '<span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>';
+    var h = '<h2>Your algorithm</h2><p class="sub">Make each step exact.</p><ol class="alg">';
     S.list.forEach(function (s, i) {
       var c = lookup(COFFEE, s.id), pick = s.pick, o = c.ask ? c.o[pick] : null, exact = !c.ask || (o && o[1]);
       h += '<li class="step' + (exact && !c.silly ? ' ok' : '') + '"><div class="top"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(c.t) + '</span><span class="ctl">' +
@@ -186,28 +192,32 @@ h2 { margin: 0 0 6px; font-size: 22px; }
   }
   function drawBlocks() {
     var l = '<h2>Pick a job</h2><div class="jobs">' + EJOBS.map(function (j, i) { return '<button type="button" data-job="' + i + '" class="' + (S.job === i ? 'on' : '') + '">' + esc(j) + '</button>'; }).join('') + '</div>' +
-      '<h2>Blocks</h2><p class="sub">Tap a block to add it. Your partner will do exactly what the blocks say.</p><div class="palette">' + EVERYDAY.map(function (b) { return '<button class="blk" type="button" data-add="' + b.id + '" style="--c:' + b.c + '">' + ic(b.ic) + '<span>' + esc(b.t) + '</span></button>'; }).join('') + '</div>';
+      '<h2>Blocks</h2><p class="sub">Tap a block to add it.</p><div class="palette">' + EVERYDAY.map(function (b) { return '<button class="blk" type="button" data-add="' + b.id + '" style="--c:' + b.c + '">' + ic(b.ic) + '<span>' + esc(b.t) + '</span></button>'; }).join('') + '</div>';
     $('#left').innerHTML = l;
     $('#right').innerHTML = '<h2>Your algorithm</h2><p class="sub">' + esc(EJOBS[S.job]) + '</p>' + stackHtml(EVERYDAY) + (S.list.length >= EMAX ? '<p class="msg">That is the most blocks you can use.</p>' : '') + pairPicker() + sendBar(S.list.length >= 1);
   }
+  var ROBO = '<svg viewBox="0 0 124 124" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="rbt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe0ff"/></linearGradient></defs><ellipse cx="62" cy="68" rx="46" ry="46" fill="rgba(40,70,140,.18)" filter="blur(6px)"/><rect x="17" y="30" width="12" height="66" rx="6" fill="#5b6d92"/><rect x="95" y="30" width="12" height="66" rx="6" fill="#5b6d92"/><rect x="24" y="22" width="76" height="86" rx="26" fill="url(#rbt)" stroke="#fff" stroke-width="3"/><rect x="24" y="22" width="76" height="86" rx="26" fill="none" stroke="#9db8ee" stroke-width="1.5"/><rect x="36" y="38" width="52" height="36" rx="14" fill="#14233f"/><circle cx="51" cy="56" r="6" fill="#5fe3ff"/><circle cx="73" cy="56" r="6" fill="#5fe3ff"/><path d="M62 4 L74 24 L50 24 Z" fill="#ff7a59" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><rect x="46" y="88" width="32" height="8" rx="4" fill="#9db8ee"/></svg>';
   function gridHtml() {
     var j = RJOBS[S.job], bx = (runMsg && runMsg.pos) ? runMsg.pos : j.start, h = '<div class="grid" aria-label="The robot and the star">';
     for (var y = 0; y < 5; y++) for (var x = 0; x < 5; x++) {
       var inner = '';
       if (x === j.goal[0] && y === j.goal[1]) inner = '<span class="star">' + ic('star') + '</span>';
-      if (x === bx[0] && y === bx[1]) inner = '<span class="bot" style="display:inline-block;transform:rotate(' + (bx[2] * 90) + 'deg)">' + ic('fwd') + '</span>';
+      if (x === bx[0] && y === bx[1]) inner = '<span class="bot" style="display:inline-block;transform:rotate(' + (bx[2] * 90) + 'deg)">' + ROBO + '</span>';
       h += '<div>' + inner + '</div>';
     }
     return h + '</div>';
   }
   function drawRobot() {
     var l = '<h2>Pick a job</h2><div class="jobs">' + RJOBS.map(function (j, i) { return '<button type="button" data-job="' + i + '" class="' + (S.job === i ? 'on' : '') + '">Job ' + (i + 1) + '</button>'; }).join('') + '</div>' + gridHtml() +
-      '<p class="sub">The arrow is the robot. It faces the way the arrow points. Get it to the star.</p><h2>Blocks</h2><div class="palette">' + ROBOT.map(function (b) { return '<button class="blk" type="button" data-add="' + b.id + '" style="--c:' + b.c + '">' + ic(b.ic) + '<span>' + esc(b.t) + '</span></button>'; }).join('') + '</div>';
+      '<p class="sub">Get the robot to the star.</p><h2>Blocks</h2><div class="palette">' + ROBOT.map(function (b) { return '<button class="blk" type="button" data-add="' + b.id + '" style="--c:' + b.c + '">' + ic(b.ic) + '<span>' + esc(b.t) + '</span></button>'; }).join('') + '</div>';
     $('#left').innerHTML = l;
     $('#right').innerHTML = '<h2>Your algorithm</h2><p class="sub">Use ' + RMAX + ' blocks or fewer.</p>' + stackHtml(ROBOT) + '<div class="bar"><button class="btn" type="button" id="try"' + (S.list.length ? '' : ' disabled') + '>' + ic('play') + 'Try it</button></div>' +
       (runMsg && runMsg.t ? '<p class="msg ' + (runMsg.good ? 'good' : 'bad') + '">' + esc(runMsg.t) + '</p>' : '') + pairPicker() + sendBar(S.list.length >= 1);
   }
-  function draw() { if (S.sent) return drawSent(); ({ coffee: drawCoffee, blocks: drawBlocks, robot: drawRobot })[STAGE](); }
+  function draw() {
+    tabs(); if (ONE && !S.pair) { $('#left').classList.add('hide'); $('#right').innerHTML = pairPicker(true); $('#main').style.gridTemplateColumns = 'minmax(0,1fr)'; return; }
+    if (ONE && !S.sent) { $('#left').classList.remove('hide'); $('#main').style.gridTemplateColumns = ''; }
+    if (S.sent) return drawSent(); ({ coffee: drawCoffee, blocks: drawBlocks, robot: drawRobot })[STAGE](); }
   function drawSent() {
     $('#left').classList.add('hide');
     $('#right').innerHTML = '<div class="done">' + ic('check') + '<h2>Sent to the board</h2><p class="sub">Look at the board to see your algorithm.</p><button class="btn" type="button" id="again">Write another</button></div>';

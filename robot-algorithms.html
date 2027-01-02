@@ -20,7 +20,7 @@
 .al-joined { margin-top: 14px; font-size: 26px; color: var(--text2); min-height: 32px; }
 .al-right { position: relative; height: 650px; }
 .gal { height: 100%; overflow-y: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-content: start; padding-right: 6px; }
-.gal.big { grid-template-columns: repeat(2, 1fr); }
+.gal.big { height: 540px; grid-template-columns: repeat(2, 1fr); }
 .gal .empty { grid-column: 1 / -1; display: grid; place-items: center; height: 520px; border-radius: 28px; border: 2px dashed var(--line); font-size: 32px; color: var(--text3); text-align: center; padding: 40px; }
 .tile { position: relative; border-radius: 18px; overflow: hidden; background: #fff; border: 1.5px solid var(--line); cursor: pointer; align-self: start; }
 .tile img { display: block; width: 100%; height: auto; }
@@ -52,6 +52,7 @@
 
 <div class="area">
 <section class="part " data-name="Title">
+<img class="title-pic" src="img/lesson-robot-friends.webp" alt="">
   <div class="panel title-panel">
     <p class="kick">Year 1 and 2 computing</p>
     <h1>What is an algorithm?</h1>
@@ -94,7 +95,7 @@
     <div class="al-left">
       <h2>Make a cup of coffee</h2>
       <p class="big">Write steps a robot could follow with no guessing.</p>
-      <div class="al-qr"><div class="qrb" id="qr-coffee"></div><div><b>Code</b><span class="code" id="code-coffee"></span><small>Scan with your iPad.</small></div></div>
+      <div class="al-qr"><div class="qrb" id="qr-coffee"></div><div><b>Code</b><span class="code" id="code-coffee"></span><small>Scan once, then tap 1.</small></div></div>
       <div class="al-tools"><button type="button" data-clear="coffee">Clear all</button></div><div class="al-msg" data-msg="coffee"></div>
     </div>
     <div class="al-right"><div class="gal" data-gal="coffee"></div></div>
@@ -103,7 +104,7 @@
 
 <section class="part live" data-name="Could a robot follow it" data-room="coffee">
   <h2 style="margin-bottom:18px">Could a robot follow this?</h2>
-  <div class="al-split" style="grid-template-columns:380px 1fr">
+  <div class="al-split" style="grid-template-columns:380px 1fr;--gh:540px">
     <div class="al-left">
       <div class="card" style="margin-bottom:16px"><h3>Look for</h3><p>Is any step missing?</p><p>Are the steps in order?</p><p>Is every step exact?</p></div>
       <div class="banner" style="margin-top:0;font-size:30px"><span data-ph="eye"></span>Tap a picture to make it bigger.</div>
@@ -128,7 +129,7 @@
     <div class="al-left">
       <h2>An algorithm for your partner</h2>
       <p class="big">Choose a job. Build it with blocks. Your partner acts it out.</p>
-      <div class="al-qr"><div class="qrb" id="qr-blocks"></div><div><b>Code</b><span class="code" id="code-blocks"></span><small>Scan with your iPad.</small></div></div>
+      <div class="al-qr"><div class="qrb" id="qr-blocks"></div><div><b>Code</b><span class="code" id="code-blocks"></span><small>Tap 2 at the top. No need to scan again.</small></div></div>
       <div class="al-tools"><button type="button" data-clear="blocks">Clear all</button></div><div class="al-msg" data-msg="blocks"></div>
     </div>
     <div class="al-right"><div class="gal" data-gal="blocks"></div></div>
@@ -140,7 +141,7 @@
     <div class="al-left">
       <h2>Now write it for a robot</h2>
       <p class="big">Use the four robot blocks. Press Try it to check.</p>
-      <div class="al-qr"><div class="qrb" id="qr-robot"></div><div><b>Code</b><span class="code" id="code-robot"></span><small>Scan with your iPad.</small></div></div>
+      <div class="al-qr"><div class="qrb" id="qr-robot"></div><div><b>Code</b><span class="code" id="code-robot"></span><small>Tap 3 at the top. No need to scan again.</small></div></div>
       <div class="al-tools"><button type="button" data-clear="robot">Clear all</button></div><div class="al-msg" data-msg="robot"></div>
     </div>
     <div class="al-right"><div class="gal" data-gal="robot"></div></div>
@@ -190,7 +191,7 @@
     var code = ROOMS[k].code;
     var qe = document.getElementById('qr-' + k), ce = document.getElementById('code-' + k);
     if (ce) ce.textContent = code;
-    if (qe) { try { new QRCode(qe, { text: BASE + 'robot-algorithm-tool.html?s=' + k + '&room=' + code, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { qe.textContent = code; } }
+    if (qe) { try { new QRCode(qe, { text: BASE + 'robot-algorithm-tool.html?one=1&s=' + k, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { qe.textContent = code; } }
   });
   function gals(k) { return [].slice.call(document.querySelectorAll('[data-gal="' + k + '"]')); }
   function empties(k) { gals(k).forEach(function (g) { if (!g.querySelector('.tile') && !g.querySelector('.empty')) g.innerHTML = '<div class="empty">Pictures appear here when pairs press Send to the board.</div>'; }); }
@@ -248,5 +249,6 @@
 })();
 </script>
 <script src="lesson-full.js"></script>
+<script src="lesson-extra.js"></script>
 </body>
 </html>

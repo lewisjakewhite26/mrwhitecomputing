@@ -20,6 +20,7 @@
 
 <div class="area">
 <section class="part " data-name="Title">
+<img class="title-pic" src="img/lesson-catch.svg" alt="">
   <div class="panel title-panel">
     <p class="kick">Year 5 and 6 computing</p>
     <h1>Add a score</h1>
@@ -63,17 +64,17 @@
     </div>
     <div class="restart" data-restart></div>
   </div>
-  <div class="banner pp" data-s="4" style="position:absolute;left:0;right:0;bottom:0;margin:0;padding:16px 34px"><span data-ph="flag"></span>Always set your variables when the green flag is clicked.</div>
+  <div class="banner pp" data-s="4" style="position:absolute;left:0;right:0;bottom:0;margin:0;padding:16px 34px"><span data-ph="flag"></span>Set your variables before forever, because blocks inside it run again and again.</div>
 </section>
 
 <section class="part " data-name="Variables decide">
-  <h2>Variables help a program decide</h2>
+  <h2>A condition helps a program decide</h2>
   <div class="split">
     <div>
-      <div class="code pp" data-s="1"><div class="blk ev hat">when flag clicked</div><div class="blk va">set score to 0</div><div class="blk co">forever</div><div class="blk co i1">if score &gt; 9 then</div><div class="blk lo i2">say You win</div></div>
-      <p class="pp" data-s="2">The program keeps checking score.</p>
+      <div class="code pp" data-s="1"><div class="blk ev hat">when flag clicked</div><div class="blk va">set score to 0</div><div class="blk co">forever</div><div class="blk co i1">if score is 5 then</div><div class="blk lo i2">end the game: you win</div></div>
+      <p class="pp" data-s="2">The words <b>score is 5</b> are a condition. It’s true or false, and the program keeps checking it. Choosing what to do like this is called selection.</p>
     </div>
-    <div class="vm pp" data-s="1" data-name="score" data-start="8" data-btns="+1,set:0" data-cond="&gt;9"></div>
+    <div class="vm pp" data-s="1" data-name="score" data-start="3" data-btns="+1,set:0" data-cond="=5"></div>
   </div>
   <div class="banner pp" data-s="3"><span data-ph="brain"></span>Without a variable, the game could not remember how many stars you caught.</div>
 </section>
@@ -99,15 +100,15 @@
   <h2>Add a score to the star game</h2>
   <div class="split">
     <div class="stps">
-      <div class="stp pp" data-s="1"><span class="n">1</span><span>Scan the code with your iPad. The game already works, but it has no score.</span></div>
-      <div class="stp pp" data-s="2"><span class="n">2</span><span>Open the <span class="m">Star</span> script.</span></div>
-      <div class="stp pp" data-s="3"><span class="n">3</span><span>Flag clicked: set <span class="m">score</span> to 0.</span></div>
+      <div class="stp pp" data-s="1"><span class="n">1</span><span>Scan the code with your iPad. The star falls already, but nothing is counted.</span></div>
+      <div class="stp pp" data-s="2"><span class="n">2</span><span>Find the condition that ends the game. It’s there already.</span></div>
+      <div class="stp pp" data-s="3"><span class="n">3</span><span>Above forever: set <span class="m">score</span> to 0.</span></div>
       <div class="stp pp" data-s="4"><span class="n">4</span><span>Star touches the player: change <span class="m">score</span> by 1.</span></div>
-      <div class="stp pp" data-s="5"><span class="n">5</span><span>If <span class="m">score</span> = 5, end the game with a win.</span></div>
+      <div class="stp pp" data-s="5"><span class="n">5</span><span>Press Green flag and catch 5 stars to test it.</span></div>
     </div>
     <div>
-      <a class="qrlink" id="qr" href="code-engine.html?u=game&amp;l=3" style="display:block;width:fit-content;padding:20px;border-radius:20px;background:#fff"></a>
       <p class="need"><b>YOU NEED</b>One iPad each</p>
+      <div class="make2"><a class="qrlink" id="qr" href="code-engine.html?u=game&amp;l=3"></a><a class="bt" href="code-engine.html?u=game&amp;l=3">Show on the board</a></div>
       <div class="timer" data-time="1200"><span class="t">20:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div>
     </div>
   </div>
@@ -139,9 +140,11 @@
 </div>
 <script src="lib/qrcode.min.js"></script>
 <script>
-(function () { var a = document.getElementById("qr"); if (!a || !window.QRCode) return; new QRCode(a, { text: a.href, width: 230, height: 230, correctLevel: QRCode.CorrectLevel.M }); })();
+(function () { var a = document.getElementById("qr"); if (!a || !window.QRCode) return; new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
 </script>
 <script src="y56-lesson.js"></script>
 <script src="lesson-full.js"></script>
+<script src="lesson-extra.js"></script>
+<script src="save-net.js"></script><script src="save-box.js"></script><script src="save-slide.js"></script>
 </body>
 </html>

@@ -21,6 +21,7 @@
 
 <div class="area">
 <section class="part " data-name="Title">
+<img class="title-pic" src="img/lesson-robot-friends.webp" alt="">
   <div class="panel title-panel">
     <p class="kick">Year 1 and 2 computing</p>
     <h1>Forwards and backwards</h1>
@@ -34,7 +35,7 @@
     <div class="q pp" data-s="1"><span data-ph="arrow-up"></span>Which button moves the robot one square forwards?</div>
     <div class="q pp" data-s="2"><span data-ph="arrow-down"></span>Does Backwards turn the robot round?</div>
     <div class="q pp" data-s="3"><span data-ph="question"></span>What is a command?</div>
-    <div class="banner pp" data-s="4"><span data-ph="lightbulb"></span>Today we put commands in a list.</div>
+    <div class="banner pp" data-s="4"><span data-ph="lightbulb"></span>Today we turn an algorithm into a program.</div>
   </div>
 </section>
 <section class="part " data-name="A program">
@@ -45,12 +46,12 @@
       <div class="row3 pp" data-s="2"><span class="n">2</span><div><h3>Forwards</h3><p>The robot moves one more square.</p></div></div>
       <div class="row3 pp" data-s="3"><span class="n">3</span><div><h3>Backwards</h3><p>The robot moves one square back.</p></div></div>
     </div>
-    <div class="card pp" data-s="4"><h3>The robot does them in order</h3><p>It does command 1, then 2, then 3. It never skips ahead.</p></div>
+    <div class="card pp" data-s="4"><h3>Algorithm and program</h3><p>The steps in order are the algorithm. When we give them to the robot, they’re a program.</p></div>
   </div>
 </section>
 <section class="part " data-name="Predict">
   <h2>Where will the robot stop?</h2>
-  <div class="rb" data-cfg='{"levels": [{"start": [2, 3, 0], "prefill": "FFB", "lock": true, "guess": true, "max": 3}, {"start": [2, 3, 0], "prefill": "FFFB", "lock": true, "guess": true, "max": 4}, {"start": [2, 3, 0], "prefill": "FFBB", "lock": true, "guess": true, "max": 4}, {"start": [2, 2, 0], "prefill": "BFF", "lock": true, "guess": true, "max": 3}]}'></div>
+  <div class="rb" data-cfg='{"cmds": "FB", "levels": [{"start": [2, 3, 0], "prefill": "FFB", "lock": true, "guess": true, "max": 3}, {"start": [2, 3, 0], "prefill": "FFFB", "lock": true, "guess": true, "max": 4}, {"start": [2, 3, 0], "prefill": "FFBB", "lock": true, "guess": true, "max": 4}, {"start": [2, 2, 0], "prefill": "BFF", "lock": true, "guess": true, "max": 3}]}'></div>
 </section>
 <section class="part " data-name="Key words">
 <h2>Key words</h2>
@@ -58,7 +59,7 @@
 </section>
 <section class="part task" data-name="Task">
   <h2>Get the robot to the star</h2>
-  <div class="rb" data-cfg='{"levels": [{"start": [2, 3, 0], "goal": [2, 1], "max": 4, "prompt": "Reach the star."}, {"start": [1, 2, 0], "goal": [1, 0], "max": 3}, {"start": [3, 1, 0], "goal": [3, 3], "max": 3, "prompt": "The star is behind the robot."}, {"start": [2, 2, 0], "goal": [2, 1], "max": 4, "need": "FB", "prompt": "Use Forwards and Backwards in the same program."}]}'></div>
+  <div class="rb" data-cfg='{"cmds": "FB", "levels": [{"start": [2, 3, 0], "goal": [2, 1], "max": 4, "prompt": "Reach the star."}, {"start": [1, 2, 0], "goal": [1, 0], "max": 3}, {"start": [3, 1, 0], "goal": [3, 3], "max": 3, "prompt": "The star is behind the robot."}, {"start": [2, 2, 0], "goal": [2, 1], "max": 4, "need": "FB", "prompt": "Use Forwards and Backwards in the same program."}]}'></div>
 </section>
 <section class="part " data-name="Check">
 <p class="exit-q">The robot does Forwards, Forwards, Backwards. Where does it end?</p>
@@ -87,5 +88,6 @@
 <script src="y12-lesson.js"></script>
 <script src="y12-robot.js"></script>
 <script src="lesson-full.js"></script>
+<script src="lesson-extra.js"></script>
 </body>
 </html>

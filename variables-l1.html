@@ -20,6 +20,7 @@
 
 <div class="area">
 <section class="part " data-name="Title">
+<img class="title-pic" src="img/lesson-catch.svg" alt="">
   <div class="panel title-panel">
     <p class="kick">Year 5 and 6 computing</p>
     <h1>Introducing variables</h1>
@@ -99,6 +100,14 @@
   </div>
 </section>
 
+<section class="part mk" data-name="Play the runner">
+<h2>Play the runner</h2>
+<div class="split"><div class="game"><img src="img/runner.webp" alt=""><p>Answer five questions, then change one variable at a time. What does it do?</p></div>
+<div><p class="need"><b>YOU NEED</b>One iPad each</p>
+<div class="make2"><a class="qrlink" id="qrrun" href="runner.html"></a><a class="bt" data-over href="runner-board.html">Open the board</a></div>
+<div class="timer" data-time="900"><span class="t">15:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div></div></div>
+</section>
+
 <section class="part " data-name="Check your learning">
   <h2>Check your learning</h2>
   <div class="qs tight">
@@ -122,7 +131,12 @@
   <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
 </div>
 </div>
+<script src="lib/qrcode.min.js"></script>
+<script>
+(function () { var a = document.getElementById("qrrun"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
+</script>
 <script src="y56-lesson.js"></script>
 <script src="lesson-full.js"></script>
+<script src="lesson-extra.js"></script>
 </body>
 </html>

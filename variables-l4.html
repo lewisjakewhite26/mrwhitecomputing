@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Build it in Scratch | Variables in games | Mr White</title>
+<title>Build it from nothing | Variables in games | Mr White</title>
 <link rel="stylesheet" href="y56-lesson.css">
 </head>
 <body>
@@ -20,9 +20,10 @@
 
 <div class="area">
 <section class="part " data-name="Title">
+<img class="title-pic" src="img/lesson-catch.svg" alt="">
   <div class="panel title-panel">
     <p class="kick">Year 5 and 6 computing</p>
-    <h1>Build it in Scratch</h1>
+    <h1>Build it from nothing</h1>
     <p class="kick lab">We are learning to</p>
     <p class="sub">build a game with score and lives from a blank project.</p>
   </div>
@@ -35,13 +36,13 @@
     <div class="q pp" data-s="2"><span data-ph="minus"></span>Which block takes 1 life away?</div>
     <div class="q pp" data-s="3"><span data-ph="flag"></span>What goes wrong if you never set lives at the start?</div>
   </div>
-  <div class="banner pp" data-s="4"><span data-ph="lightbulb"></span>Today you use the same two variables with nothing built for you.</div>
+  <div class="banner pp" data-s="4"><span data-ph="lightbulb"></span>Today you use the same two variables, but nothing’s built for you.</div>
 </section>
 
 <section class="part " data-name="Same and different">
-  <h2 style="margin-bottom:22px">What is new in Scratch?</h2>
+  <h2 style="margin-bottom:22px">What’s new today?</h2>
   <div class="grid g2">
-    <div class="card pp" data-s="1" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="check-square" style="font-size:56px;line-height:1"></span><div><h3>The same</h3><p>You still set a variable, change it and check it with an if.</p></div></div><div class="card pp" data-s="2" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="cursor-click" style="font-size:56px;line-height:1"></span><div><h3>A blank project</h3><p>There is no game yet. You choose the sprites and write every script.</p></div></div><div class="card pp" data-s="3" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="tag" style="font-size:56px;line-height:1"></span><div><h3>You make the variable</h3><p>Open Variables and press Make a Variable before you can use it.</p></div></div><div class="card pp" data-s="4" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="list-checks" style="font-size:56px;line-height:1"></span><div><h3>No tick list</h3><p>You decide if it works, so test it after every script.</p></div></div>
+    <div class="card pp" data-s="1" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="check-square" style="font-size:56px;line-height:1"></span><div><h3>The same</h3><p>You still set a variable, change it and check a condition with an if.</p></div></div><div class="card pp" data-s="2" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="cursor-click" style="font-size:56px;line-height:1"></span><div><h3>A blank project</h3><p>There’s a star and a bomb, and neither does anything until you code it.</p></div></div><div class="card pp" data-s="3" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="tag" style="font-size:56px;line-height:1"></span><div><h3>You make the variable</h3><p>Tap Make a variable before you can use it.</p></div></div><div class="card pp" data-s="4" style="display:grid;grid-template-columns:70px 1fr;column-gap:22px"><span data-ph="list-checks" style="font-size:56px;line-height:1"></span><div><h3>No tick list</h3><p>You decide if it works, so test it after every script.</p></div></div>
   </div>
 </section>
 
@@ -50,8 +51,8 @@
   <div class="split">
     <table class="tbl pp" data-s="1">
       <tr><th>Variable</th><th>Starts at</th><th>Changes when</th></tr>
-      <tr class="pp" data-s="2"><td class="m">score</td><td>0</td><td>the star is clicked</td></tr>
-      <tr class="pp" data-s="3"><td class="m">lives</td><td>3</td><td>the bomb is clicked</td></tr>
+      <tr class="pp" data-s="2"><td class="m">score</td><td>0</td><td>the star is tapped</td></tr>
+      <tr class="pp" data-s="3"><td class="m">lives</td><td>3</td><td>the bomb is tapped</td></tr>
       <tr class="pp" data-s="4"><td>your own idea</td><td>?</td><td>?</td></tr>
     </table>
     <div class="qs tight">
@@ -65,16 +66,15 @@
   <h2>Build your game</h2>
   <div class="split">
     <div class="stps">
-      <div class="stp pp" data-s="1"><span class="n">1</span><span>A star. Clicking it changes <span class="m">score</span> by 1.</span></div>
-      <div class="stp pp" data-s="2"><span class="n">2</span><span>A bomb. Clicking it changes <span class="m">lives</span> by -1.</span></div>
-      <div class="stp pp" data-s="3"><span class="n">3</span><span>Both variables are set when the flag is clicked.</span></div>
-      <div class="stp pp" data-s="4"><span class="n">4</span><span>At 0 lives, say Game over and stop all.</span></div>
-      <div class="stp pp" data-s="5"><span class="n">5</span><span>Then add the variable from your plan.</span></div>
+      <div class="stp pp" data-s="1"><span class="n">1</span><span>Star: when it’s tapped, change <span class="m">score</span> by 1.</span></div>
+      <div class="stp pp" data-s="2"><span class="n">2</span><span>Bomb: when it’s tapped, change <span class="m">lives</span> by -1.</span></div>
+      <div class="stp pp" data-s="3"><span class="n">3</span><span>The green flag event sets both variables.</span></div>
+      <div class="stp pp" data-s="4"><span class="n">4</span><span>If <span class="m">lives</span> is 0, end the game.</span></div>
+      <div class="stp pp" data-s="5"><span class="n">5</span><span>Make them move, then add the variable from your plan.</span></div>
     </div>
     <div>
-      <p class="need"><b>YOU NEED</b>Scratch as a guest, no login</p>
-      <div class="code small"><div class="blk ev hat">when flag clicked</div><div class="blk va">set score to 0</div><div class="blk va">set lives to 3</div></div>
-      <div class="code small"><div class="blk ev hat">when this sprite clicked</div><div class="blk va">change score by 1</div></div>
+      <p class="need"><b>YOU NEED</b>One iPad each</p>
+      <div class="make2"><a class="qrlink" id="qr" href="code-engine.html?u=game&amp;l=7"></a><a class="bt" href="code-engine.html?u=game&amp;l=7">Show on the board</a></div>
       <div class="timer" data-time="1500"><span class="t">25:00</span><div class="bts"><button class="bt go" type="button"><span data-ph="play"></span>Start</button><button class="bt rs" type="button" aria-label="Reset the timer"><span data-ph="arrow-counter-clockwise"></span></button></div></div>
     </div>
   </div>
@@ -84,16 +84,16 @@
   <h2>Swap and test</h2>
   <div class="qs tight">
     <div class="q pp" data-s="1"><span data-ph="arrow-counter-clockwise"></span>Press the flag twice. Do both variables go back to the start?</div>
-    <div class="q pp" data-s="2"><span data-ph="plus"></span>Does one click change the value once?</div>
+    <div class="q pp" data-s="2"><span data-ph="plus"></span>Does one tap change the value once?</div>
     <div class="q pp" data-s="3"><span data-ph="heart"></span>What happens at 0 lives?</div>
-    <div class="q pp" data-s="4"><span data-ph="chat-circle"></span>Tell your partner one thing to fix.</div>
+    <div class="q pp" data-s="4"><span data-ph="chat-circle"></span>Tell your partner one thing to debug.</div>
   </div>
-  <div class="banner pp" data-s="5"><span data-ph="lightbulb"></span>Stuck? Tick the box next to the variable so you can watch its value.</div>
+  <div class="banner pp" data-s="5"><span data-ph="lightbulb"></span>Stuck? Watch the numbers at the top while you tap.</div>
 </section>
 
 <section class="part " data-name="Check">
 <p class="exit-q">Your score starts at 7 when you play again. What is missing?</p>
-<div class="opts"><button class="opt yes" type="button">set score to 0 when the flag is clicked<span class="tap">Tap to check</span><span class="res">Yes. Without it, the variable keeps the value from the last game.</span></button><button class="opt no" type="button">change score by 1 when the star is clicked<span class="tap">Tap to check</span><span class="res">No. That adds to the score. It does not clear the old one.</span></button><button class="opt no" type="button">A second variable called score<span class="tap">Tap to check</span><span class="res">No. One variable is enough. It needs a starting value.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: designing your own version of the star game.</div>
+<div class="opts"><button class="opt yes" type="button">set score to 0 when the flag is clicked<span class="tap">Tap to check</span><span class="res">Yes. Without it, the variable keeps the value from the last game.</span></button><button class="opt no" type="button">change score by 1 when the star is tapped<span class="tap">Tap to check</span><span class="res">No. That adds to the score. It does not clear the old one.</span></button><button class="opt no" type="button">A second variable called score<span class="tap">Tap to check</span><span class="res">No. One variable is enough. It needs a starting value.</span></button></div><div class="banner pp" data-s="1"><span data-ph="arrow-right"></span>Next time: designing your own version of the star game.</div>
 </section>
 </div>
 
@@ -104,7 +104,13 @@
   <button class="nb next" id="next" type="button"><span id="nextlab">Next</span><span data-ph="arrow-right"></span></button>
 </div>
 </div>
+<script src="lib/qrcode.min.js"></script>
+<script>
+(function () { var a = document.getElementById("qr"); if (a && window.QRCode) new QRCode(a, { text: a.href, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M }); })();
+</script>
 <script src="y56-lesson.js"></script>
 <script src="lesson-full.js"></script>
+<script src="lesson-extra.js"></script>
+<script src="save-net.js"></script><script src="save-box.js"></script><script src="save-slide.js"></script>
 </body>
 </html>
