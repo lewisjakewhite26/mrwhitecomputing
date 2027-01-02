@@ -125,6 +125,7 @@ window.HUB_DATA = [
       "n": 7,
       "extra": true,
       "t": "Mr White-bot Returns",
+      "img": "extra-returns.webp",
       "d": "Mr White-bot is back and wants to use the computers.",
       "href": "whitebot-returns.html",
       "ep": [
@@ -136,6 +137,7 @@ window.HUB_DATA = [
       "n": 8,
       "extra": true,
       "t": "Mr White-bot goes digital (Year 2)",
+      "img": "extra-year2.webp",
       "d": "A review of the whole unit on the board.",
       "href": "whitebot-journey.html",
       "ep": [
@@ -152,6 +154,7 @@ window.HUB_DATA = [
       "n": 9,
       "extra": true,
       "t": "Mr White-bot goes digital (Year 1)",
+      "img": "extra-year1.webp",
       "d": "The Year 1 version of the review, with simpler questions on the board.",
       "href": "whitebot-journey-y1.html",
       "ep": [],
@@ -269,6 +272,7 @@ window.HUB_DATA = [
       "n": 7,
       "extra": true,
       "t": "Send Me a Coffee",
+      "img": "extra-coffee.webp",
       "d": "Mr White is stuck on Lindisfarne and needs a coffee from Bamburgh.",
       "href": "coffee.html",
       "ep": [
@@ -404,6 +408,7 @@ window.HUB_DATA = [
       "n": 8,
       "extra": true,
       "t": "Let's go searching",
+      "img": "extra-search.webp",
       "d": "A catch-up round of Lessons 3 to 5: meet Google, DuckDuckGo and Ecosia, search for bat, Mars and jaguar, see how big the web is and how a crawler builds an index, compare searches around the world, learn the search secrets, then a first look at Mr Whiteflix.",
       "href": "extra.html",
       "ep": [],
@@ -413,6 +418,7 @@ window.HUB_DATA = [
       "n": 9,
       "extra": true,
       "t": "The Case of the First Result",
+      "img": "extra-first.webp",
       "d": "Why is something first on Google? Learn what an algorithm is, watch one score and sort websites, then work in pairs on iPads to find the search that gets a fact, a website or a photo to the top.",
       "href": "first-result.html",
       "ep": [
@@ -549,6 +555,7 @@ window.HUB_DATA = [
       "n": 0,
       "extra": true,
       "t": "Make a story",
+      "img": "extra-story.webp",
       "d": "Build a five-picture story in the storyboard app and play it back.",
       "href": "storyboard-lesson.html",
       "ep": [],
@@ -689,6 +696,7 @@ window.HUB_DATA = [
       "n": 0,
       "extra": true,
       "t": "Flipbook practice",
+      "img": "extra-flip.webp",
       "d": "Four practice flipbooks with less help each time: a wave, a bouncing ball and a UFO, then your own idea.",
       "href": "animation-ext.html",
       "ep": [
@@ -997,6 +1005,7 @@ window.HUB_DATA = [
       "n": 0,
       "extra": true,
       "t": "School courses",
+      "img": "school-library.webp",
       "d": "Write code to get a character across five rooms at school, then build a course for a friend.",
       "href": "school-course.html",
       "ep": [
@@ -1126,6 +1135,7 @@ window.HUB_DATA = [
       "n": 0,
       "extra": true,
       "t": "Theme park",
+      "img": "theme-park.webp",
       "d": "Answer five questions about sequences, then build a theme park and write the code for every ride.",
       "href": "park-board.html",
       "ep": [
@@ -1214,6 +1224,7 @@ window.HUB_DATA = [
       "n": 0,
       "extra": true,
       "t": "Runner",
+      "img": "runner.webp",
       "d": "Answer five questions about variables, then change them in a running and jumping game.",
       "href": "runner-board.html",
       "ep": [
@@ -1258,6 +1269,7 @@ window.HUB_DATA = [
       "n": 0,
       "extra": true,
       "t": "Python",
+      "img": "extra-python.webp",
       "d": "Change real code and watch the game change.",
       "href": "python.html",
       "ep": [
@@ -1269,6 +1281,7 @@ window.HUB_DATA = [
       "n": 0,
       "extra": true,
       "t": "Coffee shop",
+      "img": "coffee-shop.webp",
       "d": "Run a 3D coffee shop where you have to code everything you buy.",
       "href": "coffee-shop-game.html",
       "ep": [

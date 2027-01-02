@@ -1,0 +1,180 @@
+<!-- Draws the plastic pictures on the hub (img/unit-*.webp and img/extra-*.webp). Needs the full three package from npm; change the two paths in the import map to where it is. shoot(name, size, samples) gives a PNG. -->
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:A;src:url(/home/claude/mrwhitecomputing/lib/fonts/atkinson-next.woff2);font-weight:200 800}body{margin:0;background:#888;font-family:A}</style>
+<canvas id="c"></canvas><span style="font-weight:800">A</span>
+<script type="importmap">{"imports":{"three":"/tmp/three/node_modules/three/build/three.module.js","three/addons/":"/tmp/three/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+await document.fonts.load('800 40px A');
+const Y='#ffc21a',R='#f4523b',B='#2f6bff',S='#4cc0ff',G='#14b87c',N='#14283f',W='#ffffff',L='#dde7f0',P='#ff8db4',O='#ff8a1f',V='#7d5cff',GR='#8fa3b5';
+const cv=document.getElementById('c'),gl=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
+gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.toneMapping=T.NeutralToneMapping;gl.toneMappingExposure=1.08;
+const ENV=new T.PMREMGenerator(gl).fromScene(new RoomEnvironment(),.04).texture;
+let g;
+const mats={};function mat(c,o={}){const k=c+JSON.stringify(o);return mats[k]||(mats[k]=new T.MeshPhysicalMaterial({color:c,roughness:o.ro??.36,clearcoat:o.cc??.5,clearcoatRoughness:.25,transparent:!!o.op,opacity:o.op??1,emissive:o.em||(c==Y?'#ffb000':c),emissiveIntensity:o.em?(o.ei??.5):(c==Y?.42:c==W?.0:.07)}));}
+function add(geo,c,x,y,z,o={}){const m=new T.Mesh(geo,typeof c==='string'?mat(c,o):c);m.position.set(x,y,z);m.rotation.set(o.rx||0,o.ry||0,o.rz||0);m.castShadow=m.receiveShadow=true;(o.p||g).add(m);return m;}
+const Bx=(w,h,d,c,x,y,z,o={})=>add(new RoundedBoxGeometry(w,h,d,5,Math.min(o.r??.1,w/2.01,h/2.01,d/2.01)),c,x,y,z,o);
+function ext(shape,d,bev=.05){const e=new T.ExtrudeGeometry(shape,{depth:Math.max(.001,d-2*bev),bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelSegments:5,curveSegments:40,bevelOffset:-bev});e.center();return e;}
+function circ(r){const s=new T.Shape();s.absarc(0,0,r,0,Math.PI*2);return s;}
+/* round plate, axis up unless flat:false (then axis faces z) */
+function Cy(r,h,c,x,y,z,o={}){const e=ext(circ(r),h,o.b??Math.min(.07,h/2.2));if(!o.face)e.rotateX(-Math.PI/2);return add(e,c,x,y,z,o);}
+const Sp=(r,c,x,y,z,o={})=>add(new T.SphereGeometry(r,48,32),c,x,y,z,o);
+const Ca=(r,h,c,x,y,z,o={})=>add(new T.CapsuleGeometry(r,h,12,32),c,x,y,z,o);
+function Tu(pts,r,c,o={}){const cu=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'catmullrom',o.t??.4);return add(new T.TubeGeometry(cu,120,r,20),c,0,0,0,o);}
+function poly(a){const s=new T.Shape();a.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));s.closePath();return s;}
+function star(r,q=.5){const a=[];for(let i=0;i<10;i++){const k=i%2?r*q:r,t=Math.PI/2+i*Math.PI/5;a.push([Math.cos(t)*k,Math.sin(t)*k]);}return poly(a);}
+function rr(w,h,r){const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
+const arrow=s=>poly([[0,1],[.9,.05],[.38,.05],[.38,-.9],[-.38,-.9],[-.38,.05],[-.9,.05]].map(p=>[p[0]*s,p[1]*s]));
+const tick=s=>poly([[-.95,0],[-.6,.35],[-.25,0],[.65,.9],[1,.55],[-.25,-.7]].map(p=>[p[0]*s,p[1]*s]));
+const cross=s=>{const a=.27,b=.95,q=[[a,a],[b,a],[b,-a],[a,-a],[a,-b],[-a,-b],[-a,-a],[-b,-a],[-b,a],[-a,a],[-a,b],[a,b]],c=Math.SQRT1_2;return poly(q.map(p=>[(p[0]*c-p[1]*c)*s,(p[0]*c+p[1]*c)*s]));};
+const tri=s=>poly([[-.7*s,.9*s],[.95*s,0],[-.7*s,-.9*s]]);
+/* printed letters or pictures */
+function pic(w,h,fn,x,y,z,o={}){const c=document.createElement('canvas'),k=256;c.width=w*k;c.height=h*k;const q=c.getContext('2d');q.scale(k,k);fn(q,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.MeshPhysicalMaterial({map:t,transparent:true,roughness:.4,clearcoat:.3});const e=new T.Mesh(new T.PlaneGeometry(w,h),m);e.position.set(x,y,z);e.rotation.set(o.rx||0,o.ry||0,o.rz||0);e.receiveShadow=true;(o.p||g).add(e);return e;}
+const txt=(s,c,sz)=>(q,w,h)=>{q.fillStyle=c;q.font=`800 ${sz}px A`;q.textAlign='center';q.textBaseline='middle';q.fillText(s,w/2,h/2+sz*.06);};
+function grp(x,y,z,ry=0,rx=0,rz=0,p){const n=new T.Group();n.position.set(x,y,z);n.rotation.set(rx,ry,rz);(p||g).add(n);return n;}
+const rq=(q,c,x,y,w,h,r)=>{q.fillStyle=c;q.beginPath();q.roundRect(x,y,w,h,r);q.fill();};
+
+/* little robot used in three of the pictures */
+function robot(p,c,o={}){Bx(1.1,.95,.8,c,0,.95,0,{p,r:.24});Bx(1.35,1.05,1,W,0,2,0,{p,r:.32});Bx(1.08,.66,.1,N,0,2,.49,{p,r:.05});Ca(.085,.1,S,-.25,2.02,.55,{p,em:S});Ca(.085,.1,S,.25,2.02,.55,{p,em:S});Ca(.05,.25,GR,0,2.65,0,{p});Sp(.13,o.tip||R,0,2.87,0,{p});
+ Ca(.14,.42,c,-.74,.98+(o.up?.4:0),.05,{p,rz:o.up?-2.5:-.35});Ca(.14,.42,c,.74,.98,.05,{p,rz:.35});Ca(.17,.16,N,-.28,.3,.03,{p});Ca(.17,.16,N,.28,.3,.03,{p});Bx(.42,.2,.6,N,-.28,.11,.08,{p,r:.1});Bx(.42,.2,.6,N,.28,.11,.08,{p,r:.1});}
+
+const ART={
+ xreturns(){ // Mr White-bot at a keyboard with a padlock
+  const p=grp(-.9,0,-.2,.35);robot(p,S,{up:1});Bx(1.5,1.15,.6,Y,1.35,.62,.35,{r:.16});add(new T.TorusGeometry(.42,.12,20,50,Math.PI),GR,1.35,1.3,.35);Ca(.11,.22,N,1.35,.55,.66);Sp(.17,N,1.35,.76,.6);},
+ xyear2(){ // the robot with a keyboard
+  const p=grp(0,0,-.55,.2);robot(p,R,{up:1,tip:Y});Bx(3.2,.22,1.15,W,0,.13,1.35,{r:.1});for(let r=0;r<3;r++)for(let i=0;i<8;i++)Bx(.3,.14,.25,(r*3+i)%7==2?S:(r+i)%5==2?Y:L,-1.29+i*.368,.28,1.04+r*.31,{r:.045});},
+ xyear1(){ // the robot with a mouse
+  const p=grp(-.75,0,0,.3);robot(p,Y,{up:1});const m=grp(1.15,0,.7,-.35);const e=new T.SphereGeometry(.75,48,32);e.scale(.82,.62,1.22);add(e,R,0,.36,0,{p:m});Bx(.12,.24,.42,N,0,.77,-.4,{p:m,r:.06});Tu([[1.45,.3,-.1],[1.7,.1,-.9],[.9,.08,-1.5],[1.9,.08,-2]],.06,N);},
+ xcoffee(){ // a cup of coffee and a message
+  const cu=grp(-.55,0,0);add(new T.CylinderGeometry(.95,.7,2.3,70),W,0,1.15,0,{p:cu});add(new T.CylinderGeometry(.91,.79,.95,70).scale(1.025,1,1.025),R,0,1.2,0,{p:cu});Cy(1.04,.2,N,0,2.38,0,{p:cu});Cy(.9,.2,N,0,2.54,0,{p:cu});add(ext(star(.34,.52),.14,.05),Y,0,1.22,.87,{p:cu});
+  const m=grp(1.35,.85,.75,-.3,-.15);Bx(1.75,1.2,.16,S,0,0,0,{p:m,r:.08});const f=ext(poly([[-.84,.55],[.84,.55],[0,-.12]]),.1,.03);add(f,W,0,.2,.1,{p:m});},
+ xsearch(){ // a globe under a magnifying glass
+  Sp(1.45,S,-.35,1.6,-.3,{ro:.3});const gl2=(la,lo,w,h)=>{const d=new T.Vector3(Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo));const e=new T.SphereGeometry(.5,40,28);e.scale(w,h,.2);const m=add(e,G,-.35+d.x*1.42,1.6+d.y*1.42,-.3+d.z*1.42);m.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),d);};
+  gl2(.55,-.35,1.1,.75);gl2(.1,-.05,.55,.95);gl2(-.55,.35,.9,.55);gl2(.35,.95,.9,.8);gl2(-.35,-.85,.6,.7);gl2(1.1,.4,.9,.4);Cy(.8,.16,W,-.35,.08,-.3);
+  const m=grp(1.1,1.3,1.25,-.1,-.12);add(new T.TorusGeometry(.82,.16,28,90),R,0,0,0,{p:m});add(new T.CylinderGeometry(.77,.77,.07,70).rotateX(Math.PI/2),'#cfefff',0,0,0,{p:m,op:.3,ro:.05,cc:1});Ca(.17,.9,N,.95,-.95,0,{p:m,rz:Math.PI/4});},
+ xfirst(){ // first, second and third
+  [[0,1.9,Y,'1'],[-1.5,1.3,S,'2'],[1.5,.9,R,'3']].forEach(a=>{Bx(1.45,a[1],1.4,a[2],a[0],a[1]/2,0,{r:.1});pic(1,1,txt(a[3],a[2]==Y?'#14283f':'#fff',.85),a[0],a[1]/2,.71);});
+  Bx(1.25,.9,.16,W,0,2.38,0,{r:.07});Bx(1.25,.22,.19,N,0,2.74,0,{r:.07});Bx(.9,.12,.05,GR,0,2.42,.08,{r:.03});Bx(.9,.12,.05,GR,0,2.2,.08,{r:.03});Bx(1.15,.8,.16,W,-1.5,1.73,0,{r:.07});Bx(1.15,.2,.19,N,-1.5,2.05,0,{r:.07});Bx(.8,.11,.05,GR,-1.5,1.75,.08,{r:.03});Bx(1.15,.8,.16,W,1.5,1.33,0,{r:.07});Bx(1.15,.2,.19,N,1.5,1.65,0,{r:.07});Bx(.8,.11,.05,GR,1.5,1.35,.08,{r:.03});},
+ xstory(){ // a pop-up book
+  for(const s of[-1,1]){const q=grp(0,.12,0,0,0,s*.1);Bx(2.3,.14,3,R,s*1.18,-.05,0,{p:q,r:.05});Bx(2.15,.2,2.8,W,s*1.1,.1,0,{p:q,r:.05});}
+  Bx(1.05,.9,.8,Y,-.95,.9,-.5,{r:.05});add(ext(poly([[-.72,0],[.72,0],[0,.7]]),1,.05),R,-.95,1.68,-.5);Bx(.28,.5,.1,N,-.95,.7,-.08,{r:.04});Ca(.08,.5,O,1,.65,-.6);Sp(.5,G,1,1.35,-.6);Sp(.36,G,1.35,1.05,-.5);
+  const p=grp(.55,.35,.65,.2);p.scale.setScalar(.38);robot(p,S,{up:1});Sp(.26,'#ffe27a',.1,2.55,-.9,{em:Y,ei:.5});for(let i=0;i<4;i++)Bx(.9,.05,.08,GR,-1.15,.44,.35+i*.24,{r:.02,rz:-.1});},
+ xflip(){ // a flipbook with its pages curling over
+  const p=grp(0,0,0,.25);Bx(3.1,.5,2.3,W,0,.28,0,{p,r:.04});Bx(3.2,.1,2.4,N,0,.05,0,{p,r:.04});Bx(.5,.62,2.42,R,-1.5,.31,0,{p,r:.08});
+  for(let i=0;i<5;i++){const a=.16+i*.2;const q=grp(-1.25,.55,0,0,0,a,p);Bx(2.7,.035,2.2,i%2?L:W,1.35,0,0,{p:q,r:.015});Cy(.3,.06,R,1.85,.05,-.55+i*.27,{p:q,b:.02});}},
+ xpython(){ // a line of code and a rocket by a planet
+  Sp(1,V,-1,2.6,-1);add(new T.TorusGeometry(1.5,.1,16,90),O,-1,2.6,-1,{rx:1.25,ry:.25});
+  Bx(3.9,1.5,.3,N,.1,.78,.9,{r:.16,rx:-.12});[[-1.35,1.12,.75,S],[-.3,1.12,1,W],[.75,1.12,.7,Y],[-1.35,.74,1.1,G],[-.05,.74,1.1,W],[-1.35,.36,.6,S],[-.55,.36,.75,P]].forEach(a=>Bx(a[2],.17,.06,a[3],a[0]+a[2]/2-.25,a[1],1.06+(.74-a[1])*.12,{r:.06,rx:-.12}));
+  const q=grp(1.35,2.75,0,0,0,-.5);add(new T.CapsuleGeometry(.36,.7,16,48),W,0,0,0,{p:q});add(new T.ConeGeometry(.34,.55,60),R,0,.73,0,{p:q});Cy(.17,.1,S,0,.15,.35,{p:q,face:1});for(const s of[-1,1])add(ext(poly([[0,.35],[.35,-.2],[.35,-.45],[0,-.25]].map(a=>[a[0]*s,a[1]])),.13,.04),R,s*.45,-.4,0,{p:q});const f=new T.SphereGeometry(.2,40,24);f.scale(1,1.8,1);add(f,Y,0,-.85,0,{p:q,em:O,ei:.4});},
+
+ a1y12(){ // a computer, keyboard and mouse
+  Bx(3.5,2.3,.28,N,0,2.05,-.5,{r:.13});pic(3.16,1.96,(q,w,h)=>{q.fillStyle='#39a9ff';q.fillRect(0,0,w,h);q.fillStyle='#fff';q.beginPath();q.arc(.7,.62,.26,0,7);q.arc(1,.52,.34,0,7);q.arc(1.34,.64,.24,0,7);q.fill();q.fillStyle='#ffc21a';q.beginPath();q.arc(2.45,.62,.33,0,7);q.fill();q.fillStyle='#14b87c';q.beginPath();q.moveTo(0,1.5);q.quadraticCurveTo(.9,.85,1.8,1.45);q.quadraticCurveTo(2.5,1.05,3.2,1.4);q.lineTo(3.2,2);q.lineTo(0,2);q.fill();},0,2.05,-.352);
+  Bx(.5,.8,.3,GR,0,.6,-.58,{r:.08});Cy(.85,.16,L,0,.09,-.55);
+  Bx(3,.22,1.1,W,-.35,.13,1.15,{r:.1});for(let r=0;r<3;r++)for(let i=0;i<8;i++)Bx(.28,.14,.24,r==2&&i>1&&i<6?(i==2?L:null)||L:(r+i)%5==2?Y:L,-.35-1.2+i*.343,.28,.84+r*.3,{r:.045});
+  const m=grp(1.75,0,1.25,-.25);const e=new T.SphereGeometry(.42,48,32);e.scale(.82,.62,1.22);add(e,R,0,.2,0,{p:m});Bx(.07,.14,.24,N,0,.43,-.22,{p:m,r:.035});},
+ a1y34(){ // computers joined to a switch
+  const t=(x,z,ry,sc)=>{const p=grp(x,0,z,ry);Bx(1.55,1.1,.18,N,0,1.05,0,{p,r:.09});Bx(1.34,.88,.04,sc,0,1.05,.085,{p,r:.02,em:sc,ei:.25});Bx(.25,.4,.16,GR,0,.35,-.03,{p,r:.05});Cy(.42,.1,W,0,.06,0,{p});return p;};
+  t(-1.75,-.9,.25,S);t(.05,-1.5,0,G);t(1.85,-.9,-.25,P);
+  Bx(2.5,.55,1,W,0,.3,1,{r:.14});for(let i=0;i<5;i++){Bx(.27,.22,.1,N,-.8+i*.4,.25,1.48,{r:.03});Sp(.05,i<3?G:GR,-.8+i*.4,.46,1.48,{em:i<3?G:'#000'});}
+  Tu([[-1.75,.12,-.7],[-1.9,.08,.3],[-1.7,.08,1.7],[-.95,.1,2],[-.8,.25,1.55]],.075,R);Tu([[.05,.12,-1.3],[.05,.08,-.3],[0,.6,.45],[0,.6,.5]],.075,B);Tu([[1.85,.12,-.7],[2,.08,.3],[1.9,.08,1.75],[.3,.1,2.15],[0,.25,1.55]],.075,V);},
+ a1y56(){ // searching the web
+  const p=grp(-.25,0,-.3,.12,-.1);Bx(4.1,3,.26,W,0,1.6,0,{p,r:.16});Bx(4.1,.55,.3,N,0,2.84,0,{p,r:.14});[R,Y,G].forEach((c,i)=>Cy(.1,.08,c,-1.7+i*.3,2.84,.16,{p,face:1}));
+  Bx(2.9,.42,.12,L,-.35,2.2,.13,{p,r:.06});Bx(1.15,.95,.14,S,-1.2,1.3,.13,{p,r:.07});Bx(1.15,.95,.14,P,.05,1.3,.13,{p,r:.07});Bx(1.15,.95,.14,Y,1.3,1.3,.13,{p,r:.07});[[-1.2,1.1],[.05,1.1],[1.3,.8]].forEach(a=>Bx(a[1],.15,.1,GR,a[0],.62,.13,{p,r:.05}));
+  const m=grp(1.05,1.25,1.15,-.1,-.12);add(new T.TorusGeometry(.86,.16,28,90),R,0,0,0,{p:m});add(new T.CylinderGeometry(.8,.8,.07,70).rotateX(Math.PI/2),'#cfefff',0,0,0,{p:m,op:.35,ro:.05,cc:1});Ca(.17,.95,N,.98,-.98,0,{p:m,rz:Math.PI/4});},
+ a2y12(){ // paint
+  const s=new T.Shape();s.absellipse(0,0,2.05,1.5,0,Math.PI*2,false,0);const h=new T.Path();h.absarc(-1.15,-.72,.3,0,Math.PI*2,true);s.holes.push(h);const e=ext(s,.24,.08);e.rotateX(-Math.PI/2);add(e,W,-.1,.14,.2);
+  [[-1.4,-.15,R],[-.75,-.85,Y],[.25,-1.1,S],[1.2,-.65,V],[1.35,.3,P]].forEach((a,i)=>{const k=new T.SphereGeometry(.4,48,24);k.scale(1,.55,1);add(k,a[2],a[0],.27,a[1]+.2,{ro:.18,cc:1});const k2=new T.SphereGeometry(.17,32,20);add(k2,a[2],a[0]+.06,.47,a[1]+.16,{ro:.18,cc:1});});
+  const b=grp(.3,1.42,.75,.35,0,-.6);Ca(.13,2.1,N,0,.75,0,{p:b});add(new T.CylinderGeometry(.17,.19,.42,40),GR,0,-.55,0,{p:b,ro:.2});const t=new T.SphereGeometry(.25,40,28);t.scale(1,1.7,1);add(t,O,0,-.98,0,{p:b,ro:.25,cc:1});},
+ a2y34(){ // camera pointing at a clay figure
+  const c=grp(-1.25,0,.2,.95);Bx(1.9,1.2,.75,N,0,2.05,0,{p:c,r:.18});Bx(.7,.3,.5,N,-.1,2.72,0,{p:c,r:.1});Cy(.5,.35,GR,0,2.05,.5,{p:c,face:1});Cy(.4,.32,N,0,2.05,.66,{p:c,face:1});Cy(.27,.1,S,0,2.05,.8,{p:c,face:1,ro:.08,cc:1,b:.04});Cy(.15,.14,R,.6,2.7,0,{p:c});Bx(.3,.18,.06,Y,-.68,2.4,.37,{p:c,r:.03});
+  [[.55,.5],[-.55,.5],[0,-.65]].forEach(a=>{const v=new T.Vector3(a[0]*1.5,-1.4,a[1]*1.3),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.clone().normalize());const m=Ca(.09,1.5,GR,a[0]*.8,.78,a[1]*.7,{p:c});m.quaternion.copy(q);});
+  Cy(1.15,.2,W,1.35,.11,.75);const f=grp(1.35,.2,.75,-.5);Ca(.34,.5,R,0,.95,0,{p:f});Sp(.44,R,0,1.75,0,{p:f});Sp(.07,N,-.16,1.82,.4,{p:f});Sp(.07,N,.16,1.82,.4,{p:f});Ca(.13,.5,R,-.48,1.2,0,{p:f,rz:.9});Ca(.13,.5,R,.5,1.25,0,{p:f,rz:2.2});Ca(.16,.3,R,-.2,.33,0,{p:f});Ca(.16,.3,R,.2,.33,0,{p:f});
+  for(let i=0;i<3;i++)Bx(.66,.5,.06,[S,G,V][i],.25+i*.75,.28,2.15,{r:.03,rx:-.3});},
+ a2y56(){ // clapperboard
+  const p=grp(0,0,0,.12,-.08);Bx(3.5,2.1,.3,N,0,1.12,0,{p,r:.12});Bx(3.1,.1,.06,W,0,1.55,.15,{p,r:.03});Bx(.08,.75,.06,W,-.4,1.12,.15,{p,r:.03});Bx(3.1,.08,.06,W,0,.72,.15,{p,r:.03});add(ext(tri(.3),.12,.04),Y,-1,1.13,.19,{p});Bx(1.2,.14,.06,GR,.6,1.25,.15,{p,r:.03});Bx(.8,.14,.06,GR,.4,.95,.15,{p,r:.03});
+  const bar=(y,rz,x)=>{const q=grp(x,y,0,0,0,rz,p);Bx(3.5,.42,.34,W,1.75,0,0,{p:q,r:.07});for(let i=0;i<5;i++)add(ext(poly([[-.28,-.21],[.07,-.21],[.28,.21],[-.07,.21]]),.37,.02),i%2?N:R,.42+i*.68,0,0,{p:q});};bar(2.38,0,-1.75);bar(2.72,.36,-1.72);Cy(.13,.4,Y,-1.55,2.55,0,{p,face:1});
+  const m=grp(2.15,0,1,-.4);Cy(.5,.14,N,0,.08,0,{p:m});Ca(.07,1.1,GR,0,.72,0,{p:m});Ca(.33,.42,R,0,1.78,0,{p:m});[1.6,1.78,1.96].forEach(y=>add(new T.TorusGeometry(.335,.028,12,60).rotateX(Math.PI/2),N,0,y,0,{p:m}));},
+ s1y12(){ // robot on a mat of squares
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++)Bx(1.34,.2,1.34,(r+c)%2?W:'#bfe8dc',-1.4+c*1.4,.1,-1.4+r*1.4,{r:.06});
+  const p=grp(0,.2,0,.55);robot(p,Y,{up:1});
+  const ar=(x,z,ry,c)=>{const e=ext(arrow(.48),.16,.05);e.rotateX(-Math.PI/2);add(e,c,x,.29,z,{ry});};ar(0,1.4,-Math.PI/2,R);ar(1.4,1.4,0,R);
+  add(ext(star(.5,.52),.26,.08),O,1.4,.72,-1.4,{ry:.5});ar(1.4,0,0,R);},
+ s1y34(){ // two robots on a stage
+  Bx(4.9,.45,2.6,'#b65a2a',0,.22,.1,{r:.1});Bx(4.9,.12,2.6,'#e08a4a',0,.48,.1,{r:.05});Bx(4.6,3.3,.15,'#2b4fb8',0,2,-1,{r:.05});
+  for(const s of[-1,1])for(let i=0;i<4;i++)Ca(.2,2.5,R,s*(2.2-i*.27),2.05,-.6+(i%2)*.1);Bx(5,.5,.8,R,0,3.65,-.55,{r:.16});for(let i=0;i<7;i++){const e=ext(circ(.35),.2,.06);add(e,i%2?R:'#d63d28',-2.1+i*.7,3.38,-.16);}
+  let p=grp(-.85,.54,.35,.35);p.scale.setScalar(.78);robot(p,S,{up:1,tip:Y});p=grp(.9,.54,.45,-.4);p.scale.setScalar(.78);robot(p,G,{tip:P});},
+ s1y56(){ // arcade game with a score
+  const p=grp(0,0,0,-.15);const s=poly([[-1,0],[1,0],[1,1.15],[1.25,1.35],[1.1,1.65],[.55,1.8],[.2,3.1],[.75,3.25],[.75,3.9],[-1,3.9]]);
+  for(const x of[-1.3,1.3]){const e=ext(s,.2,.06);e.rotateY(-Math.PI/2);add(e,R,x,1.95,.125,{p});}
+  Bx(2.45,3.8,1.3,N,0,1.95,-.3,{p,r:.05});Bx(2.45,1.1,1.7,N,0,.58,.05,{p,r:.05});
+  const sc=grp(0,2.45,.5,0,-.26,0,p);Bx(2.3,1.5,.1,'#0b1730',0,0,-.05,{p:sc,r:.04});pic(2.1,1.35,(q,w,h)=>{q.fillStyle='#1a2b6d';q.fillRect(0,0,w,h);q.fillStyle='#fff';q.font='800 .3px A';q.textBaseline='top';q.fillText('Score',.12,.1);q.textAlign='right';q.fillStyle='#ffc21a';q.fillText('12',w-.12,.1);q.fillStyle='#ffc21a';const st=(x,y,r)=>{q.beginPath();for(let i=0;i<10;i++){const k=i%2?r*.5:r,t=-Math.PI/2+i*Math.PI/5;q.lineTo(x+Math.cos(t)*k,y+Math.sin(t)*k);}q.fill();};st(.55,.68,.16);st(1.5,.62,.16);st(1.02,.9,.16);rq(q,'#4cc0ff',.82,1.1,.4,.18,.06);},0,0,.01,{p:sc});
+  Bx(2.4,.55,.5,Y,0,3.58,.5,{p,r:.08});pic(1.9,.42,txt('STAR','#14283f',.42),0,3.58,.76,{p});
+  const d=grp(0,1.42,.98,0,.38,0,p);Bx(2.42,.16,.75,W,0,0,0,{p:d,r:.06});Ca(.06,.28,GR,-.65,.26,0,{p:d});Sp(.19,R,-.65,.55,0,{p:d});Cy(.17,.14,B,.25,.13,0,{p:d});Cy(.17,.14,G,.72,.13,-.05,{p:d});Bx(.7,.5,.08,GR,0,.55,.92,{p,r:.04});Bx(.07,.26,.06,N,-.12,.55,.96,{p,r:.02});
+  add(ext(star(.5,.52),.24,.08),Y,1.9,.5,1.5,{ry:-.3,rx:-.12});add(ext(star(.34,.52),.2,.07),Y,-1.95,.34,1.2,{ry:.3,rx:-.12});},
+ s2y12(){ // shapes sorted into trays
+  const tr=(x,c)=>{Bx(1.75,.16,2.5,c,x,.08,0,{r:.08});for(const s of[-1,1]){Bx(.14,.42,2.5,c,x+s*.82,.25,0,{r:.07});Bx(1.75,.42,.14,c,x,.25,s*1.18,{r:.07});}};
+  tr(-1.95,W);tr(0,W);tr(1.95,W);[[-.33,-.62],[.33,-.1],[-.3,.5]].forEach((a,i)=>{Sp(.36,R,-1.95+a[0],.5,a[1]);Bx(.6,.6,.6,Y,a[0],.46,a[1],{r:.1,ry:.3+i*.5});const e=ext(poly([[0,.44],[.45,-.34],[-.45,-.34]]),.5,.07);add(e,B,1.95+a[0],.56,a[1],{ry:-.3+i*.4});});Sp(.36,R,-1.95+.36,.5,.78);Bx(.6,.6,.6,Y,.4,.46,.82,{r:.1,ry:.1});},
+ s2y34(){ // yes and no branches
+  const nd=(x,y,sh,c)=>add(sh,c,x,y,0);const br=(a,b)=>Tu([[a[0],a[1],0],[a[0],(a[1]+b[1])/2+.12,0],[b[0],(a[1]+b[1])/2-.12,0],[b[0],b[1],0]],.09,W,{t:.3});
+  br([0,3.3],[-1.3,1.95]);br([0,3.3],[1.3,1.95]);br([-1.3,1.95],[-2,.6]);br([-1.3,1.95],[-.65,.6]);br([1.3,1.95],[.65,.6]);br([1.3,1.95],[2,.6]);
+  Cy(.6,.34,N,0,3.35,0,{face:1,b:.1});pic(.8,.8,txt('?','#fff',.85),0,3.35,.18);
+  Cy(.5,.32,G,-1.3,1.95,0,{face:1,b:.1});add(ext(tick(.26),.1,.03),W,-1.3,1.93,.19);Cy(.5,.32,R,1.3,1.95,0,{face:1,b:.1});add(ext(cross(.27),.1,.03),W,1.3,1.95,.19);
+  [-2,-.65,.65,2].forEach(x=>Cy(.5,.16,W,x,.09,0));Sp(.38,S,-2,.54,0);Bx(.62,.62,.62,V,-.65,.48,0,{r:.1,ry:.5});add(ext(star(.48,.52),.28,.08),O,.65,.6,0,{ry:.2});add(new T.ConeGeometry(.4,.78,60),P,2,.56,0);},
+ s2y56(){ // a table of numbers growing into a chart
+  Bx(4.5,.2,3.1,W,0,.1,0,{r:.08});for(let r=0;r<4;r++)for(let c=0;c<5;c++)Bx(.78,.1,.64,r==0||c==0?N:L,-1.72+c*.86,.22,-1.08+r*.72,{r:.04});
+  [[1,1,.6,S],[2,1,1.1,S],[3,1,1.7,S],[4,1,2.4,S],[1,2,.9,Y],[2,2,.5,Y],[3,2,1.2,Y],[4,2,1.6,Y],[1,3,.35,R],[2,3,.7,R],[3,3,.55,R],[4,3,.95,R]].forEach(a=>Bx(.58,a[2],.5,a[3],-1.72+a[0]*.86,.25+a[2]/2,-1.08+a[1]*.72,{r:.07}));},
+ u1y12(){ // letter keys
+  const k=(x,z,s,c,t,ry)=>{const p=grp(x,0,z,ry);Bx(1.55,.5,1.55,N,0,.25,0,{p,r:.14});Bx(1.3,.62,1.3,c,0,.66,0,{p,r:.2});pic(1,1,txt(s,t,.95),0,.976,0,{p,rx:-Math.PI/2});};
+  k(-1.75,.35,'a',Y,'#14283f',.1);k(0,0,'b',R,'#fff',-.06);k(1.75,.35,'c',W,'#14283f',-.12);Bx(3.3,.45,.95,N,-.1,.22,1.85,{r:.14});Bx(3.05,.5,.72,S,-.1,.55,1.85,{r:.16});
+  const q=grp(.9,1.9,-1.35,.3,0,.5);/* pencil */add(new T.CylinderGeometry(.2,.2,1.9,6),O,0,.35,0,{p:q});add(new T.CylinderGeometry(.2,.05,.5,40),'#f3d3a4',0,-.85,0,{p:q});add(new T.ConeGeometry(.07,.17,30).rotateX(Math.PI),N,0,-1.1,0,{p:q});add(new T.CylinderGeometry(.21,.21,.18,40),GR,0,1.35,0,{p:q});Ca(.19,.1,P,0,1.5,0,{p:q});},
+ u1y34(){ // a magazine page
+  const a=grp(-.55,0,-.25,.18,-.12);Bx(2.5,3.3,.14,W,0,1.68,0,{p:a,r:.05});Bx(2.1,.42,.1,R,0,2.95,.06,{p:a,r:.04});Bx(2.1,1.15,.1,S,0,2.02,.06,{p:a,r:.04});Sp(.2,Y,.62,2.25,.1,{p:a});add(ext(poly([[-1,-.4],[-.35,.35],[0,-.02],[.3,.2],[1,-.4]]),.08,.02),G,0,1.86,.13,{p:a});for(let i=0;i<4;i++){Bx(.95,.12,.06,GR,-.57,1.15-i*.24,.07,{p:a,r:.03});Bx(i==3?.6:.95,.12,.06,GR,i==3?.4:.57,1.15-i*.24,.07,{p:a,r:.03});}
+  const b=grp(1.45,0,.95,-.28,-.14);Bx(1.9,2.3,.14,V,0,1.18,0,{p:b,r:.05});add(ext(star(.6,.52),.16,.05),Y,0,1.45,.12,{p:b});Bx(1.4,.2,.08,W,0,.62,.07,{p:b,r:.04});Bx(1,.14,.08,W,0,.33,.07,{p:b,r:.04});},
+ u1y56(){ // solid shapes with arrows
+  Bx(4.2,.14,4.2,'#dfe8ff',0,.07,0,{r:.06});for(let i=-2;i<=2;i++){Bx(4,.03,.03,GR,0,.145,i*.9,{r:.01});Bx(.03,.03,4,GR,i*.9,.145,0,{r:.01});}
+  Bx(1.5,1.3,1.5,W,-.45,.8,-.35,{r:.06});const e=ext(poly([[-1,0],[1,0],[0,.95]]),1.75,.06);add(e,R,-.45,1.92,-.35);Bx(.4,.7,.1,B,-.45,.5,.42,{r:.04});Bx(.3,.3,.1,S,-.9,1,.42,{r:.03});
+  add(new T.ConeGeometry(.55,1.2,60),G,1.35,1.1,-.95);add(new T.CylinderGeometry(.12,.12,.5,30),O,1.35,.35,-.95);
+  const ax=(d,c)=>{const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...d)),o=[1.1,.55,1.25];const m=Ca(.07,.95,c,o[0]+d[0]*.55,o[1]+d[1]*.55,o[2]+d[2]*.55);m.quaternion.copy(q);const n=add(new T.ConeGeometry(.19,.4,40),c,o[0]+d[0]*1.2,o[1]+d[1]*1.2,o[2]+d[2]*1.2);n.quaternion.copy(q);};ax([1,0,0],Y);ax([0,1,0],V);ax([0,0,1],P);Sp(.15,W,1.1,.55,1.25);},
+ u2y12(){ // a rocket moving up, frame by frame
+  const rk=(x,y,o)=>{const p=grp(x,y,0,0,0,-.35);const z=o?{p,op:o,ro:.5}:{p};const c=new T.CapsuleGeometry(.5,.95,16,48);c.scale(1,1,1);add(c,W,0,0,0,z);const n=new T.ConeGeometry(.47,.75,60);add(n,R,0,1,0,z);if(!o){Cy(.24,.12,S,0,.25,.5,{p,face:1});add(new T.TorusGeometry(.25,.06,16,50),N,0,.25,.52,{p});}for(const s of[-1,1])add(ext(poly([[0,.45],[.45,-.3],[.45,-.6],[0,-.35]].map(a=>[a[0]*s,a[1]])),.16,.05),R,s*.62,-.55,0,z);if(!o){const f=new T.SphereGeometry(.28,40,24);f.scale(1,1.9,1);add(f,Y,0,-1.15,0,{p,em:O,ei:.5});}};
+  rk(.95,2.6);
+  const bl=(x,y,c,w)=>{Bx(w,.62,.7,c,x,y,.6,{r:.12});};bl(-1.35,.35,B,2.1);bl(-1.35,1.03,G,2.1);bl(-1.35,1.71,Y,2.1);add(ext(tri(.2),.08,.03),G,-2,1.71,.98);[1.03,.35].forEach(y=>{const e=ext(arrow(.2),.08,.03);add(e,W,-2,y,.98);Bx(1,.12,.06,W,-1.1,y,.95,{r:.03});});Bx(1,.12,.06,N,-1.1,1.71,.95,{r:.03});
+  for(const a of[[.25,.38,.1,.42],[.75,.3,-.15,.34],[-.05,.25,-.5,.3],[1.25,.25,.15,.27]])Sp(a[3],W,a[0]+.15,a[3]*.9,a[2],{ro:.8,cc:0});},
+ u2y34(){ // flag button and arrow keys
+  Bx(1.9,.45,1.9,N,-1.3,.22,-.1,{r:.16});Cy(.82,.5,W,-1.3,.6,-.1,{b:.14});const f=grp(-1.3,.84,-.1,.35);Ca(.07,1.5,N,-.35,.8,0,{p:f});const fs=new T.Shape();fs.moveTo(0,0);fs.bezierCurveTo(.4,.2,.7,-.2,1.15,.05);fs.lineTo(1.15,.8);fs.bezierCurveTo(.7,.55,.4,.95,0,.75);fs.closePath();add(ext(fs,.14,.04),G,.28,1.28,0,{p:f});
+  const k=(x,z,r,c)=>{Bx(1.02,.4,1.02,N,x,.2,z,{r:.12});Bx(.86,.44,.86,c,x,.5,z,{r:.14});const e=ext(arrow(.26),.08,.03);e.rotateX(-Math.PI/2);add(e,c==W?N:W,x,.75,z,{ry:r});};k(1.35,-.5,0,R);k(.27,.6,Math.PI/2,W);k(1.35,.6,Math.PI,W);k(2.43,.6,-Math.PI/2,W);},
+ u2y56(){ // quiz buttons
+  const b=(x,z,c,s)=>{Cy(1.05,.45,N,x,.23,z,{b:.12});const e=new T.SphereGeometry(.84,60,40,0,7,0,Math.PI/2);e.scale(1,.72,1);add(e,c,x,.42,z,{cc:1,ro:.2});};b(-1.25,.75,G);b(1.25,.75,R);
+  const t=ext(tick(.42),.16,.05);const q=grp(-1.25,1.07,.87,0,-1.3);add(t,W,0,0,0,{p:q});const q2=grp(1.25,1.07,.87,0,-1.3);add(ext(cross(.42),.16,.05),W,0,0,0,{p:q2});
+  const p=grp(0,0,-1.1,0,-.08);Bx(3.7,2.1,.26,W,0,2,0,{p,r:.14});Bx(2.9,.28,.1,N,0,2.6,.12,{p,r:.05});Bx(1.45,.62,.12,S,-.82,1.72,.12,{p,r:.06});Bx(1.45,.62,.12,Y,.82,1.72,.12,{p,r:.06});Bx(.22,1,.2,GR,-1.2,.5,0,{p,r:.05});Bx(.22,1,.2,GR,1.2,.5,0,{p,r:.05});}
+};
+const fade=(x,y)=>{const e=Math.min(x,1-x,y,1-y)/.13;const t=Math.min(1,Math.max(0,e));return t*t*(3-2*t);};
+window.IDS=Object.keys(ART);
+let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+window.shoot=async function(id,size,N1){
+ const sc=new T.Scene();sc.environment=ENV;sc.environmentIntensity=.55;g=new T.Group();sc.add(g);ART[id]();
+ const box=new T.Box3().setFromObject(g),ce=box.getCenter(new T.Vector3()),sp=box.getBoundingSphere(new T.Sphere()).radius;
+ const flat=box.max.y<1.4;const dir=new T.Vector3(.52,flat?.95:.5,1).normalize();
+ const cam=new T.PerspectiveCamera(20,1,1,200);cam.position.copy(ce).addScaledVector(dir,sp/Math.sin(10*Math.PI/180)*1.0);cam.lookAt(ce);
+ cam.updateMatrixWorld();g.updateMatrixWorld(true);let x0=9,x1=-9,y0=9,y1=-9;const vv=new T.Vector3();g.traverse(m=>{if(!m.isMesh)return;const a=m.geometry.attributes.position;for(let i=0;i<a.count;i+=1){vv.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld).project(cam);x0=Math.min(x0,vv.x);x1=Math.max(x1,vv.x);y0=Math.min(y0,vv.y);y1=Math.max(y1,vv.y);}});
+ {const k=.80*2/Math.max(x1-x0,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2,f=size/k;cam.setViewOffset(size,size,(cx+1)/2*size-f/2,(1-cy)/2*size-f/2,f,f);}
+ const key=new T.DirectionalLight('#fff3e2',2.1),dome=new T.DirectionalLight('#eaf3ff',1.5);for(const l of[key,dome]){l.castShadow=true;l.shadow.mapSize.set(1024,1024);Object.assign(l.shadow.camera,{left:-sp*1.5,right:sp*1.5,top:sp*1.5,bottom:-sp*1.5,near:.1,far:60});l.shadow.bias=-.0008;l.shadow.normalBias=.03;l.target.position.copy(ce);sc.add(l,l.target);}
+ const fl=new T.Mesh(new T.PlaneGeometry(200,200).rotateX(-Math.PI/2),new T.ShadowMaterial({color:'#000',opacity:1}));fl.receiveShadow=true;fl.position.y=-.001;sc.add(fl);
+ gl.setSize(size,size,false);gl.setClearColor(0,0);const A=new Float32Array(size*size*4),Sh=new Float32Array(size*size),px=new Uint8Array(size*size*4),c=gl.getContext();
+ const objs=[];g.traverse(m=>{if(m.isMesh)objs.push(m);});const ghost=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+ for(let i=0;i<N1;i++){
+  key.position.copy(ce).add(new T.Vector3(-9+(rnd()-.5)*5,15+(rnd()-.5)*4,8+(rnd()-.5)*5));
+  const th=rnd()*6.283,u=Math.sqrt(.12+rnd()*.88),s=Math.sqrt(1-u*u);dome.position.copy(ce).add(new T.Vector3(Math.cos(th)*s*18,u*18,Math.sin(th)*s*18));
+  fl.visible=false;gl.render(sc,cam);c.readPixels(0,0,size,size,c.RGBA,c.UNSIGNED_BYTE,px);for(let k=0;k<A.length;k++)A[k]+=px[k];
+  fl.visible=true;const keep=objs.map(m=>m.material);objs.forEach(m=>m.material=ghost);gl.render(sc,cam);objs.forEach((m,j)=>m.material=keep[j]);c.readPixels(0,0,size,size,c.RGBA,c.UNSIGNED_BYTE,px);for(let k=0;k<Sh.length;k++)Sh[k]+=px[k*4+3];
+  if(i%8==0)await new Promise(r=>setTimeout(r));
+ }
+ const o=document.createElement('canvas');o.width=o.height=size;const q=o.getContext('2d'),im=q.createImageData(size,size);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){const a=((size-1-y)*size+x),t=(y*size+x)*4,al=A[a*4+3]/N1/255,sh=Math.min(.62,Math.max(0,Sh[a]/N1/255-.03)*.8)*(1-al)*fade(x/size,y/size),oa=al+sh;
+  /* soft dark under the object, colour comes through */
+  im.data[t]=oa?(A[a*4]/N1+8*sh)/oa:0;im.data[t+1]=oa?(A[a*4+1]/N1+20*sh)/oa:0;im.data[t+2]=oa?(A[a*4+2]/N1+40*sh)/oa:0;im.data[t+3]=oa*255;}
+ q.putImageData(im,0,0);sc.remove(g);return o.toDataURL('image/png');
+};
+window.ready=1;
+</script>
