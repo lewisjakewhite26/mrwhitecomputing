@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One evening, sheet to print | Mr White</title>
+<style>
+  @font-face { font-family: "Atkinson Hub"; src: url(lib/fonts/atkinson-next.woff2) format("woff2"); font-weight: 200 800; }
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #dbe5ec; color: #000; font: 500 12.5pt/1.35 "Atkinson Hub", Arial, sans-serif; }
+  .bar { max-width: 210mm; margin: 18px auto; padding: 0 12px; display: flex; justify-content: space-between; gap: 12px; }
+  .bar a, .bar button { font: 700 17px "Atkinson Hub", Arial, sans-serif; min-height: 50px; padding: 0 22px; border-radius: 14px; border: 0; background: #fff; color: #0d2b3e; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+  .bar button { background: #2b57e6; color: #fff; }
+  .page { width: 210mm; height: 297mm; margin: 0 auto 30px; background: #fff; padding: 13mm 14mm 12mm; display: flex; flex-direction: column; gap: 5.5mm; }
+  header { display: grid; grid-template-columns: 1fr 52mm; gap: 2mm 8mm; align-items: end; border-bottom: .8mm solid #000; padding-bottom: 3.5mm; }
+  h1 { font-size: 27pt; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .dt { display: flex; align-items: end; gap: 2mm; font-weight: 700; } .dt i { flex: 1; border-bottom: .35mm solid #000; height: 7mm; }
+  .lo { grid-column: 1 / -1; font-size: 12.5pt; }
+  .who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .who div { display: grid; grid-template-columns: 15mm 1fr; gap: 2.5mm; align-items: center; line-height: 1.2; font-size: 11.5pt; } .who img { width: 15mm; height: 15mm; object-fit: contain; filter: grayscale(1) contrast(1.05); } .who b { display: block; font-size: 13pt; font-weight: 800; }
+  section { display: flex; flex-direction: column; flex: var(--f, 3); min-height: 0; }
+  h2 { font-size: 14pt; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; display: grid; grid-template-columns: 7mm 1fr; }
+  section > p, .tk { margin: 1.2mm 0 0 7mm; }
+  .tk { display: flex; gap: 12mm; font-weight: 700; } .tk span { display: flex; align-items: center; gap: 2.5mm; } .tk i { width: 6mm; height: 6mm; border: .5mm solid #000; border-radius: 1.2mm; }
+  .ln { flex: 1; margin-left: 7mm; display: flex; flex-direction: column; } .ln i { flex: 1; max-height: 10mm; border-bottom: .3mm solid #666; }
+  @media print { body { background: #fff; } .bar { display: none; } .page { margin: 0; } }
+</style>
+</head>
+<body>
+<div class="bar"><a href="index.html#/t/s1/y56">Back to the unit</a><button type="button" onclick="window.print()">Print</button></div>
+<main class="page">
+  <header><h1>One evening</h1><div class="dt">Date<i></i></div><p class="lo">I can spot when a joke has turned into bullying, and say what to do about it.</p></header>
+  <div class="who">
+    <div><img src="img/evening-reece.webp" alt=""><p><b>{reece}</b>posted the photo</p></div>
+    <div><img src="img/evening-toby.webp" alt=""><p><b>{toby}</b>laughed at it</p></div>
+    <div><img src="img/evening-maya.webp" alt=""><p><b>{maya}</b>didn’t say anything</p></div>
+    <div><img src="img/evening-sam.webp" alt=""><p><b>{sam}</b>was in the photo</p></div>
+  </div>
+  <section style="--f:3.1"><h2><span>1</span>Was it a joke or was it bullying? How do you know?</h2><div class="tk"><span><i></i>A joke</span><span><i></i>Bullying</span></div><div class="ln"><i></i><i></i><i></i><i></i></div></section>
+  <section style="--f:3.4"><h2><span>2</span>Choose {reece}, {toby} or {maya}. What could they have done, and how would it have changed {sam}’s evening?</h2><div class="ln"><i></i><i></i><i></i><i></i><i></i></div></section>
+  <section style="--f:2.9"><h2><span>3</span>What should {sam} save as evidence, and who should he show?</h2><div class="ln"><i></i><i></i><i></i><i></i></div></section>
+  <section style="--f:3.1"><h2><span>4</span>What would you tell a friend to do if this happened to them?</h2><div class="ln"><i></i><i></i><i></i><i></i><i></i></div></section>
+</main>
+<script>
+/* uses the names chosen on the lesson page, if they've been changed */
+(function () { var N = { sam: 'Sam', reece: 'Reece', toby: 'Toby', maya: 'Maya' }; try { var o = JSON.parse(localStorage.getItem('evening-names') || '{}'); for (var k in N) if (o[k]) N[k] = String(o[k]); } catch (e) {} var w = document.createTreeWalker(document.querySelector('main'), 4), t; while ((t = w.nextNode())) t.nodeValue = t.nodeValue.replace(/\{(\w+)\}/g, function (m, k) { return N[k]; }); })();
+</script>
+</body>
+</html>

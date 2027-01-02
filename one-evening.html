@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One evening | Online bullying | Mr White</title>
+<link rel="stylesheet" href="evening.css">
+</head>
+<body>
+<canvas id="cv" aria-label="A street with four houses on it"></canvas>
+<div id="ui"></div>
+
+<header class="top">
+  <a class="ib" href="index.html#/t/s1/y56/p" aria-label="Back to the unit" data-i="arrow-left"></a>
+  <nav class="steps" aria-label="Lesson">
+    <button type="button" data-s="evening">1. Watch the evening</button>
+    <button type="button" data-s="vote">2. Vote</button>
+    <button type="button" data-s="change">3. Change it</button>
+    <button type="button" data-s="save">4. Save it</button>
+    <button type="button" data-s="todo">5. What to do</button>
+  </nav>
+  <button class="ib" type="button" id="snd" aria-label="Turn the sound off" data-i="speaker-high"></button>
+  <button class="ib" type="button" id="names" aria-label="Change the names" data-i="pencil-simple"></button>
+  <button class="ib" type="button" id="fs" aria-label="Full screen" data-i="corners-out"></button>
+</header>
+
+<section class="clock" aria-label="Time">
+  <div class="now">6:30</div>
+  <div class="track"><i></i><button type="button">6:30</button><button type="button">7:05</button><button type="button">8:40</button><button type="button">9:30</button><button type="button">10:15</button></div>
+  <div class="cnt"><b>0</b><span></span></div>
+</section>
+
+<section class="st">
+  <h1>One evening</h1>
+  <p></p>
+  <button class="big" type="button">Start the evening</button>
+</section>
+<div class="bad">This screen can’t show the 3D street. Try it in Chrome or Edge.</div>
+
+<script src="lib/three-story.min.js"></script>
+<script src="evening-story.js"></script>
+<script src="evening-people.js"></script>
+<script src="evening-world.js"></script>
+<script src="evening.js"></script>
+</body>
+</html>

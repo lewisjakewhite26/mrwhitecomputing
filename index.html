@@ -139,7 +139,7 @@
   .hx-les{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(var(--r),auto);gap:clamp(12px,1.2vw,20px) clamp(24px,3vw,56px)}
   .hx-les li{display:grid;grid-template-columns:clamp(68px,6vw,104px) minmax(0,1fr);gap:0 clamp(16px,1.5vw,28px);position:relative;align-content:start}
   .hx-les .n{grid-row:1/4;aspect-ratio:1;display:grid;place-items:center;border-radius:20px;background:var(--c);color:var(--on);font-weight:800;font-size:clamp(2.1rem,3.2vw,3.5rem);letter-spacing:-.03em;line-height:1;align-self:start;transition:transform .35s var(--go)}
-  .hx-les .n{overflow:hidden}.hx-les .n img{width:100%;height:100%;object-fit:cover}.hx-les .n img.art{transform:scale(1.15)}
+  .hx-les .n svg{width:58%;height:58%}.hx-les .n{overflow:hidden}.hx-les .n img{width:100%;height:100%;object-fit:cover}.hx-les .n img.art{transform:scale(1.15)}
   .hx-les .t{display:block;align-self:end;padding-top:8px;text-decoration:none;font-weight:800;font-size:clamp(1.3rem,1.7vw,2.1rem);line-height:1.12;letter-spacing:-.02em}
   .hx-les a.t::after{content:"";position:absolute;inset:0;border-radius:20px}
   .hx-les .d{margin:5px 0 0;color:var(--mut);font-size:clamp(1.05rem,1.15vw,1.4rem);line-height:1.4;max-width:58ch}
@@ -1986,6 +1986,8 @@ window.HB_GAUGE = (function(){
   };
   /* ---------- home: this half term, the whole year, and a page for each unit, from hub-data.js ---------- */
   var HX_BACK = '<svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M216 128H40M112 56l-72 72 72 72"/></svg>';
+  /* the online safety lesson that opens a unit has a shield where the number would be */
+  var HX_SAFE = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,36H48A20,20,0,0,0,28,56v56c0,54.29,26.32,87.22,48.4,105.29,23.71,19.39,47.44,26,48.44,26.29a12.1,12.1,0,0,0,6.32,0c1-.28,24.73-6.9,48.44-26.29,22.08-18.07,48.4-51,48.4-105.29V56A20,20,0,0,0,208,36Zm-4,76c0,35.71-13.09,64.69-38.91,86.15A126.28,126.28,0,0,1,128,219.38a126.14,126.14,0,0,1-37.09-21.23C65.09,176.69,52,147.71,52,112V60H204ZM79.51,144.49a12,12,0,1,1,17-17L112,143l47.51-47.52a12,12,0,0,1,17,17l-56,56a12,12,0,0,1-17,0Z"/></svg>';
   var HX = { now:window.HUB_NOW || 's1', sel:null, tab:'lessons', pupil:false, y:0 };
   /* Pupil view: lesson pages link here with /p on the end, so children see lesson titles only (no notes, no end points).
      If the full hub was opened first in this tab, it is Mr White's tab and keeps everything. */
@@ -2022,12 +2024,12 @@ window.HB_GAUGE = (function(){
     if(HX.tab === 'notes'){
       var nl = u.lessons.filter(function(l){ return l.note; });
       return '<ol class="hx-les" style="--r:' + Math.ceil(nl.length / 2) + '">' + nl.map(function(l){
-        return '<li><span class="n">' + (l.extra ? hxShot(l) : l.n) + '</span><span class="t">' + l.t + '</span><p class="d">' + l.note + '</p></li>';
+        return '<li><span class="n">' + (l.extra ? hxShot(l) : l.safe ? HX_SAFE : l.n) + '</span><span class="t">' + l.t + '</span><p class="d">' + l.note + '</p></li>';
       }).join('') + '</ol>';
     }
     if(HX.tab === 'lessons' && u.built){
       return '<ol class="hx-les" style="--r:' + Math.ceil(main.length / 2) + '">' + main.map(function(l){
-        return '<li><span class="n" aria-hidden="true">' + l.n + '</span><a class="t" href="' + l.href + '">' + l.t + '</a>' + (l.d ? '<p class="d">' + l.d + '</p>' : '') + sheet(l) + '</li>';
+        return '<li><span class="n" aria-hidden="true">' + (l.safe ? HX_SAFE : l.n) + '</span><a class="t" href="' + l.href + '">' + l.t + '</a>' + (l.d ? '<p class="d">' + l.d + '</p>' : '') + sheet(l) + '</li>';
       }).join('') + '</ol>' + (ex.length ? '<h2 class="hx-exh">Extras</h2><ul class="hx-ex n' + ex.length + '">' + ex.map(function(l){
         /* an extra that belongs between two lessons says so */
         var i = u.lessons.indexOf(l), before = u.lessons.slice(0, i).filter(function(x){ return !x.extra; }).pop(), later = u.lessons.slice(i).some(function(x){ return !x.extra; });
